@@ -1,6 +1,6 @@
 import React from 'react';
 import MorPankhInvitation from './templates/MorPankhInvitation';
-import MaharajaRoyalInvitation from './templates/MaharajaRoyalInvitation';
+import ShahiRajwadaTemplate from '../templates/shahi-rajwada/ShahiRajwadaTemplate';
 import { TEMPLATES } from '@/lib/templates';
 
 // ─── Add to Calendar Helper ───
@@ -63,13 +63,13 @@ export default function TemplateRenderer({
 }) {
   const templateSlug = template?.id || template?.slug || content?.template_slug || 'mor-pankh';
 
-  if (templateSlug === 'shahi-rajwada' || templateSlug === 'royal-maroon-and-gold') {
+  if (templateSlug === 'shahi-rajwada' || templateSlug === 'royal-maroon-and-gold' || templateSlug === 'maharaja-royal') {
     return (
-      <MaharajaRoyalInvitation
-        template={template || TEMPLATES['shahi-rajwada']}
+      <ShahiRajwadaTemplate
         content={content}
         guestName={guestName}
         rsvpComponent={rsvpComponent}
+        isPreview={isPreview}
       />
     );
   }

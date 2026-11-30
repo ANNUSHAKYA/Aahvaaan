@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo } from 'react';
 import MorPankhInvitation from '@/src/components/invitation/templates/MorPankhInvitation';
-import MaharajaRoyalInvitation from '@/src/components/invitation/templates/MaharajaRoyalInvitation';
+import ShahiRajwadaTemplate from '@/src/components/templates/shahi-rajwada/ShahiRajwadaTemplate';
 import GuestRsvpForm from '@/src/components/invitation/GuestRsvpForm';
 import supabase, { isSupabaseConfigured } from '@/src/lib/supabase';
 import type { PublicInvitation } from '@/lib/invitations/public';
@@ -85,11 +85,11 @@ export default function LiveInvitationClient({
 
   if (isRajwada) {
     return (
-      <MaharajaRoyalInvitation
-        template={TEMPLATES['shahi-rajwada']}
+      <ShahiRajwadaTemplate
         content={content}
         guestName={invitation.guest?.display_name}
         rsvpComponent={<GuestRsvpForm invitation={invitation} />}
+        isPreview={Boolean(invitation.is_sample)}
       />
     );
   }

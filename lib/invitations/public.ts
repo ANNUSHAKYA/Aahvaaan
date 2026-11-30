@@ -203,7 +203,7 @@ function normalizeRpcPayload(raw: Record<string, any>): Omit<PublicInvitation, '
     family_note: raw.family_note || '',
     published_at: raw.published_at || null,
     guest: raw.guest || null,
-    template_slug: raw.template?.slug || 'mor-pankh',
+    template_slug: raw.template?.slug || (raw.template_id === 'shahi-rajwada' ? 'shahi-rajwada' : (raw.template?.name?.toLowerCase().includes('rajwada') ? 'shahi-rajwada' : 'mor-pankh')),
   };
 }
 

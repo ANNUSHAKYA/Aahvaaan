@@ -50,6 +50,7 @@ const DraftDataSchema = z.object({
   venue_name: z.string().max(150).optional().default(''),
   venue_address: z.string().max(300).optional().default(''),
   maps_url: z.string().optional().default(''),
+  template_id: z.string().optional().default('mor-pankh'),
 }).passthrough();
 
 const GuestSchema = z.object({
@@ -156,6 +157,13 @@ export async function saveDraft(invitationId: string, rawData: unknown) {
       { onConflict: 'invitation_id' }
     );
 
+  if (data.template_id) {
+    await supabase
+      .from('invitations')
+      .update({ template_id: data.template_id })
+      .eq('id', invitationId);
+  }
+
   if (draftErr) return { error: draftErr.message };
 
   // Mirror couple names and wedding date to invitations for dashboard display
@@ -231,6 +239,7 @@ export async function publishInvitation(invitationId: string) {
       venue_name: (draftData.venue_name as string) || null,
       venue_address: (draftData.venue_address as string) || null,
       maps_url: (draftData.maps_url as string) || null,
+      ...(draftData.template_id ? { template_id: draftData.template_id as string } : {}),
       published_at: now.toISOString(),
       edit_window_ends_at: windowEnds.toISOString(),
       updated_at: now.toISOString(),
@@ -292,6 +301,7 @@ export async function updateLive(invitationId: string) {
       venue_name: (draftData.venue_name as string) || null,
       venue_address: (draftData.venue_address as string) || null,
       maps_url: (draftData.maps_url as string) || null,
+      ...(draftData.template_id ? { template_id: draftData.template_id as string } : {}),
       live_updates_used: (inv.live_updates_used || 0) + 1,
       updated_at: new Date().toISOString(),
     })

@@ -79,6 +79,11 @@ const MorPankhInvitation = dynamic(
   { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-stone-400 text-sm">Loading preview…</div> }
 );
 
+const ShahiRajwadaTemplate = dynamic(
+  () => import('@/src/components/templates/shahi-rajwada/ShahiRajwadaTemplate'),
+  { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-stone-400 text-sm">Loading preview…</div> }
+);
+
 // ─── Music tracks ─────────────────────────────────────────────────────────────
 const MUSIC_TRACKS = [
   { id: 'shehnai-royal', label: 'Royal Shehnai & Sitar Melody', src: '/audio/shehnai-royal.mp3' },
@@ -128,8 +133,76 @@ function CopyBtn({ text }) {
 // ─── Step components ──────────────────────────────────────────────────────────
 
 function StepCouple({ data, onChange }) {
+  const currentTemplate = data.template_id || 'mor-pankh';
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
+      {/* ─── TEMPLATE SELECTOR (Step 4 Requirement) ─── */}
+      <div>
+        <label className="block text-xs font-semibold text-stone-700 uppercase tracking-wider mb-2">
+          Invitation Design Theme
+        </label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => onChange({ ...data, template_id: 'mor-pankh' })}
+            className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-all ${
+              currentTemplate === 'mor-pankh'
+                ? 'border-[#0E4D4F] bg-[#0E4D4F]/5 ring-1 ring-[#0E4D4F]'
+                : 'border-stone-200 bg-white hover:border-stone-300'
+            }`}
+          >
+            <div className="relative w-14 h-14 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
+              <Image
+                src="/templates/mor-pankh.webp"
+                alt="Mor Pankh"
+                fill
+                sizes="56px"
+                className="object-cover"
+              />
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-semibold text-[#0E4D4F]">Mor Pankh</span>
+                {currentTemplate === 'mor-pankh' && (
+                  <Check className="w-3.5 h-3.5 text-[#0E4D4F]" />
+                )}
+              </div>
+              <p className="text-[11px] text-stone-500">Peacock Teal & Antique Gold</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onChange({ ...data, template_id: 'shahi-rajwada' })}
+            className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-all ${
+              currentTemplate === 'shahi-rajwada'
+                ? 'border-[#5A0E24] bg-[#5A0E24]/5 ring-1 ring-[#5A0E24]'
+                : 'border-stone-200 bg-white hover:border-stone-300'
+            }`}
+          >
+            <div className="relative w-14 h-14 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
+              <Image
+                src="/templates/shahi-rajwada/hero-mandap.webp"
+                alt="Shahi Rajwada"
+                fill
+                sizes="56px"
+                className="object-cover"
+              />
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-semibold text-[#5A0E24]">Shahi Rajwada</span>
+                {currentTemplate === 'shahi-rajwada' && (
+                  <Check className="w-3.5 h-3.5 text-[#5A0E24]" />
+                )}
+              </div>
+              <p className="text-[11px] text-stone-500">Royal Maroon & Rajwada Gold</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
       <p className="text-sm text-stone-500">Enter the couple's names and a family welcome note.</p>
       <div className="grid gap-4 sm:grid-cols-2">
         {[['bride_name', "Bride's name", 50], ['groom_name', "Groom's name", 50]].map(([field, label, max]) => (
@@ -654,6 +727,7 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
     audioTrack: data.music_meta?.audio_url || undefined,
     musicChoice: data.music_choice || undefined,
     musicMeta: data.music_meta || undefined,
+    template_slug: data.template_id || 'mor-pankh',
   };
 
   return (
@@ -866,7 +940,11 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
               <span className="text-xs font-medium text-stone-500">Live preview</span>
             </div>
             <div className="p-2 scale-[0.6] origin-top-left w-[167%] pointer-events-none">
-              <MorPankhInvitation content={previewContent} isPreview />
+              {data.template_id === 'shahi-rajwada' ? (
+                <ShahiRajwadaTemplate content={previewContent} isPreview />
+              ) : (
+                <MorPankhInvitation content={previewContent} isPreview />
+              )}
             </div>
           </div>
         </div>
