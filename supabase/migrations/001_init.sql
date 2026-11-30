@@ -1323,4 +1323,25 @@ begin
       );
     end;
   end if;
+
+  if not exists (select 1 from public.templates where slug = 'shahi-rajwada' or id::text = 'shahi-rajwada') then
+    begin
+      insert into public.templates (id, slug, name, price_inr, is_active)
+      values (
+        'a0000000-0000-0000-0000-000000000002',
+        'shahi-rajwada',
+        'Shahi Rajwada',
+        3499,
+        true
+      );
+    exception when others then
+      insert into public.templates (slug, name, price_inr, is_active)
+      values (
+        'shahi-rajwada',
+        'Shahi Rajwada',
+        3499,
+        true
+      );
+    end;
+  end if;
 end $$;

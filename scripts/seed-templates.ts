@@ -26,26 +26,35 @@ async function seed() {
   const supabase = createClient(supabaseUrl, supabaseKey);
 
   const morPankhPrice = siteConfig.pricing.signature.price; // 1749 INR
+  const shahiRajwadaPrice = siteConfig.pricing.luxury?.price || 3499; // 3499 INR
 
   const { data, error } = await supabase
     .from('templates')
     .upsert(
-      {
-        slug: 'mor-pankh',
-        name: 'Mor Pankh',
-        price_inr: morPankhPrice,
-        is_active: true,
-      },
+      [
+        {
+          slug: 'mor-pankh',
+          name: 'Mor Pankh',
+          price_inr: morPankhPrice,
+          is_active: true,
+        },
+        {
+          slug: 'shahi-rajwada',
+          name: 'Shahi Rajwada',
+          price_inr: shahiRajwadaPrice,
+          is_active: true,
+        },
+      ],
       { onConflict: 'slug' }
     )
     .select();
 
   if (error) {
-    console.error('Error seeding Mor Pankh template:', error.message);
+    console.error('Error seeding templates:', error.message);
     process.exit(1);
   }
 
-  console.log('Successfully seeded Mor Pankh template:', data);
+  console.log('Successfully seeded templates:', data);
   console.log(`Template: Mor Pankh (slug: mor-pankh, price: ₹${morPankhPrice})`);
 }
 

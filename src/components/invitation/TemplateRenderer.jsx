@@ -1,5 +1,7 @@
 import React from 'react';
 import MorPankhInvitation from './templates/MorPankhInvitation';
+import MaharajaRoyalInvitation from './templates/MaharajaRoyalInvitation';
+import { TEMPLATES } from '@/lib/templates';
 
 // ─── Add to Calendar Helper ───
 export function downloadEventCalendar(event, bride, groom) {
@@ -59,9 +61,22 @@ export default function TemplateRenderer({
   onOpenEnvelope = null,
   isPreview = false,
 }) {
+  const templateSlug = template?.id || template?.slug || content?.template_slug || 'mor-pankh';
+
+  if (templateSlug === 'shahi-rajwada' || templateSlug === 'royal-maroon-and-gold') {
+    return (
+      <MaharajaRoyalInvitation
+        template={template || TEMPLATES['shahi-rajwada']}
+        content={content}
+        guestName={guestName}
+        rsvpComponent={rsvpComponent}
+      />
+    );
+  }
+
   return (
     <MorPankhInvitation
-      template={template}
+      template={template || TEMPLATES['mor-pankh']}
       content={content}
       guestName={guestName}
       rsvpComponent={rsvpComponent}

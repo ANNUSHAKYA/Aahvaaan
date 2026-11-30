@@ -80,11 +80,11 @@ export default function TemplateCard({ template, index = 0 }) {
                 Colour Palette
               </span>
               <span className="font-body text-[10px] text-charcoal/50">
-                5 Signature Shades
+                {template.colors?.length || 5} Signature Shades
               </span>
             </div>
             <div className="flex items-center gap-2">
-              {template.colors.map((c, i) => (
+              {template.colors?.map((c, i) => (
                 <div key={i} className="group/color relative">
                   <div
                     className="w-5 h-5 rounded-full border border-champagne/90 shadow-2xs transition-transform hover:scale-130 cursor-pointer"

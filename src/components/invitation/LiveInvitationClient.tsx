@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo } from 'react';
 import MorPankhInvitation from '@/src/components/invitation/templates/MorPankhInvitation';
+import MaharajaRoyalInvitation from '@/src/components/invitation/templates/MaharajaRoyalInvitation';
 import GuestRsvpForm from '@/src/components/invitation/GuestRsvpForm';
 import supabase, { isSupabaseConfigured } from '@/src/lib/supabase';
 import type { PublicInvitation } from '@/lib/invitations/public';
+import { TEMPLATES } from '@/lib/templates';
 
 function formatWeddingDate(dateStr?: string | null): string {
   if (!dateStr) return '27 February 2027';
@@ -75,6 +77,22 @@ export default function LiveInvitationClient({
       guestName: invitation.guest?.display_name || undefined,
     };
   }, [invitation]);
+
+  const isRajwada =
+    invitation.template_slug === 'shahi-rajwada' ||
+    invitation.template_slug === 'royal-maroon-and-gold' ||
+    invitation.template_slug === 'maharaja-royal';
+
+  if (isRajwada) {
+    return (
+      <MaharajaRoyalInvitation
+        template={TEMPLATES['shahi-rajwada']}
+        content={content}
+        guestName={invitation.guest?.display_name}
+        rsvpComponent={<GuestRsvpForm invitation={invitation} />}
+      />
+    );
+  }
 
   return (
     <MorPankhInvitation
