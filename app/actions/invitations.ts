@@ -22,7 +22,9 @@ const EventSchema = z.object({
   time: z.string().optional().default(''),
   venue: z.string().max(100).optional().default(''),
   maps_url: z.string().url().optional().or(z.literal('')).default(''),
-});
+  dressCode: z.string().max(120).optional().default(''),
+  dress_code: z.string().max(120).optional().default(''),
+}).passthrough();
 
 const MusicMetaSchema = z.object({
   source: z.enum(['library', 'custom']).optional().default('library'),
@@ -62,6 +64,17 @@ const GuestSchema = z.object({
 
 function sanitize(str: string): string {
   return str.trim().replace(/[<>]/g, '');
+}
+
+function buildCoupleNamesPayload(src: Record<string, unknown>): Record<string, unknown> {
+  const payload: Record<string, unknown> = {
+    bride: sanitize(String(src.bride_name || '')),
+    groom: sanitize(String(src.groom_name || '')),
+  };
+  if (src.mor_pankh_details && typeof src.mor_pankh_details === 'object') {
+    payload.mor_pankh_details = src.mor_pankh_details;
+  }
+  return payload;
 }
 
 async function requireAuth() {
@@ -142,13 +155,13 @@ export async function saveDraft(invitationId: string, rawData: unknown) {
 
   const parsed = DraftDataSchema.safeParse(rawData);
   if (!parsed.success) {
-    return { error: parsed.error.errors.map(e => e.message).join(', ') };
+    return { error: parsed.error.issues.map(e => e.message).join(', ') };
   }
 
   const data = parsed.data;
 
   // Also mirror top-level fields to invitations table for easier querying
-  const coupleNames = { bride: sanitize(data.bride_name || ''), groom: sanitize(data.groom_name || '') };
+  const coupleNames = buildCoupleNamesPayload(data as unknown as Record<string, unknown>);
 
   const { error: draftErr } = await supabase
     .from('invitation_drafts')
@@ -229,7 +242,7 @@ export async function publishInvitation(invitationId: string) {
     .from('invitations')
     .update({
       status: 'published',
-      couple_names: { bride: draftData.bride_name || '', groom: draftData.groom_name || '' },
+      couple_names: buildCoupleNamesPayload(draftData),
       wedding_date: (draftData.wedding_date as string) || null,
       events: (draftData.events as unknown[]) || [],
       photos: (draftData.photos as string[]) || [],
@@ -291,7 +304,7 @@ export async function updateLive(invitationId: string) {
   const { error: upErr } = await supabase
     .from('invitations')
     .update({
-      couple_names: { bride: draftData.bride_name || '', groom: draftData.groom_name || '' },
+      couple_names: buildCoupleNamesPayload(draftData),
       wedding_date: (draftData.wedding_date as string) || null,
       events: (draftData.events as unknown[]) || [],
       photos: (draftData.photos as string[]) || [],

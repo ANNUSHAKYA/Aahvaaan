@@ -1,19 +1,32 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import Image from 'next/image';
 import { useParams, Link, useNavigate } from '../lib/router-compat';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowLeft, ShoppingBag, Smartphone, Monitor, RotateCcw,
-  UserCheck, Volume2, VolumeX, Edit3, Eye
+  ArrowLeft, ShoppingBag, Smartphone, Monitor,
+  Edit3, Eye, Check, Play, Sparkles
 } from 'lucide-react';
 import supabase, { isSupabaseConfigured } from '../lib/supabase';
 import templates from '../data/templates';
 import TemplateRenderer from '../components/invitation/TemplateRenderer';
 
+const SECTION_PREVIEWS = [
+  { num: '01', title: 'Cover Screen', subtitle: 'Ganesha Crest & Lake Palace', accent: '#0E4D4F', anchor: 'live-invite-stage' },
+  { num: '02', title: 'Invitation', subtitle: 'Hindi & English Blessing Arch', accent: '#B69A70', anchor: 'section-invitation' },
+  { num: '03–04', title: 'Royal Families', subtitle: 'Groom & Bride Medallions', accent: '#0E4D4F', anchor: 'section-groom-family' },
+  { num: '05', title: 'Our Story', subtitle: 'Peacock-Feather Gallery', accent: '#9E2A5B', anchor: 'section-gallery' },
+  { num: '06–07', title: 'Celebrations', subtitle: 'Haldi, Sangeet, Vivaah & Reception', accent: '#0E4D4F', anchor: 'section-haldi-sangeet' },
+  { num: '08', title: 'Venue & Journey', subtitle: 'Maps, Travel & Stays', accent: '#B69A70', anchor: 'section-venue' },
+  { num: '09–10', title: 'Family & Note', subtitle: 'Compliments & Couple Note', accent: '#0E4D4F', anchor: 'section-compliments' },
+  { num: '11–12', title: 'RSVP & Finale', subtitle: 'Working Matrix & Calendar', accent: '#9E2A5B', anchor: 'section-rsvp' },
+];
+
 export default function InvitationPreview() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const liveStageRef = useRef(null);
 
   // Find template by id or alias, or default to first
   const template = templates.find((t) => t.id === id || t.alias === id || t.aliases?.includes(id)) || templates[0];
@@ -21,17 +34,23 @@ export default function InvitationPreview() {
     id === 'rose-watercolor' || id === 'rose-invitation'
       ? 'Rose - Watercolor'
       : template.name;
-  const { themeStyles } = template;
 
-  const [envelopeOpen, setEnvelopeOpen] = useState(false);
-  const [guestName, setGuestName] = useState('Mr. Joshi and Family');
+  const [previewDevice, setPreviewDevice] = useState('desktop'); // 'desktop' | 'mobile'
+  const [guestName, setGuestName] = useState('Sharma Family');
   const [dynamicContent, setDynamicContent] = useState(() => ({
     ...(template.defaultData || template.sampleData || {}),
-    brideName: template.defaultData?.brideName || template.sampleData?.brideName || 'Meera',
-    groomName: template.defaultData?.groomName || template.sampleData?.groomName || 'Aarav',
+    brideName: template.defaultData?.bride || template.defaultData?.brideName || 'Ananya',
+    groomName: template.defaultData?.groom || template.defaultData?.groomName || 'Aarav',
   }));
   const [showBuyModal, setShowBuyModal] = useState(false);
   const [guestAddon, setGuestAddon] = useState('none');
+
+  const scrollToLiveSection = (anchorId = 'live-invite-stage') => {
+    const el = document.getElementById(anchorId) || liveStageRef.current;
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   // Fetch Supabase default_content for this template if configured
   useEffect(() => {
@@ -100,15 +119,188 @@ export default function InvitationPreview() {
         </div>
       </div>
 
-      {/* ─── "Preview with your names" Live Form (Phase 5 Requirement 3) ─── */}
-      <div className="bg-[#FAF7F2] border-b border-[#E9D8CC] py-3 px-4 sm:px-6 relative z-30 shadow-xs">
-        <div className="container-custom mx-auto max-w-4xl">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#B69A70] animate-ping" />
-              <span className="font-heading text-sm sm:text-base font-bold text-wine tracking-wide">
-                Preview with your names:
-              </span>
+      {/* ─── Balcony-style Dedicated Template Overview Showcase ─── */}
+      <section className="relative z-20 border-b border-champagne/70 bg-gradient-to-b from-[#FAF7F2] via-[#FAF7F2] to-white px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left: Large Cover Artwork Showcase */}
+            <div className="lg:col-span-6">
+              <div className="relative overflow-hidden rounded-3xl border border-[#C8A253]/60 bg-[#082D2E] shadow-2xl aspect-[16/10]">
+                <Image
+                  src={template.image || '/templates/mor-pankh-cover.svg'}
+                  alt={`${templateDisplayName} royal digital wedding invitation artwork`}
+                  width={800}
+                  height={500}
+                  priority
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute top-4 left-4 rounded-full bg-white/95 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-wine shadow-sm">
+                  {template.collection} · {template.number || '№ 01'}
+                </div>
+                <div className="absolute bottom-4 right-4 rounded-full bg-[#082D2E]/90 border border-[#D4AF37]/70 px-3.5 py-1 text-xs font-semibold text-[#F4E7C8] backdrop-blur-sm">
+                  {template.priceDisplay || '₹3,499'}
+                </div>
+              </div>
+
+              {/* Swatches Row */}
+              {template.colors?.length > 0 && (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-champagne/60 bg-white px-4 py-3">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-charcoal/70">
+                    Royal Palette
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {template.colors.map((c, idx) => (
+                      <div key={idx} className="flex items-center gap-1.5">
+                        <span
+                          className="h-5 w-5 rounded-full border border-champagne shadow-2xs"
+                          style={{ backgroundColor: c.hex }}
+                          title={`${c.name} (${c.hex})`}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Right: Info, Key Features, Live Preview & Customize/Buy CTAs */}
+            <div className="lg:col-span-6 space-y-5">
+              <div>
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-wine/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-wine mb-2">
+                  <Sparkles size={12} className="text-gold" />
+                  <span>{template.category}</span>
+                </div>
+                <h1 className="font-heading text-3xl sm:text-4xl font-bold text-wine tracking-tight">
+                  {templateDisplayName}
+                </h1>
+                <p className="mt-2 font-body text-[15px] sm:text-base font-medium text-[#0E4D4F]">
+                  {template.shortDescription}
+                </p>
+                <p className="mt-2 font-body text-sm text-charcoal/80 leading-relaxed">
+                  {template.description}
+                </p>
+              </div>
+
+              {/* Key Features Checklist */}
+              {template.features?.length > 0 && (
+                <div className="rounded-2xl border border-champagne/70 bg-[#FAF7F2]/80 p-4 sm:p-5">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-wine mb-3">
+                    Included Experiences
+                  </h2>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-[13px] text-charcoal/85">
+                    {template.features.map((feat, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <Check size={14} className="mt-0.5 shrink-0 text-[#0E4D4F]" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Primary CTAs */}
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => scrollToLiveSection('live-invite-stage')}
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#0E4D4F] px-6 py-3 text-xs sm:text-sm font-semibold text-[#FAF7F2] shadow-lg transition hover:bg-[#093839] cursor-pointer"
+                >
+                  <Play size={15} className="text-[#E3D3AE]" />
+                  <span>Live Preview</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowBuyModal(true)}
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#512D38] via-[#6B3D4A] to-[#8C3A50] px-6 py-3 text-xs sm:text-sm font-semibold text-[#FAF7F2] shadow-lg transition hover:brightness-110 border border-[#B69A70]/50 cursor-pointer"
+                >
+                  <ShoppingBag size={15} className="text-[#B69A70]" />
+                  <span>Customize &amp; Buy · {template.priceDisplay || '₹3,499'}</span>
+                </button>
+
+                <Link
+                  to={`/dashboard/invitations/create?template=${template.id}`}
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-champagne bg-white px-5 py-3 text-xs font-semibold text-wine transition hover:bg-ivory"
+                >
+                  <Edit3 size={14} className="text-gold" />
+                  <span>Try in Editor</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Selected Visual Previews of the 12 Sections */}
+          <div className="mt-10 pt-8 border-t border-champagne/60">
+            <div className="flex items-center justify-between gap-4 mb-4">
+              <h2 className="font-heading text-lg sm:text-xl font-bold text-wine">
+                Inside the 12-Section Invitation
+              </h2>
+              <span className="text-xs text-charcoal/60">Click any chapter to jump in Live Preview</span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+              {SECTION_PREVIEWS.map((sec) => (
+                <button
+                  key={sec.num}
+                  type="button"
+                  onClick={() => scrollToLiveSection(sec.anchor)}
+                  className="group rounded-2xl border border-champagne/70 bg-white p-3 text-left transition hover:-translate-y-0.5 hover:border-[#0E4D4F]/60 hover:shadow-md cursor-pointer"
+                >
+                  <span
+                    className="inline-block rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider text-white mb-2"
+                    style={{ backgroundColor: sec.accent }}
+                  >
+                    {sec.num}
+                  </span>
+                  <div className="font-heading text-sm font-bold text-wine group-hover:text-[#0E4D4F] leading-tight">
+                    {sec.title}
+                  </div>
+                  <div className="mt-1 text-[11px] text-charcoal/65 leading-snug">
+                    {sec.subtitle}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── "Preview with your names" Live Form ─── */}
+      <div id="live-invite-stage" ref={liveStageRef} className="bg-[#FAF7F2] border-b border-[#E9D8CC] py-3.5 px-4 sm:px-6 relative z-30 shadow-xs scroll-mt-16">
+        <div className="container-custom mx-auto max-w-5xl">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#B69A70] animate-ping" />
+                <span className="font-heading text-sm sm:text-base font-bold text-wine tracking-wide">
+                  Preview with your names:
+                </span>
+              </div>
+
+              {/* Desktop / Mobile Preview Viewport Switcher */}
+              <div className="flex items-center rounded-full border border-champagne bg-white p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setPreviewDevice('desktop')}
+                  aria-label="Desktop full width preview"
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                    previewDevice === 'desktop' ? 'bg-[#0E4D4F] text-white' : 'text-charcoal/70 hover:text-wine'
+                  }`}
+                >
+                  <Monitor size={12} />
+                  <span className="hidden sm:inline">Desktop</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewDevice('mobile')}
+                  aria-label="Mobile WhatsApp frame preview"
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                    previewDevice === 'mobile' ? 'bg-[#0E4D4F] text-white' : 'text-charcoal/70 hover:text-wine'
+                  }`}
+                >
+                  <Smartphone size={12} />
+                  <span className="hidden sm:inline">Mobile</span>
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 flex-1 max-w-2xl">
@@ -184,13 +376,21 @@ export default function InvitationPreview() {
       </div>
 
       {/* Main Preview Container */}
-      <div className="w-full relative z-10">
-        <TemplateRenderer
-          template={template}
-          content={dynamicContent}
-          guestName={guestName}
-          isPreview={true}
-        />
+      <div className={`w-full relative z-10 transition-all ${previewDevice === 'mobile' ? 'bg-stone-900 py-8 px-3' : ''}`}>
+        <div
+          className={
+            previewDevice === 'mobile'
+              ? 'mx-auto max-w-[390px] overflow-hidden rounded-[36px] border-[6px] border-[#C8A253]/60 shadow-[0_28px_70px_rgba(0,0,0,0.6)]'
+              : 'w-full'
+          }
+        >
+          <TemplateRenderer
+            template={template}
+            content={dynamicContent}
+            guestName={guestName}
+            isPreview={true}
+          />
+        </div>
       </div>
 
       {/* Floating Bottom Right Action: Buy This Template Button */}

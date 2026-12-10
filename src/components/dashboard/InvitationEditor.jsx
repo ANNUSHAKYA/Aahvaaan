@@ -154,7 +154,7 @@ function StepCouple({ data, onChange }) {
           >
             <div className="relative w-14 h-14 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
               <Image
-                src="/templates/mor-pankh.webp"
+                src="/templates/mor-pankh-cover.svg"
                 alt="Mor Pankh"
                 fill
                 sizes="56px"
@@ -235,6 +235,104 @@ function StepCouple({ data, onChange }) {
           className="rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none focus:ring-1 focus:ring-[#0E4D4F] w-full sm:w-56"
         />
       </label>
+
+      {/* Primary Venue & Rich Family/Travel/Footer Details */}
+      <details className="rounded-sm border border-stone-200 bg-stone-50/70 p-4">
+        <summary className="cursor-pointer select-none text-xs font-semibold uppercase tracking-wider text-[#0E4D4F]">
+          Venue, Family, Travel &amp; Note Details (Optional)
+        </summary>
+        <div className="mt-4 space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-stone-600">Primary venue name</span>
+              <input
+                type="text" maxLength={150} value={data.venue_name || ''}
+                onChange={e => onChange({ ...data, venue_name: e.target.value })}
+                placeholder="Rambagh Palace, Jaipur, Rajasthan"
+                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-stone-600">Venue Google Maps link</span>
+              <input
+                type="url" value={data.maps_url || ''}
+                onChange={e => onChange({ ...data, maps_url: e.target.value })}
+                placeholder="https://maps.google.com/…"
+                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+              />
+            </label>
+          </div>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-stone-600">Complete venue address</span>
+            <input
+              type="text" maxLength={300} value={data.venue_address || ''}
+              onChange={e => onChange({ ...data, venue_address: e.target.value })}
+              placeholder="Bhawani Singh Road, Rambagh, Jaipur, Rajasthan 302005"
+              className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+            />
+          </label>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[
+              ['groomFullName', "Groom's full formal name", 'Chi. Aarav Sharma'],
+              ['brideFullName', "Bride's full formal name", 'Sau. Ka. Ananya Mehta'],
+              ['groomParents', "Groom's parents", 'Sunita & Rajesh Sharma'],
+              ['brideParents', "Bride's parents", 'Kavita & Vikram Mehta'],
+              ['groomGrandparents', "Groom's grandparents", 'Smt. Kamala Devi & Shri Harihar Sharma'],
+              ['brideGrandparents', "Bride's grandparents", 'Smt. Meenakshi & Shri Devendra Mehta'],
+              ['rsvpDeadline', 'RSVP deadline', '30 November 2026'],
+              ['hashtag', 'Couple hashtag', '#AaravWedsAnanya'],
+              ['instagram', 'Instagram handle', '@aaravwedsananya'],
+              ['contactNumber', 'Family contact number', '+91 98290 00108'],
+            ].map(([key, label, ph]) => {
+              const detailsObj = data.mor_pankh_details || {};
+              return (
+                <label key={key} className="flex flex-col gap-1">
+                  <span className="text-xs font-medium text-stone-600">{label}</span>
+                  <input
+                    type="text" maxLength={160}
+                    value={detailsObj[key] || ''}
+                    onChange={e => onChange({
+                      ...data,
+                      mor_pankh_details: { ...detailsObj, [key]: e.target.value },
+                    })}
+                    placeholder={ph}
+                    className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+                  />
+                </label>
+              );
+            })}
+          </div>
+
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-stone-600">Hosted with love by</span>
+            <input
+              type="text" maxLength={120}
+              value={(data.mor_pankh_details || {}).hostedBy || ''}
+              onChange={e => onChange({
+                ...data,
+                mor_pankh_details: { ...(data.mor_pankh_details || {}), hostedBy: e.target.value },
+              })}
+              placeholder="Sharma & Mehta families"
+              className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-stone-600">Personal thank-you note (Section 10)</span>
+            <textarea
+              rows={3} maxLength={700}
+              value={(data.mor_pankh_details || {}).personalNote || ''}
+              onChange={e => onChange({
+                ...data,
+                mor_pankh_details: { ...(data.mor_pankh_details || {}), personalNote: e.target.value },
+              })}
+              placeholder="As we begin this beautiful new chapter together..."
+              className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none resize-none"
+            />
+          </label>
+        </div>
+      </details>
     </div>
   );
 }
@@ -298,13 +396,22 @@ function StepEvents({ data, onChange }) {
                 className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm focus:border-[#0E4D4F] focus:outline-none" />
             </label>
           </div>
-          <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-medium text-stone-500">Google Maps link</span>
-            <input type="url" value={ev.maps_url}
-              onChange={e => update(idx, 'maps_url', e.target.value)}
-              placeholder="https://maps.google.com/…"
-              className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm focus:border-[#0E4D4F] focus:outline-none" />
-          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1">
+              <span className="text-[11px] font-medium text-stone-500">Google Maps link</span>
+              <input type="url" value={ev.maps_url || ''}
+                onChange={e => update(idx, 'maps_url', e.target.value)}
+                placeholder="https://maps.google.com/…"
+                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm focus:border-[#0E4D4F] focus:outline-none" />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-[11px] font-medium text-stone-500">Dress code (optional)</span>
+              <input type="text" maxLength={120} value={ev.dressCode || ''}
+                onChange={e => update(idx, 'dressCode', e.target.value)}
+                placeholder="Marigold Yellow & Ivory"
+                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm focus:border-[#0E4D4F] focus:outline-none" />
+            </label>
+          </div>
         </div>
       ))}
     </div>
@@ -389,6 +496,33 @@ function StepPhotos({ data, onChange, invitationId }) {
               >
                 <X className="h-3 w-3" />
               </button>
+              {url.startsWith('http') && (
+                <div className="absolute inset-x-0 bottom-0 flex gap-0.5 bg-black/65 p-1 text-[9px] text-white opacity-0 group-hover:opacity-100 transition">
+                  {[
+                    ['groomPhoto', 'Groom'],
+                    ['bridePhoto', 'Bride'],
+                    ['venuePhoto', 'Venue'],
+                  ].map(([slotKey, slotLabel]) => (
+                    <button
+                      key={slotKey}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onChange({
+                          ...data,
+                          mor_pankh_details: {
+                            ...(data.mor_pankh_details || {}),
+                            [slotKey]: url,
+                          },
+                        });
+                      }}
+                      className="flex-1 rounded bg-white/15 px-1 py-0.5 hover:bg-[#C8A253] hover:text-black"
+                    >
+                      {slotLabel}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -717,16 +851,19 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
 
   // Build preview props from draft data (matches MorPankhInvitation content prop)
   const previewContent = {
-    brideName: data.bride_name || 'Meera',
+    brideName: data.bride_name || 'Ananya',
     groomName: data.groom_name || 'Aarav',
     familyNote: data.family_note || '',
-    weddingDate: data.wedding_date
-      ? new Date(data.wedding_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
-      : '27 February 2027',
+    weddingDate: data.wedding_date || '2026-12-14',
+    venue: data.venue_name || undefined,
+    address: data.venue_address || undefined,
+    maps_url: data.maps_url || undefined,
+    gallery: data.photos?.length > 0 ? data.photos : undefined,
     events: data.events?.length > 0 ? data.events : undefined,
     audioTrack: data.music_meta?.audio_url || undefined,
     musicChoice: data.music_choice || undefined,
     musicMeta: data.music_meta || undefined,
+    morPankhDetails: data.mor_pankh_details || undefined,
     template_slug: data.template_id || 'mor-pankh',
   };
 

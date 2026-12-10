@@ -75,6 +75,7 @@ export default function LiveInvitationClient({
       musicTitle: invitation.music_meta?.title || undefined,
       musicMeta: invitation.music_meta || undefined,
       guestName: invitation.guest?.display_name || undefined,
+      morPankhDetails: invitation.mor_pankh_details || undefined,
     };
   }, [invitation]);
 
@@ -98,7 +99,13 @@ export default function LiveInvitationClient({
     <MorPankhInvitation
       content={content}
       guestName={invitation.guest?.display_name}
-      rsvpComponent={<GuestRsvpForm invitation={invitation} />}
+      rsvpComponent={
+        <GuestRsvpForm
+          invitation={invitation}
+          variant="mor-pankh"
+          rsvpDeadline={invitation.mor_pankh_details?.rsvpDeadline}
+        />
+      }
       isPreview={Boolean(invitation.is_sample)}
     />
   );

@@ -55,7 +55,7 @@ export default function Invitations() {
                   {/* Card Image Preview with Curved Corners */}
                   <div className="relative aspect-[4/3] bg-[#F7F5FA] overflow-hidden">
                     <Image
-                      src={template.image || '/templates/mor-pankh.webp'}
+                      src={template.image || '/templates/mor-pankh-cover.svg'}
                       alt={`${template.name} digital wedding invitation`}
                       width={600}
                       height={450}
@@ -87,8 +87,9 @@ export default function Invitations() {
                     </span>
                   </div>
 
-                  <div className="text-gray-400 group-hover:text-[#B69A70] group-hover:translate-x-1 transition-all pb-0.5">
-                    <ChevronRight size={20} />
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-wine group-hover:text-[#0E4D4F] transition-colors pb-0.5">
+                    <span>View Template</span>
+                    <ChevronRight size={17} className="group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
               </Link>

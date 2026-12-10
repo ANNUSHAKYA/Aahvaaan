@@ -48,63 +48,53 @@ export interface PublicInvitation {
   published_at: string | null;
   guest: PublicGuest | null;
   template_slug: string;
+  mor_pankh_details?: Record<string, any> | null;
   is_sample?: boolean;
 }
 
 const SAMPLE_EVENTS: PublicEvent[] = [
   {
     name: 'Haldi',
-    date: '2027-02-26',
-    fullDate: 'Friday, 26 Feb 2027',
-    time: '10:00',
-    venue: 'The Marigold Courtyard, The Leela Palace, Jaipur',
-    maps_url: 'https://www.google.com/maps/search/?api=1&query=The+Leela+Palace+Jaipur',
-    note: 'A little sunshine, fragrant turmeric, and flower showers',
-    attire: 'Sunshine yellows & marigold florals',
+    date: '2026-12-12',
+    fullDate: 'Saturday, 12 December 2026',
+    time: '10:30 AM IST',
+    venue: 'Courtyard Lawns, Rambagh Palace, Jaipur',
+    maps_url: 'https://www.google.com/maps/search/?api=1&query=Rambagh+Palace+Jaipur',
+    note: 'A Splash of Love · Golden turmeric blessings & marigold rituals',
+    attire: 'Marigold Yellow & Ivory Indian Wear',
     icon: '✨',
   },
   {
-    name: 'Mehendi',
-    date: '2027-02-26',
-    fullDate: 'Friday, 26 Feb 2027',
-    time: '16:00',
-    venue: 'The Garden Pavilion, The Leela Palace, Jaipur',
-    maps_url: 'https://www.google.com/maps/search/?api=1&query=The+Leela+Palace+Jaipur',
-    note: 'Love written in fragrant Rajasthani henna and folk tunes',
-    attire: 'Garden greens & playful florals',
-    icon: '🌿',
-  },
-  {
-    name: 'Sangeet & Jaago',
-    date: '2027-02-26',
-    fullDate: 'Friday, 26 Feb 2027',
-    time: '19:00',
-    venue: 'The Peacock Ballroom, The Leela Palace, Jaipur',
-    maps_url: 'https://www.google.com/maps/search/?api=1&query=The+Leela+Palace+Jaipur',
-    note: 'An energetic evening of family dance battles & live dhol',
-    attire: 'Jewel tones, sequins & dancing shoes',
+    name: 'Sangeet',
+    date: '2026-12-13',
+    fullDate: 'Sunday, 13 December 2026',
+    time: '7:00 PM IST',
+    venue: 'Diwan-e-Khas Pavilion, Rambagh Palace, Jaipur',
+    maps_url: 'https://www.google.com/maps/search/?api=1&query=Rambagh+Palace+Jaipur',
+    note: 'Music Brings Us Closer · Family performances & dholak beats',
+    attire: 'Royal Jewel-Toned Indo-Western',
     icon: '🎶',
   },
   {
-    name: 'Pheras & Vivaah',
-    date: '2027-02-27',
-    fullDate: 'Saturday, 27 Feb 2027',
-    time: '16:30',
-    venue: 'The Royal Courtyard, The Leela Palace, Jaipur',
-    maps_url: 'https://www.google.com/maps/search/?api=1&query=The+Leela+Palace+Jaipur',
-    note: 'Seven sacred promises under Vedic chants at golden hour',
-    attire: 'Royal Indian heritage silks & sherwanis',
+    name: 'Vivaah / Phere',
+    date: '2026-12-14',
+    fullDate: 'Monday, 14 December 2026',
+    time: '4:30 PM IST (Baraat) · 7:15 PM (Phere)',
+    venue: 'Suryavanshi Mandap, Rambagh Palace, Jaipur',
+    maps_url: 'https://www.google.com/maps/search/?api=1&query=Rambagh+Palace+Jaipur',
+    note: 'Two Souls · Seven Promises · A Lifetime Together',
+    attire: 'Traditional Heritage Attire',
     icon: '🔥',
   },
   {
     name: 'Reception',
-    date: '2027-02-27',
-    fullDate: 'Saturday, 27 Feb 2027',
-    time: '19:30',
-    venue: 'The Grand Palace Lawns, The Leela Palace, Jaipur',
-    maps_url: 'https://www.google.com/maps/search/?api=1&query=The+Leela+Palace+Jaipur',
-    note: 'To new beginnings and celebratory royal banquet toasts',
-    attire: 'Black tie, tuxedo & evening glamour',
+    date: '2026-12-15',
+    fullDate: 'Tuesday, 15 December 2026',
+    time: '8:00 PM IST',
+    venue: 'Royal Ballroom, Rambagh Palace, Jaipur',
+    maps_url: 'https://www.google.com/maps/search/?api=1&query=Rambagh+Palace+Jaipur',
+    note: 'Good Food · Great Company · New Beginnings',
+    attire: 'Regal Evening Formals & Silk Sarees',
     icon: '🥂',
   },
 ];
@@ -115,12 +105,12 @@ function buildSampleInvitation(slug: string, guestName?: string | null): PublicI
     slug,
     status: 'published',
     bride_name: 'Ananya',
-    groom_name: 'Kabir',
-    wedding_date: '2027-02-27',
+    groom_name: 'Aarav',
+    wedding_date: '2026-12-14',
     events: SAMPLE_EVENTS,
-    venue_name: 'The Leela Palace, Jaipur',
-    venue_address: 'Delhi Highway, NH 11, Kukas, Jaipur, Rajasthan 302028',
-    maps_url: 'https://www.google.com/maps/search/?api=1&query=The+Leela+Palace+Jaipur',
+    venue_name: 'Rambagh Palace, Jaipur, Rajasthan',
+    venue_address: 'Bhawani Singh Road, Rambagh, Jaipur, Rajasthan 302005',
+    maps_url: 'https://www.google.com/maps/search/?api=1&query=Rambagh+Palace+Jaipur',
     photos: [],
     music_choice: 'shehnai-royal',
     music_meta: {
@@ -204,6 +194,7 @@ function normalizeRpcPayload(raw: Record<string, any>): Omit<PublicInvitation, '
     published_at: raw.published_at || null,
     guest: raw.guest || null,
     template_slug: raw.template?.slug || (raw.template_id === 'shahi-rajwada' ? 'shahi-rajwada' : (raw.template?.name?.toLowerCase().includes('rajwada') ? 'shahi-rajwada' : 'mor-pankh')),
+    mor_pankh_details: (couple.mor_pankh_details && typeof couple.mor_pankh_details === 'object') ? couple.mor_pankh_details : null,
   };
 }
 
@@ -238,11 +229,21 @@ export async function fetchPublicInvitation(slug: string): Promise<PublicInvitat
 
   if (!error && data && typeof data === 'object') {
     const normalized = normalizeRpcPayload(data as Record<string, any>);
-    const [photos, music_meta] = await Promise.all([
+    const details = normalized.mor_pankh_details ? { ...normalized.mor_pankh_details } : null;
+    const portraitInputs = details
+      ? [details.groomPhoto || '', details.bridePhoto || '', details.venuePhoto || '']
+      : [];
+    const [photos, music_meta, signedPortraits] = await Promise.all([
       signPrivatePhotos(normalized.rawPhotos),
       signPrivateMusic(normalized.music_meta),
+      portraitInputs.length > 0 ? signPrivatePhotos(portraitInputs) : Promise.resolve([]),
     ]);
-    return { ...normalized, photos, music_meta };
+    if (details) {
+      if (details.groomPhoto && signedPortraits[0]) details.groomPhoto = signedPortraits[0];
+      if (details.bridePhoto && signedPortraits[1]) details.bridePhoto = signedPortraits[1];
+      if (details.venuePhoto && signedPortraits[2]) details.venuePhoto = signedPortraits[2];
+    }
+    return { ...normalized, photos, music_meta, mor_pankh_details: details };
   }
 
   // Fallback for built-in sample slugs
@@ -263,11 +264,21 @@ export async function fetchPublicGuestInvitation(guestSlug: string): Promise<Pub
 
   if (!error && data && typeof data === 'object') {
     const normalized = normalizeRpcPayload(data as Record<string, any>);
-    const [photos, music_meta] = await Promise.all([
+    const details = normalized.mor_pankh_details ? { ...normalized.mor_pankh_details } : null;
+    const portraitInputs = details
+      ? [details.groomPhoto || '', details.bridePhoto || '', details.venuePhoto || '']
+      : [];
+    const [photos, music_meta, signedPortraits] = await Promise.all([
       signPrivatePhotos(normalized.rawPhotos),
       signPrivateMusic(normalized.music_meta),
+      portraitInputs.length > 0 ? signPrivatePhotos(portraitInputs) : Promise.resolve([]),
     ]);
-    return { ...normalized, photos, music_meta };
+    if (details) {
+      if (details.groomPhoto && signedPortraits[0]) details.groomPhoto = signedPortraits[0];
+      if (details.bridePhoto && signedPortraits[1]) details.bridePhoto = signedPortraits[1];
+      if (details.venuePhoto && signedPortraits[2]) details.venuePhoto = signedPortraits[2];
+    }
+    return { ...normalized, photos, music_meta, mor_pankh_details: details };
   }
 
   // Fallback for built-in sample named slugs
