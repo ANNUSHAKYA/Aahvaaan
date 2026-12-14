@@ -1,7 +1,8 @@
 import React from 'react';
 import MorPankhInvitation from './templates/MorPankhInvitation';
 import ShahiRajwadaTemplate from '../templates/shahi-rajwada/ShahiRajwadaTemplate';
-import { TEMPLATES } from '@/lib/templates';
+import InvitationMotionShell from './shared/InvitationMotionShell';
+import { TEMPLATES, getTemplateTheme } from '@/lib/templates';
 
 // ─── Add to Calendar Helper ───
 export function downloadEventCalendar(event, bride, groom) {
@@ -62,25 +63,34 @@ export default function TemplateRenderer({
   isPreview = false,
 }) {
   const templateSlug = template?.id || template?.slug || content?.template_slug || 'mor-pankh';
+  const normalizedSlug =
+    templateSlug === 'shahi-rajwada' || templateSlug === 'royal-maroon-and-gold' || templateSlug === 'maharaja-royal'
+      ? 'shahi-rajwada'
+      : 'mor-pankh';
+  const theme = getTemplateTheme(normalizedSlug);
 
-  if (templateSlug === 'shahi-rajwada' || templateSlug === 'royal-maroon-and-gold' || templateSlug === 'maharaja-royal') {
+  if (normalizedSlug === 'shahi-rajwada') {
     return (
-      <ShahiRajwadaTemplate
+      <InvitationMotionShell theme={theme} isPreview={isPreview}>
+        <ShahiRajwadaTemplate
+          content={content}
+          guestName={guestName}
+          rsvpComponent={rsvpComponent}
+          isPreview={isPreview}
+        />
+      </InvitationMotionShell>
+    );
+  }
+
+  return (
+    <InvitationMotionShell theme={theme} isPreview={isPreview}>
+      <MorPankhInvitation
+        template={template || TEMPLATES['mor-pankh']}
         content={content}
         guestName={guestName}
         rsvpComponent={rsvpComponent}
         isPreview={isPreview}
       />
-    );
-  }
-
-  return (
-    <MorPankhInvitation
-      template={template || TEMPLATES['mor-pankh']}
-      content={content}
-      guestName={guestName}
-      rsvpComponent={rsvpComponent}
-      isPreview={isPreview}
-    />
+    </InvitationMotionShell>
   );
 }

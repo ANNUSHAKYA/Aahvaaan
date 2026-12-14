@@ -1,0 +1,303 @@
+'use client';
+
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Compass, X } from 'lucide-react';
+import { DEFAULT_TEMPLATE_MOTION, type TemplateTheme } from '@/lib/templates';
+
+gsap.registerPlugin(ScrollTrigger);
+
+interface InvitationMotionShellProps {
+  theme: TemplateTheme;
+  isPreview?: boolean;
+  children: React.ReactNode;
+}
+
+/**
+ * Unified 3-Layer Workflow Shell applied automatically across every uploaded & future template:
+ * 1. Weighted continuous smooth scrolling (Lenis synced to GSAP ticker + ScrollTrigger)
+ * 2. Scroll progress gold/primary indicator ribbon
+ * 3. Ambient GPU-friendly metallic shimmer dust layer + quick-jump chapter navigator
+ * Respects prefers-reduced-motion cleanly.
+ */
+export default function InvitationMotionShell({
+  theme,
+  isPreview = false,
+  children,
+}: InvitationMotionShellProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const progressRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const lenisRef = useRef<Lenis | null>(null);
+
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
+  const [activeChapter, setActiveChapter] = useState<string>(theme.chapters?.[0]?.id || '');
+
+  const motionCfg = {
+    ...DEFAULT_TEMPLATE_MOTION,
+    ...(theme.motion || {}),
+  };
+
+  // Detect prefers-reduced-motion dynamically
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(mq.matches);
+    update();
+    mq.addEventListener?.('change', update);
+    return () => mq.removeEventListener?.('change', update);
+  }, []);
+
+  // Round 2 Motion Engine: Lenis smooth scroll synced with GSAP ticker + progress bar
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const handleProgress = () => {
+      if (!progressRef.current) return;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+      progressRef.current.style.transform = `scaleX(${ratio})`;
+    };
+
+    window.addEventListener('scroll', handleProgress, { passive: true });
+    handleProgress();
+
+    // Only hijack full window scroll via Lenis on standalone live invitation pages (/i/[slug], /n/[slug])
+    // and when reduced motion is disabled so dashboard/preview side-by-side panels stay independent.
+    if (isPreview || reducedMotion || !motionCfg.smoothScroll) {
+      ScrollTrigger.refresh();
+      return () => {
+        window.removeEventListener('scroll', handleProgress);
+      };
+    }
+
+    const lenis = new Lenis({
+      lerp: 0.085,
+      smoothWheel: true,
+      wheelMultiplier: 0.92,
+      touchMultiplier: 1.0,
+    });
+    lenisRef.current = lenis;
+
+    lenis.on('scroll', () => {
+      ScrollTrigger.update();
+      handleProgress();
+    });
+
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+    ScrollTrigger.refresh();
+
+    return () => {
+      window.removeEventListener('scroll', handleProgress);
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, [isPreview, reducedMotion, motionCfg.smoothScroll]);
+
+  // Observe visible sections for active chapter highlight
+  useEffect(() => {
+    if (!theme.chapters?.length || typeof IntersectionObserver === 'undefined') return;
+    const elements = theme.chapters
+      .map((ch) => document.getElementById(ch.id))
+      .filter(Boolean) as HTMLElement[];
+
+    if (!elements.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveChapter(visible[0].target.id);
+        }
+      },
+      { threshold: [0.2, 0.45] }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [theme.chapters]);
+
+  // Round 3 Atmosphere: Subtle metallic gold shimmer particle canvas
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      reducedMotion ||
+      isPreview ||
+      !motionCfg.ambientParticles ||
+      !canvasRef.current
+    ) {
+      return;
+    }
+
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const tint = motionCfg.particleTint || theme.colors.accent || '#D4AF37';
+    const count = window.innerWidth < 640 ? 12 : 22;
+    const motes = Array.from({ length: count }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: 0.9 + Math.random() * 1.9,
+      vy: 0.14 + Math.random() * 0.28,
+      vx: (Math.random() - 0.5) * 0.18,
+      alpha: 0.18 + Math.random() * 0.35,
+      phase: Math.random() * Math.PI * 2,
+    }));
+
+    let rafId = 0;
+    let paused = document.hidden;
+
+    const onVisibility = () => {
+      paused = document.hidden;
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    const draw = (t: number) => {
+      if (!paused) {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (const m of motes) {
+          m.y += m.vy;
+          m.x += m.vx + Math.sin(t * 0.0008 + m.phase) * 0.12;
+          if (m.y > window.innerHeight + 10) {
+            m.y = -10;
+            m.x = Math.random() * window.innerWidth;
+          }
+          if (m.x < -10) m.x = window.innerWidth + 10;
+          if (m.x > window.innerWidth + 10) m.x = -10;
+
+          const twinkle = 0.6 + 0.4 * Math.sin(t * 0.0018 + m.phase);
+          ctx.globalAlpha = m.alpha * twinkle;
+          ctx.fillStyle = tint;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      rafId = window.requestAnimationFrame(draw);
+    };
+
+    rafId = window.requestAnimationFrame(draw);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [reducedMotion, isPreview, motionCfg.ambientParticles, motionCfg.particleTint, theme.colors.accent]);
+
+  const scrollToChapter = useCallback(
+    (id: string) => {
+      const target = document.getElementById(id);
+      if (!target) return;
+      setNavOpen(false);
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(target, { duration: 1.1 });
+      } else {
+        target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      }
+    },
+    [reducedMotion]
+  );
+
+  return (
+    <div ref={containerRef} className="relative w-full">
+      {/* Top Scroll Reading Progress Indicator (live invites) */}
+      {!isPreview && (
+        <div className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] bg-black/15">
+          <div
+            ref={progressRef}
+            className="h-full w-full origin-left transition-transform duration-75"
+            style={{
+              transform: 'scaleX(0)',
+              background: `linear-gradient(90deg, ${theme.colors.accent}, #F5E5BC, ${theme.colors.accent})`,
+            }}
+          />
+        </div>
+      )}
+
+      {/* Subtle Ambient Gold Particle Layer */}
+      {!isPreview && !reducedMotion && motionCfg.ambientParticles && (
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-30 h-full w-full"
+        />
+      )}
+
+      {children}
+
+      {/* Floating Quick-Jump Chapter Navigator (Bottom-Right so Bottom-Left Audio stays clear) */}
+      {!isPreview && theme.chapters && theme.chapters.length > 0 && (
+        <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
+          {navOpen && (
+            <nav
+              aria-label="Invitation Chapters"
+              className="mb-1 flex flex-col gap-1 rounded-2xl border p-2 shadow-2xl backdrop-blur-md"
+              style={{
+                backgroundColor: `${theme.colors.textDark}EE`,
+                borderColor: `${theme.colors.accent}88`,
+              }}
+            >
+              {theme.chapters.map((ch) => {
+                const isActive = activeChapter === ch.id;
+                return (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    onClick={() => scrollToChapter(ch.id)}
+                    className="min-h-9 rounded-xl px-3.5 py-1.5 text-left text-xs font-semibold tracking-wider transition"
+                    style={{
+                      backgroundColor: isActive ? theme.colors.accent : 'transparent',
+                      color: isActive ? theme.colors.textDark : '#FAF5E8',
+                    }}
+                  >
+                    {ch.label}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setNavOpen((prev) => !prev)}
+            aria-label={navOpen ? 'Close chapters menu' : 'Jump to invitation section'}
+            className="inline-flex h-11 items-center gap-2 rounded-full border px-4 text-xs font-semibold uppercase tracking-widest shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-md transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5E5BC]"
+            style={{
+              backgroundColor: `${theme.colors.textDark}E8`,
+              borderColor: `${theme.colors.accent}B0`,
+              color: '#FAF5E8',
+            }}
+          >
+            {navOpen ? (
+              <X size={15} style={{ color: theme.colors.accent }} />
+            ) : (
+              <Compass size={15} style={{ color: theme.colors.accent }} />
+            )}
+            <span className="hidden sm:inline">Chapters</span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

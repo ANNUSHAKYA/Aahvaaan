@@ -1,3 +1,15 @@
+export interface TemplateChapter {
+  id: string;
+  label: string;
+}
+
+export interface TemplateMotionProfile {
+  smoothScroll: boolean;
+  depthTilt: boolean;
+  ambientParticles: boolean;
+  particleTint: string;
+}
+
 export interface TemplateTheme {
   id: string;
   name: string;
@@ -13,6 +25,8 @@ export interface TemplateTheme {
     body: string;
     hindi: string;
   };
+  motion?: TemplateMotionProfile;
+  chapters?: TemplateChapter[];
   assets: {
     doorLeft: string;
     doorRight: string;
@@ -30,6 +44,13 @@ export interface TemplateTheme {
   };
 }
 
+export const DEFAULT_TEMPLATE_MOTION: TemplateMotionProfile = {
+  smoothScroll: true,
+  depthTilt: true,
+  ambientParticles: true,
+  particleTint: "#D4AF37",
+};
+
 export const TEMPLATES: Record<string, TemplateTheme> = {
   "mor-pankh": {
     id: "mor-pankh",
@@ -37,7 +58,7 @@ export const TEMPLATES: Record<string, TemplateTheme> = {
     badge: "№ 01 · Signature",
     colors: {
       primary: "#0E4D4F",      // Peacock Teal
-      accent: "#B69A70",       // Antique Gold
+      accent: "#C8A253",       // Antique Gold
       parchment: "#FAF7F2",    // Warm Ivory
       textDark: "#082D2E",
     },
@@ -46,6 +67,20 @@ export const TEMPLATES: Record<string, TemplateTheme> = {
       body: "'Cormorant Garamond', serif",
       hindi: "'Noto Serif Devanagari', serif",
     },
+    motion: {
+      smoothScroll: true,
+      depthTilt: true,
+      ambientParticles: true,
+      particleTint: "#D4AF37",
+    },
+    chapters: [
+      { id: "section-cover", label: "Cover" },
+      { id: "section-invitation", label: "Invite" },
+      { id: "section-gallery", label: "Story" },
+      { id: "section-haldi-sangeet", label: "Events" },
+      { id: "section-venue", label: "Venue" },
+      { id: "section-rsvp", label: "RSVP" },
+    ],
     assets: {
       doorLeft: "/templates/mor-pankh/cover.webp",
       doorRight: "/templates/mor-pankh/cover-landscape.webp",
@@ -77,6 +112,19 @@ export const TEMPLATES: Record<string, TemplateTheme> = {
       body: "'Cormorant Garamond', serif",
       hindi: "'Noto Serif Devanagari', serif",
     },
+    motion: {
+      smoothScroll: true,
+      depthTilt: true,
+      ambientParticles: true,
+      particleTint: "#D4AF37",
+    },
+    chapters: [
+      { id: "rajwada-hero", label: "Palace" },
+      { id: "rajwada-families", label: "Families" },
+      { id: "rajwada-date", label: "Date" },
+      { id: "rajwada-ceremonies", label: "Ceremonies" },
+      { id: "rajwada-rsvp", label: "RSVP" },
+    ],
     assets: {
       doorLeft: "/templates/shahi-rajwada/door-left.webp",
       doorRight: "/templates/shahi-rajwada/door-right.webp",
@@ -94,5 +142,18 @@ export const TEMPLATES: Record<string, TemplateTheme> = {
     },
   },
 };
+
+export function getTemplateTheme(slug?: string): TemplateTheme {
+  if (slug && TEMPLATES[slug]) {
+    return {
+      ...TEMPLATES[slug],
+      motion: {
+        ...DEFAULT_TEMPLATE_MOTION,
+        ...(TEMPLATES[slug].motion || {}),
+      },
+    };
+  }
+  return TEMPLATES["mor-pankh"];
+}
 
 export default TEMPLATES;

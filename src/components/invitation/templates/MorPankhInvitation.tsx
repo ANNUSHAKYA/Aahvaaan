@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
+import gsap from 'gsap';
+import DepthParallaxFrame from '../shared/DepthParallaxFrame';
 import {
   Calendar,
   Clock,
@@ -406,34 +408,35 @@ function PdfPageSheet({
   maxWidthClass?: string;
 }) {
   return (
-    <motion.section
-      id={id}
-      aria-label={ariaLabel}
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.55 }}
-      className={`relative mx-auto w-full ${maxWidthClass} aspect-[5/7] overflow-hidden rounded-2xl border border-[#D4AF37]/50 bg-[#FAF5EA] shadow-[0_26px_70px_rgba(3,18,19,0.55)]`}
-      style={{ containerType: 'inline-size' }}
+    <DepthParallaxFrame
+      className={`mx-auto w-full ${maxWidthClass} rounded-2xl`}
+      sheenColor="rgba(212, 175, 55, 0.16)"
     >
-      {/* Uploaded photo layers placed behind transparent PDF cutouts */}
-      {behindImage && (
-        <div className="absolute inset-0 z-0 overflow-hidden">{behindImage}</div>
-      )}
+      <section
+        id={id}
+        aria-label={ariaLabel}
+        className="relative w-full aspect-[5/7] overflow-hidden rounded-2xl border border-[#D4AF37]/50 bg-[#FAF5EA] shadow-[0_26px_70px_rgba(3,18,19,0.55)]"
+        style={{ containerType: 'inline-size' }}
+      >
+        {/* Uploaded photo layers placed behind transparent PDF cutouts */}
+        {behindImage && (
+          <div className="absolute inset-0 z-0 overflow-hidden">{behindImage}</div>
+        )}
 
-      {/* Authentic cleaned PDF page artwork */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={pageImage}
-        alt=""
-        aria-hidden="true"
-        loading={pageImage.includes('page-01') ? 'eager' : 'lazy'}
-        className="pointer-events-none absolute inset-0 z-10 h-full w-full select-none object-cover"
-      />
+        {/* Authentic cleaned PDF page artwork */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={pageImage}
+          alt=""
+          aria-hidden="true"
+          loading={pageImage.includes('page-01') ? 'eager' : 'lazy'}
+          className="pointer-events-none absolute inset-0 z-10 h-full w-full select-none object-cover"
+        />
 
-      {/* Dynamic interactive typography & controls */}
-      <div className="relative z-20 h-full w-full">{children}</div>
-    </motion.section>
+        {/* Dynamic interactive typography & controls */}
+        <div className="relative z-20 h-full w-full">{children}</div>
+      </section>
+    </DepthParallaxFrame>
   );
 }
 
@@ -566,6 +569,23 @@ export default function MorPankhInvitation({
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const section2Ref = useRef<HTMLDivElement | null>(null);
+  const heroOverlayRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !heroOverlayRef.current) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = gsap.context(() => {
+      gsap.from('.mor-hero-stagger', {
+        y: 16,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.1,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+    }, heroOverlayRef);
+    return () => ctx.revert();
+  }, []);
 
   const [hasOpened, setHasOpened] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -670,89 +690,93 @@ export default function MorPankhInvitation({
         {/* SECTION 1 – COVER / OPENING SCREEN (PDF Page 1)                   */}
         {/* ══════════════════════════════════════════════════════════════════ */}
         <section
+          id="section-cover"
           aria-label="Cover Opening Screen"
           className="relative mx-auto w-full max-w-[560px]"
         >
-          <div
-            className="relative w-full aspect-[5/7] overflow-hidden rounded-2xl border border-[#D4AF37]/65 bg-[#08383A] shadow-[0_28px_80px_rgba(0,0,0,0.6)]"
-            style={{ containerType: 'inline-size' }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/templates/mor-pankh/page-01.webp"
-              alt="Mor Pankh royal wedding cover artwork"
-              loading="eager"
-              className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
-            />
-
-            {/* Dynamic Center Overlay inside cleaned Emerald Arch */}
+          <DepthParallaxFrame className="rounded-2xl" sheenColor="rgba(212, 175, 55, 0.2)">
             <div
-              className="relative z-10 flex h-full w-full flex-col items-center text-center"
-              style={{ paddingTop: '29.2%' }}
+              className="relative w-full aspect-[5/7] overflow-hidden rounded-2xl border border-[#D4AF37]/65 bg-[#08383A] shadow-[0_28px_80px_rgba(0,0,0,0.6)]"
+              style={{ containerType: 'inline-size' }}
             >
-              {guestName && (
-                <div className="mb-[1.2cqw] inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/75 bg-[#052324]/85 px-3 py-0.5 text-[11px] sm:text-xs font-medium tracking-wider text-[#F4E7C8] shadow">
-                  <Sparkles size={11} className="text-[#D4AF37]" />
-                  <span>Dear {guestName}</span>
-                </div>
-              )}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/templates/mor-pankh/page-01.webp"
+                alt="Mor Pankh royal wedding cover artwork"
+                loading="eager"
+                className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
+              />
 
-              <div className="w-[54%] flex flex-col items-center">
-                <h1
-                  className="font-serif font-semibold tracking-wide text-[#F4E4BE] leading-[1.02] drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]"
-                  style={{ fontSize: 'clamp(22px, 7.6cqw, 44px)' }}
-                >
-                  {groom}
-                </h1>
+              {/* Dynamic Center Overlay inside cleaned Emerald Arch */}
+              <div
+                ref={heroOverlayRef}
+                className="relative z-10 flex h-full w-full flex-col items-center text-center"
+                style={{ paddingTop: '29.2%' }}
+              >
+                {guestName && (
+                  <div className="mor-hero-stagger mb-[1.2cqw] inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/75 bg-[#052324]/85 px-3 py-0.5 text-[11px] sm:text-xs font-medium tracking-wider text-[#F4E7C8] shadow">
+                    <Sparkles size={11} className="text-[#D4AF37]" />
+                    <span>Dear {guestName}</span>
+                  </div>
+                )}
 
-                <div className="my-[0.9cqw] flex w-full max-w-[36cqw] items-center justify-center gap-2">
-                  <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#D4AF37]/80 to-[#D4AF37]" />
-                  <span
-                    className="font-script text-[#F0DBA8]"
-                    style={{ fontSize: 'clamp(16px, 4.6cqw, 26px)' }}
+                <div className="w-[54%] flex flex-col items-center">
+                  <h1
+                    className="mor-hero-stagger font-serif font-semibold tracking-wide text-[#F4E4BE] leading-[1.02] drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]"
+                    style={{ fontSize: 'clamp(22px, 7.6cqw, 44px)' }}
                   >
-                    weds
-                  </span>
-                  <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#D4AF37]/80 to-[#D4AF37]" />
+                    {groom}
+                  </h1>
+
+                  <div className="mor-hero-stagger my-[0.9cqw] flex w-full max-w-[36cqw] items-center justify-center gap-2">
+                    <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#D4AF37]/80 to-[#D4AF37]" />
+                    <span
+                      className="font-script text-[#F0DBA8]"
+                      style={{ fontSize: 'clamp(16px, 4.6cqw, 26px)' }}
+                    >
+                      weds
+                    </span>
+                    <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#D4AF37]/80 to-[#D4AF37]" />
+                  </div>
+
+                  <h2
+                    className="mor-hero-stagger font-serif font-semibold tracking-wide text-[#F4E4BE] leading-[1.02] drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]"
+                    style={{ fontSize: 'clamp(22px, 7.6cqw, 44px)' }}
+                  >
+                    {bride}
+                  </h2>
+
+                  <div className="mor-hero-stagger my-[1.4cqw] flex w-[34cqw] items-center justify-center gap-2">
+                    <span className="h-px flex-1 bg-[#D4AF37]/60" />
+                    <LotusFlower className="h-[3.2cqw] w-[4.4cqw]" variant="magenta" />
+                    <span className="h-px flex-1 bg-[#D4AF37]/60" />
+                  </div>
+
+                  <p
+                    className="mor-hero-stagger font-serif font-medium tracking-[0.12em] text-[#EBD7AA]"
+                    style={{ fontSize: 'clamp(14px, 3.8cqw, 22px)' }}
+                  >
+                    {details.invitationTitle}
+                  </p>
+
+                  <div className="mor-hero-stagger my-[1cqw] h-px w-[24cqw] bg-[#D4AF37]/55" />
+
+                  <p
+                    className="mor-hero-stagger font-serif font-semibold tracking-[0.22em] text-[#FAF5E8]"
+                    style={{ fontSize: 'clamp(14px, 3.5cqw, 21px)' }}
+                  >
+                    {dotDateDisplay}
+                  </p>
+                  <p
+                    className="mor-hero-stagger mt-[0.5cqw] font-body text-[#E3D3AE] leading-snug line-clamp-2 max-w-[44cqw]"
+                    style={{ fontSize: 'clamp(11px, 2.3cqw, 15px)' }}
+                  >
+                    {venueName}
+                  </p>
                 </div>
-
-                <h2
-                  className="font-serif font-semibold tracking-wide text-[#F4E4BE] leading-[1.02] drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]"
-                  style={{ fontSize: 'clamp(22px, 7.6cqw, 44px)' }}
-                >
-                  {bride}
-                </h2>
-
-                <div className="my-[1.4cqw] flex w-[34cqw] items-center justify-center gap-2">
-                  <span className="h-px flex-1 bg-[#D4AF37]/60" />
-                  <LotusFlower className="h-[3.2cqw] w-[4.4cqw]" variant="magenta" />
-                  <span className="h-px flex-1 bg-[#D4AF37]/60" />
-                </div>
-
-                <p
-                  className="font-serif font-medium tracking-[0.12em] text-[#EBD7AA]"
-                  style={{ fontSize: 'clamp(14px, 3.8cqw, 22px)' }}
-                >
-                  {details.invitationTitle}
-                </p>
-
-                <div className="my-[1cqw] h-px w-[24cqw] bg-[#D4AF37]/55" />
-
-                <p
-                  className="font-serif font-semibold tracking-[0.22em] text-[#FAF5E8]"
-                  style={{ fontSize: 'clamp(14px, 3.5cqw, 21px)' }}
-                >
-                  {dotDateDisplay}
-                </p>
-                <p
-                  className="mt-[0.5cqw] font-body text-[#E3D3AE] leading-snug line-clamp-2 max-w-[44cqw]"
-                  style={{ fontSize: 'clamp(11px, 2.3cqw, 15px)' }}
-                >
-                  {venueName}
-                </p>
               </div>
             </div>
-          </div>
+          </DepthParallaxFrame>
 
           {/* Open Invitation CTA anchored right beneath the palace frame for unobstructed art viewing */}
           <div className="mt-4 flex justify-center">

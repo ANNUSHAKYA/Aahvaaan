@@ -3,10 +3,11 @@
 import { useEffect, useMemo } from 'react';
 import MorPankhInvitation from '@/src/components/invitation/templates/MorPankhInvitation';
 import ShahiRajwadaTemplate from '@/src/components/templates/shahi-rajwada/ShahiRajwadaTemplate';
+import InvitationMotionShell from '@/src/components/invitation/shared/InvitationMotionShell';
 import GuestRsvpForm from '@/src/components/invitation/GuestRsvpForm';
 import supabase, { isSupabaseConfigured } from '@/src/lib/supabase';
 import type { PublicInvitation } from '@/lib/invitations/public';
-import { TEMPLATES } from '@/lib/templates';
+import { getTemplateTheme } from '@/lib/templates';
 
 function formatWeddingDate(dateStr?: string | null): string {
   if (!dateStr) return '27 February 2027';
@@ -83,30 +84,36 @@ export default function LiveInvitationClient({
     invitation.template_slug === 'shahi-rajwada' ||
     invitation.template_slug === 'royal-maroon-and-gold' ||
     invitation.template_slug === 'maharaja-royal';
+  const theme = getTemplateTheme(isRajwada ? 'shahi-rajwada' : 'mor-pankh');
 
   if (isRajwada) {
     return (
-      <ShahiRajwadaTemplate
-        content={content}
-        guestName={invitation.guest?.display_name}
-        rsvpComponent={<GuestRsvpForm invitation={invitation} />}
-        isPreview={Boolean(invitation.is_sample)}
-      />
+      <InvitationMotionShell theme={theme} isPreview={false}>
+        <ShahiRajwadaTemplate
+          content={content}
+          guestName={invitation.guest?.display_name}
+          rsvpComponent={<GuestRsvpForm invitation={invitation} />}
+          isPreview={Boolean(invitation.is_sample)}
+        />
+      </InvitationMotionShell>
     );
   }
 
   return (
-    <MorPankhInvitation
-      content={content}
-      guestName={invitation.guest?.display_name}
-      rsvpComponent={
-        <GuestRsvpForm
-          invitation={invitation}
-          variant="mor-pankh"
-          rsvpDeadline={invitation.mor_pankh_details?.rsvpDeadline}
-        />
-      }
-      isPreview={Boolean(invitation.is_sample)}
-    />
+    <InvitationMotionShell theme={theme} isPreview={false}>
+      <MorPankhInvitation
+        template={theme}
+        content={content}
+        guestName={invitation.guest?.display_name}
+        rsvpComponent={
+          <GuestRsvpForm
+            invitation={invitation}
+            variant="mor-pankh"
+            rsvpDeadline={invitation.mor_pankh_details?.rsvpDeadline}
+          />
+        }
+        isPreview={Boolean(invitation.is_sample)}
+      />
+    </InvitationMotionShell>
   );
 }

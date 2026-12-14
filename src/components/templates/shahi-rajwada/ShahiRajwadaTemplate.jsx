@@ -9,6 +9,7 @@ import {
 import RajwadaGateOverlay from './RajwadaGateOverlay';
 import UnrollingScroll from './UnrollingScroll';
 import RevealDateSlot from './RevealDateSlot';
+import DepthParallaxFrame from '../../invitation/shared/DepthParallaxFrame';
 import { TEMPLATES } from '@/lib/templates';
 
 const DEFAULT_CEREMONIES = [
@@ -217,7 +218,7 @@ export default function ShahiRajwadaTemplate({
       )}
 
       {/* ─── 2. HERO MANDAP REVEAL ─── */}
-      <section className="relative min-h-[90vh] md:min-h-screen flex flex-col justify-between items-center text-center p-6 overflow-hidden">
+      <section id="rajwada-hero" className="relative min-h-[90vh] md:min-h-screen flex flex-col justify-between items-center text-center p-6 overflow-hidden">
         {/* Full-bleed Hero Mandap Background */}
         <div className="absolute inset-0 z-0">
           <Image
@@ -276,7 +277,7 @@ export default function ShahiRajwadaTemplate({
       </section>
 
       {/* ─── 3. FAMILY UNFURLING SCROLLS ─── */}
-      <section className="relative py-16 px-4 max-w-4xl mx-auto">
+      <section id="rajwada-families" className="relative py-16 px-4 max-w-4xl mx-auto">
         <div className="text-center mb-8">
           <span className="text-xs uppercase tracking-[0.25em] text-[#D4AF37] font-bold block mb-1">
             Royal Heritage
@@ -325,12 +326,12 @@ export default function ShahiRajwadaTemplate({
       </section>
 
       {/* ─── 4. REVEAL DATE SLOT MACHINE ─── */}
-      <section className="py-12 bg-gradient-to-b from-transparent via-[#FAF1E5] to-transparent">
+      <section id="rajwada-date" className="py-12 bg-gradient-to-b from-transparent via-[#FAF1E5] to-transparent">
         <RevealDateSlot weddingDate={weddingDate} />
       </section>
 
       {/* ─── 5. ARCHED CEREMONIES GRID ─── */}
-      <section className="relative py-20 px-4 bg-[#5A0E24] text-[#F7EEDB]">
+      <section id="rajwada-ceremonies" className="relative py-20 px-4 bg-[#5A0E24] text-[#F7EEDB]">
         {/* Ornate Gold jaali background overlay */}
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-14">
@@ -353,10 +354,15 @@ export default function ShahiRajwadaTemplate({
                 DEFAULT_CEREMONIES[idx % DEFAULT_CEREMONIES.length].image;
 
               return (
-                <div
+                <DepthParallaxFrame
                   key={idx}
-                  className="group relative rounded-t-[70px] rounded-b-2xl bg-[#4A0B1D] border-2 border-[#D4AF37] overflow-hidden shadow-[0_15px_30px_rgba(0,0,0,0.5)] flex flex-col hover:border-[#F7EEDB] transition-all duration-300"
+                  revealDelay={idx * 0.06}
+                  className="rounded-t-[70px] rounded-b-2xl"
+                  sheenColor="rgba(212, 175, 55, 0.18)"
                 >
+                  <div
+                    className="group relative h-full rounded-t-[70px] rounded-b-2xl bg-[#4A0B1D] border-2 border-[#D4AF37] overflow-hidden shadow-[0_15px_30px_rgba(0,0,0,0.5)] flex flex-col hover:border-[#F7EEDB] transition-all duration-300"
+                  >
                   {/* Arched Illustration Header */}
                   <div className="relative h-64 w-full overflow-hidden bg-black/20">
                     <Image
@@ -431,6 +437,7 @@ export default function ShahiRajwadaTemplate({
                     </div>
                   </div>
                 </div>
+                </DepthParallaxFrame>
               );
             })}
           </div>
@@ -488,7 +495,7 @@ export default function ShahiRajwadaTemplate({
       )}
 
       {/* ─── 7. RSVP EASEL BACKDROP & GUEST FORM ─── */}
-      <section className="relative py-24 px-4 overflow-hidden">
+      <section id="rajwada-rsvp" className="relative py-24 px-4 overflow-hidden">
         {/* Palace Backdrop Image */}
         <div className="absolute inset-0 z-0">
           <Image
@@ -512,18 +519,20 @@ export default function ShahiRajwadaTemplate({
             Please grace us with your presence and blessings on our most cherished day.
           </p>
 
-          <div className="rounded-3xl bg-[#FAF1E5] border-2 border-[#D4AF37] p-6 sm:p-8 shadow-2xl text-left">
-            {rsvpComponent ? (
-              rsvpComponent
-            ) : (
-              <div className="text-center py-6 text-sm text-[#3B1810]">
-                <Heart className="w-8 h-8 text-[#D4AF37] mx-auto mb-2" />
-                <p className="font-semibold text-[#5A0E24]">
-                  RSVP will be confirmed with the host
-                </p>
-              </div>
-            )}
-          </div>
+          <DepthParallaxFrame className="rounded-3xl" sheenColor="rgba(212, 175, 55, 0.14)">
+            <div className="rounded-3xl bg-[#FAF1E5] border-2 border-[#D4AF37] p-6 sm:p-8 shadow-2xl text-left">
+              {rsvpComponent ? (
+                rsvpComponent
+              ) : (
+                <div className="text-center py-6 text-sm text-[#3B1810]">
+                  <Heart className="w-8 h-8 text-[#D4AF37] mx-auto mb-2" />
+                  <p className="font-semibold text-[#5A0E24]">
+                    RSVP will be confirmed with the host
+                  </p>
+                </div>
+              )}
+            </div>
+          </DepthParallaxFrame>
         </div>
       </section>
 
