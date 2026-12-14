@@ -154,7 +154,7 @@ function StepCouple({ data, onChange }) {
           >
             <div className="relative w-14 h-14 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
               <Image
-                src="/templates/mor-pankh-cover.svg"
+                src="/templates/mor-pankh/cover.webp"
                 alt="Mor Pankh"
                 fill
                 sizes="56px"

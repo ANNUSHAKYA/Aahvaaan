@@ -55,7 +55,7 @@ export default function Invitations() {
                   {/* Card Image Preview with Curved Corners */}
                   <div className="relative aspect-[4/3] bg-[#F7F5FA] overflow-hidden">
                     <Image
-                      src={template.image || '/templates/mor-pankh-cover.svg'}
+                      src={template.image || '/templates/mor-pankh/cover-landscape.webp'}
                       alt={`${template.name} digital wedding invitation`}
                       width={600}
                       height={450}

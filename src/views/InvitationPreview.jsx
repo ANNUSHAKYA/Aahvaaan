@@ -12,15 +12,19 @@ import supabase, { isSupabaseConfigured } from '../lib/supabase';
 import templates from '../data/templates';
 import TemplateRenderer from '../components/invitation/TemplateRenderer';
 
-const SECTION_PREVIEWS = [
-  { num: '01', title: 'Cover Screen', subtitle: 'Ganesha Crest & Lake Palace', accent: '#0E4D4F', anchor: 'live-invite-stage' },
-  { num: '02', title: 'Invitation', subtitle: 'Hindi & English Blessing Arch', accent: '#B69A70', anchor: 'section-invitation' },
-  { num: '03–04', title: 'Royal Families', subtitle: 'Groom & Bride Medallions', accent: '#0E4D4F', anchor: 'section-groom-family' },
-  { num: '05', title: 'Our Story', subtitle: 'Peacock-Feather Gallery', accent: '#9E2A5B', anchor: 'section-gallery' },
-  { num: '06–07', title: 'Celebrations', subtitle: 'Haldi, Sangeet, Vivaah & Reception', accent: '#0E4D4F', anchor: 'section-haldi-sangeet' },
-  { num: '08', title: 'Venue & Journey', subtitle: 'Maps, Travel & Stays', accent: '#B69A70', anchor: 'section-venue' },
-  { num: '09–10', title: 'Family & Note', subtitle: 'Compliments & Couple Note', accent: '#0E4D4F', anchor: 'section-compliments' },
-  { num: '11–12', title: 'RSVP & Finale', subtitle: 'Working Matrix & Calendar', accent: '#9E2A5B', anchor: 'section-rsvp' },
+const MOR_PANKH_CHAPTERS = [
+  { num: '01', title: 'Cover Screen', subtitle: 'Ganesha Crest & Palace', thumb: '/templates/mor-pankh/thumb-01.webp', accent: '#0E4D4F', anchor: 'live-invite-stage' },
+  { num: '02', title: 'Invitation', subtitle: 'Hindi & English Arch', thumb: '/templates/mor-pankh/thumb-02.webp', accent: '#B69A70', anchor: 'section-invitation' },
+  { num: '03', title: "Groom's Family", subtitle: 'Groom Portrait Medallion', thumb: '/templates/mor-pankh/thumb-03.webp', accent: '#0E4D4F', anchor: 'section-groom-family' },
+  { num: '04', title: "Bride's Family", subtitle: 'Bride Portrait Medallion', thumb: '/templates/mor-pankh/thumb-04.webp', accent: '#9E2A5B', anchor: 'section-bride-family' },
+  { num: '05', title: 'Our Story', subtitle: 'Peacock-Feather Gallery', thumb: '/templates/mor-pankh/thumb-05.webp', accent: '#0E4D4F', anchor: 'section-gallery' },
+  { num: '06', title: 'Haldi & Sangeet', subtitle: 'Day & Musical Evenings', thumb: '/templates/mor-pankh/thumb-06.webp', accent: '#B69A70', anchor: 'section-haldi-sangeet' },
+  { num: '07', title: 'Vivaah & Reception', subtitle: 'Phere & Grand Dinner', thumb: '/templates/mor-pankh/thumb-07.webp', accent: '#0E4D4F', anchor: 'section-vivaah-reception' },
+  { num: '08', title: 'Venue & Journey', subtitle: 'Maps, Travel & Stays', thumb: '/templates/mor-pankh/thumb-08.webp', accent: '#B69A70', anchor: 'section-venue' },
+  { num: '09', title: 'Compliments', subtitle: 'Four Family Blocks', thumb: '/templates/mor-pankh/thumb-09.webp', accent: '#0E4D4F', anchor: 'section-compliments' },
+  { num: '10', title: 'Note From Us', subtitle: 'Personal Couple Letter', thumb: '/templates/mor-pankh/thumb-10.webp', accent: '#9E2A5B', anchor: 'section-note' },
+  { num: '11', title: 'RSVP Card', subtitle: 'Per-Event Guest Reply', thumb: '/templates/mor-pankh/thumb-11.webp', accent: '#0E4D4F', anchor: 'section-rsvp' },
+  { num: '12', title: 'Final Greeting', subtitle: 'Hashtag & Calendar', thumb: '/templates/mor-pankh/thumb-12.webp', accent: '#9E2A5B', anchor: 'section-final-greeting' },
 ];
 
 export default function InvitationPreview() {
@@ -127,7 +131,7 @@ export default function InvitationPreview() {
             <div className="lg:col-span-6">
               <div className="relative overflow-hidden rounded-3xl border border-[#C8A253]/60 bg-[#082D2E] shadow-2xl aspect-[16/10]">
                 <Image
-                  src={template.image || '/templates/mor-pankh-cover.svg'}
+                  src={template.image || '/templates/mor-pankh/cover-landscape.webp'}
                   alt={`${templateDisplayName} royal digital wedding invitation artwork`}
                   width={800}
                   height={500}
@@ -237,25 +241,46 @@ export default function InvitationPreview() {
               </h2>
               <span className="text-xs text-charcoal/60">Click any chapter to jump in Live Preview</span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
-              {SECTION_PREVIEWS.map((sec) => (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+              {MOR_PANKH_CHAPTERS.map((sec) => (
                 <button
                   key={sec.num}
                   type="button"
                   onClick={() => scrollToLiveSection(sec.anchor)}
-                  className="group rounded-2xl border border-champagne/70 bg-white p-3 text-left transition hover:-translate-y-0.5 hover:border-[#0E4D4F]/60 hover:shadow-md cursor-pointer"
+                  className="group overflow-hidden rounded-2xl border border-champagne/70 bg-white text-left transition hover:-translate-y-0.5 hover:border-[#0E4D4F]/60 hover:shadow-md cursor-pointer"
                 >
-                  <span
-                    className="inline-block rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider text-white mb-2"
-                    style={{ backgroundColor: sec.accent }}
-                  >
-                    {sec.num}
-                  </span>
-                  <div className="font-heading text-sm font-bold text-wine group-hover:text-[#0E4D4F] leading-tight">
-                    {sec.title}
-                  </div>
-                  <div className="mt-1 text-[11px] text-charcoal/65 leading-snug">
-                    {sec.subtitle}
+                  {template.id === 'mor-pankh' && (
+                    <div className="relative aspect-[5/7] w-full overflow-hidden bg-[#082D2E]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={sec.thumb}
+                        alt={`${sec.title} preview`}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                      />
+                      <span
+                        className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider text-white shadow"
+                        style={{ backgroundColor: sec.accent }}
+                      >
+                        {sec.num}
+                      </span>
+                    </div>
+                  )}
+                  <div className="p-2.5">
+                    {template.id !== 'mor-pankh' && (
+                      <span
+                        className="inline-block rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider text-white mb-1.5"
+                        style={{ backgroundColor: sec.accent }}
+                      >
+                        {sec.num}
+                      </span>
+                    )}
+                    <div className="font-heading text-xs sm:text-sm font-bold text-wine group-hover:text-[#0E4D4F] leading-tight">
+                      {sec.title}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-charcoal/65 leading-snug line-clamp-1">
+                      {sec.subtitle}
+                    </div>
                   </div>
                 </button>
               ))}

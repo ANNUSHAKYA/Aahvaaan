@@ -108,7 +108,7 @@ export default function BuyTemplate() {
             {/* Template Large Image Preview */}
             <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] overflow-hidden aspect-[16/10] relative">
               <Image
-                src={selectedTemplate.image || '/templates/mor-pankh-cover.svg'}
+                src={selectedTemplate.image || '/templates/mor-pankh/cover-landscape.webp'}
                 alt={`${templateDisplayName} wedding invitation preview`}
                 width={800}
                 height={500}
@@ -158,7 +158,7 @@ export default function BuyTemplate() {
                 <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
                   <div className="w-12 h-12 rounded-xl bg-gray-100 overflow-hidden shrink-0 border border-gray-200 relative">
                     <Image
-                      src={selectedTemplate.image || '/templates/mor-pankh-cover.svg'}
+                      src={selectedTemplate.image || '/templates/mor-pankh/cover-landscape.webp'}
                       alt={`${templateDisplayName} thumbnail`}
                       width={48}
                       height={48}

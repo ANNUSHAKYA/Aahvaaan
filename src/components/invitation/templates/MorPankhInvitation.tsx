@@ -22,22 +22,12 @@ import {
   Heart,
   Sparkles,
   Download,
+  Camera,
 } from 'lucide-react';
 import {
-  GaneshaGoldCrest,
   LotusDivider,
-  GoldDotDivider,
-  MorPankhFeather,
   LotusFlower,
-  FacingPeacocksFooter,
-  PalaceLakeBackdrop,
-  HaldiArtIllustration,
-  SangeetDholakIllustration,
-  PortraitMedallionFrame,
-  FeatherShapedGalleryFrame,
-  MughalArchFrame,
-  HangingTassel,
-  TealLatticeWatermarkBg,
+  MorPankhFeather,
 } from './mor-pankh/MorPankhArt';
 
 type EventItem = {
@@ -111,7 +101,7 @@ const DEFAULT_EVENTS: EventItem[] = [
     name: 'Vivaah / Phere',
     tagline: 'TWO SOULS · SEVEN PROMISES · A LIFETIME TOGETHER',
     date: 'Monday, 14 December 2026',
-    time: '4:30 PM IST (Baraat) · 7:15 PM (Phere)',
+    time: '4:30 PM (Baraat) · 7:15 PM (Phere)',
     venue: 'Suryavanshi Mandap, Rambagh Palace, Jaipur',
     dressCode: 'Traditional Heritage Attire',
     description: 'Sacred Vedic chants around the holy fire as two families become one.',
@@ -119,7 +109,7 @@ const DEFAULT_EVENTS: EventItem[] = [
   {
     id: 'reception',
     name: 'Reception',
-    tagline: 'GOOD FOOD · GREAT COMPANY · NEW BEGINNINGS',
+    tagline: 'GOOD FOOD · GREAT COMPANY · A BRIGHTER TOMORROW',
     date: 'Tuesday, 15 December 2026',
     time: '8:00 PM IST',
     venue: 'Royal Ballroom, Rambagh Palace, Jaipur',
@@ -149,7 +139,8 @@ function buildMapsUrl(mapsUrl?: string, venueName?: string, venueAddress?: strin
   if (mapsUrl && /^https?:\/\//i.test(mapsUrl.trim())) {
     return mapsUrl.trim();
   }
-  const query = [venueName, venueAddress].filter(Boolean).join(', ') || 'Rambagh Palace, Jaipur, Rajasthan';
+  const query =
+    [venueName, venueAddress].filter(Boolean).join(', ') || 'Rambagh Palace, Jaipur, Rajasthan';
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
@@ -159,9 +150,10 @@ function buildGoogleCalendarUrl(params: {
   venue?: string;
   description?: string;
 }): string {
-  const iso = params.dateStr && /^\d{4}-\d{2}-\d{2}/.test(params.dateStr)
-    ? params.dateStr.slice(0, 10).replace(/-/g, '')
-    : '20261214';
+  const iso =
+    params.dateStr && /^\d{4}-\d{2}-\d{2}/.test(params.dateStr)
+      ? params.dateStr.slice(0, 10).replace(/-/g, '')
+      : '20261214';
   const start = `${iso}T113000Z`;
   const end = `${iso}T163000Z`;
   const query = new URLSearchParams({
@@ -180,9 +172,10 @@ function buildClientIcsHref(params: {
   venue?: string;
   description?: string;
 }): string {
-  const iso = params.dateStr && /^\d{4}-\d{2}-\d{2}/.test(params.dateStr)
-    ? params.dateStr.slice(0, 10).replace(/-/g, '')
-    : '20261214';
+  const iso =
+    params.dateStr && /^\d{4}-\d{2}-\d{2}/.test(params.dateStr)
+      ? params.dateStr.slice(0, 10).replace(/-/g, '')
+      : '20261214';
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -282,7 +275,7 @@ function PreviewRsvpForm({
   }
 
   return (
-    <form onSubmit={handlePreviewSubmit} className="mx-auto max-w-md space-y-4 text-left">
+    <form onSubmit={handlePreviewSubmit} className="mx-auto max-w-md space-y-3.5 text-left">
       <label className="block border-b border-[#B69A70]/60 pb-1.5">
         <span className="block font-serif text-[15px] font-semibold text-[#0E4D4F]">Name:</span>
         <input
@@ -388,11 +381,59 @@ function PreviewRsvpForm({
         <p className="font-serif text-sm text-[#0E4D4F]">
           Please reply by <span className="font-script text-base">{rsvpDeadline}</span>
         </p>
-        <p className="text-xs text-[#6B5E52]">
-          Your reply is shared with the hosts only.
-        </p>
+        <p className="text-xs text-[#6B5E52]">Your reply is shared with the hosts only.</p>
       </div>
     </form>
+  );
+}
+
+/**
+ * Shared 5:7 Royal Page Sheet wrapper matching PDF page geometry with container queries.
+ */
+function PdfPageSheet({
+  id,
+  ariaLabel,
+  pageImage,
+  children,
+  behindImage,
+  maxWidthClass = 'max-w-[560px]',
+}: {
+  id?: string;
+  ariaLabel?: string;
+  pageImage: string;
+  children?: React.ReactNode;
+  behindImage?: React.ReactNode;
+  maxWidthClass?: string;
+}) {
+  return (
+    <motion.section
+      id={id}
+      aria-label={ariaLabel}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.55 }}
+      className={`relative mx-auto w-full ${maxWidthClass} aspect-[5/7] overflow-hidden rounded-2xl border border-[#D4AF37]/50 bg-[#FAF5EA] shadow-[0_26px_70px_rgba(3,18,19,0.55)]`}
+      style={{ containerType: 'inline-size' }}
+    >
+      {/* Uploaded photo layers placed behind transparent PDF cutouts */}
+      {behindImage && (
+        <div className="absolute inset-0 z-0 overflow-hidden">{behindImage}</div>
+      )}
+
+      {/* Authentic cleaned PDF page artwork */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={pageImage}
+        alt=""
+        aria-hidden="true"
+        loading={pageImage.includes('page-01') ? 'eager' : 'lazy'}
+        className="pointer-events-none absolute inset-0 z-10 h-full w-full select-none object-cover"
+      />
+
+      {/* Dynamic interactive typography & controls */}
+      <div className="relative z-20 h-full w-full">{children}</div>
+    </motion.section>
   );
 }
 
@@ -414,17 +455,24 @@ export default function MorPankhInvitation({
   const details: MorPankhDetails = useMemo(() => {
     const raw = (content.morPankhDetails || content.details || {}) as MorPankhDetails;
     return {
-      groomFullName: raw.groomFullName || content.groomFullName || `Chi. ${groom}`,
-      brideFullName: raw.brideFullName || content.brideFullName || `Sau. Ka. ${bride}`,
-      groomParents: raw.groomParents || content.groomParents || 'Sunita & Rajesh Sharma',
-      brideParents: raw.brideParents || content.brideParents || 'Kavita & Vikram Mehta',
-      groomGrandparents: raw.groomGrandparents || content.groomGrandparents || 'Late Smt. Kamala Devi & Shri Harihar Sharma',
-      brideGrandparents: raw.brideGrandparents || content.brideGrandparents || 'Smt. Meenakshi & Shri Devendra Mehta',
+      groomFullName: raw.groomFullName || content.groomFullName || `Chi. ${groom} Sharma`,
+      brideFullName: raw.brideFullName || content.brideFullName || `Sau. Ka. ${bride} Mehta`,
+      groomParents: raw.groomParents || content.groomParents || 'Mrs. Sunita & Mr. Rajesh Sharma',
+      brideParents: raw.brideParents || content.brideParents || 'Mrs. Kavita & Mr. Vikram Mehta',
+      groomGrandparents:
+        raw.groomGrandparents ||
+        content.groomGrandparents ||
+        'Late Smt. Kamala Devi & Shri Harihar Sharma',
+      brideGrandparents:
+        raw.brideGrandparents ||
+        content.brideGrandparents ||
+        'Smt. Meenakshi & Shri Devendra Mehta',
       groomPhoto: raw.groomPhoto || content.groomPhoto || '',
       bridePhoto: raw.bridePhoto || content.bridePhoto || '',
       venuePhoto: raw.venuePhoto || content.venuePhoto || '',
       invitationTitle: raw.invitationTitle || content.invitationTitle || 'Morpankh Vivah',
-      storySubtitle: raw.storySubtitle || content.storySubtitle || 'Three moments. A lifetime of love.',
+      storySubtitle:
+        raw.storySubtitle || content.storySubtitle || 'Three moments. A lifetime of love.',
       galleryCaptions:
         Array.isArray(raw.galleryCaptions) && raw.galleryCaptions.length > 0
           ? raw.galleryCaptions
@@ -435,7 +483,8 @@ export default function MorPankhInvitation({
         byRoad: raw.travelInfo?.byRoad || 'NH 48 via Bhawani Singh Road, Rambagh Circle',
       },
       stayInfo: {
-        recommended: raw.stayInfo?.recommended || 'Rambagh Palace & Jai Mahal Palace (Host Blocks Available)',
+        recommended:
+          raw.stayInfo?.recommended || 'Rambagh Palace & Jai Mahal Palace (Host Blocks Available)',
         other: raw.stayInfo?.other || 'ITC Rajputana, Taj Devi Ratn & Marriott Jaipur',
       },
       compliments:
@@ -449,10 +498,13 @@ export default function MorPankhInvitation({
             ],
       personalNote:
         raw.personalNote ||
-        `As we begin this beautiful new chapter together, our hearts are filled with gratitude for every blessing, memory, and smile shared along the way.\n\nNothing would make these sacred days more luminous than celebrating surrounded by our beloved family and cherished friends.\n\nCome celebrate love, laughter, tradition, and forever with us.`,
+        `As we begin this beautiful new chapter, we want to take a moment to say how truly grateful we are for your love, support and presence in our lives.\n\nHaving you with us makes our celebration all the more special, and we feel so lucky to share this journey with our family and friends.\n\nThank you for being a part of our story.`,
       rsvpDeadline: raw.rsvpDeadline || '30 November 2026',
-      hashtag: raw.hashtag || `#${groom.replace(/\s+/g, '')}Weds${bride.replace(/\s+/g, '')}`,
-      instagram: raw.instagram || `@${groom.toLowerCase().replace(/\s+/g, '')}weds${bride.toLowerCase().replace(/\s+/g, '')}`,
+      hashtag:
+        raw.hashtag || `#${groom.replace(/\s+/g, '')}Weds${bride.replace(/\s+/g, '')}`,
+      instagram:
+        raw.instagram ||
+        `@${groom.toLowerCase().replace(/\s+/g, '')}weds${bride.toLowerCase().replace(/\s+/g, '')}`,
       contactNumber: raw.contactNumber || '+91 98290 00108',
       hostedBy: raw.hostedBy || 'Sharma & Mehta families',
     };
@@ -466,15 +518,15 @@ export default function MorPankhInvitation({
 
   const familyInviteMessage =
     content.familyNote ||
-    'Your presence will make our special day even more memorable. Come share the warmth, blessings, and joyous beginning of our forever.';
+    'Your presence will make our special day even more memorable. Join us as we begin this beautiful journey together, surrounded by family, friends and loved ones.';
 
-  // Resolve Events list cleanly
   const events: EventItem[] = useMemo(() => {
     if (Array.isArray(content.events) && content.events.length > 0) {
       return content.events.map((ev: EventItem, idx: number) => ({
         ...DEFAULT_EVENTS[idx % DEFAULT_EVENTS.length],
         ...ev,
-        dressCode: ev.dressCode || ev.dress_code || DEFAULT_EVENTS[idx % DEFAULT_EVENTS.length]?.dressCode,
+        dressCode:
+          ev.dressCode || ev.dress_code || DEFAULT_EVENTS[idx % DEFAULT_EVENTS.length]?.dressCode,
       }));
     }
     return DEFAULT_EVENTS;
@@ -489,7 +541,10 @@ export default function MorPankhInvitation({
 
   const haldiEvent = findEventByKeyword(['haldi', 'pithi', 'mayian'], 0);
   const sangeetEvent = findEventByKeyword(['sangeet', 'mehendi', 'cocktail', 'dance'], 1);
-  const vivaahEvent = findEventByKeyword(['vivaah', 'vivah', 'phere', 'wedding', 'shaadi', 'lagan'], 2);
+  const vivaahEvent = findEventByKeyword(
+    ['vivaah', 'vivah', 'phere', 'wedding', 'shaadi', 'lagan'],
+    2
+  );
   const receptionEvent = findEventByKeyword(['reception', 'dinner', 'walima'], 3);
 
   const galleryPhotos: string[] = Array.isArray(content.gallery)
@@ -498,14 +553,11 @@ export default function MorPankhInvitation({
       ? content.photos
       : [];
 
-  // Audio resolution & user-initiated playback control
   const hasNoMusic = content.musicChoice === 'none';
   const resolvedAudioUrl = useMemo(() => {
     if (hasNoMusic) return '';
     return (
-      content.musicMeta?.audio_url ||
-      content.audioTrack ||
-      '/templates/mor-pankh/media/music.mp3'
+      content.musicMeta?.audio_url || content.audioTrack || '/templates/mor-pankh/media/music.mp3'
     );
   }, [hasNoMusic, content.musicMeta?.audio_url, content.audioTrack]);
 
@@ -533,9 +585,7 @@ export default function MorPankhInvitation({
       audioRef.current.volume = isMuted ? 0 : 0.45;
       const playPromise = audioRef.current.play();
       if (playPromise && typeof playPromise.then === 'function') {
-        playPromise
-          .then(() => setIsPlaying(true))
-          .catch(() => setIsPlaying(false));
+        playPromise.then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
       } else {
         setIsPlaying(true);
       }
@@ -597,24 +647,12 @@ export default function MorPankhInvitation({
     ? `https://www.instagram.com/${encodeURIComponent(cleanIgHandle)}`
     : '#';
 
-  const defaultCelebrationRows = [
-    { icon: Calendar, label: 'Date', value: '' },
-    { icon: Clock, label: 'Time', value: '' },
-    { icon: MapPin, label: 'Venue', value: '' },
-    { icon: Shirt, label: 'Dress Code', value: '' },
-  ];
-
-  const cardMotion = {
-    initial: { opacity: 0, y: 20 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: 0.15 },
-    transition: { duration: 0.55 },
-  };
+  const captions = details.galleryCaptions || ['#TheWeddingStory', '#Adventures', '#Forever'];
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative w-full overflow-x-hidden bg-[#082D2E] text-[#2F2925] selection:bg-[#0E4D4F] selection:text-[#F4E7C8]">
-        {/* Lazy Audio Element (never autoplays before guest interaction) */}
+      <div className="relative w-full overflow-x-hidden bg-gradient-to-b from-[#072B2C] via-[#062223] to-[#041819] px-2.5 py-5 sm:px-6 sm:py-10 space-y-6 sm:space-y-10 text-[#2F2925] selection:bg-[#0E4D4F] selection:text-[#F4E7C8]">
+        {/* Lazy Audio Element (never autoplays before guest tap) */}
         {resolvedAudioUrl && !hasNoMusic && (
           <audio
             ref={audioRef}
@@ -633,298 +671,446 @@ export default function MorPankhInvitation({
         {/* ══════════════════════════════════════════════════════════════════ */}
         <section
           aria-label="Cover Opening Screen"
-          className="relative flex min-h-[88vh] flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#0E4D4F] via-[#0B3F41] to-[#062223] px-3 py-8 sm:px-6 sm:py-12"
+          className="relative mx-auto w-full max-w-[560px]"
         >
-          <TealLatticeWatermarkBg />
-
-          {/* Corner Peacock Feathers */}
-          <div className="pointer-events-none absolute -left-8 top-4 rotate-[26deg] opacity-90 sm:-left-4">
-            <MorPankhFeather className="h-32 w-22 sm:h-44 sm:w-28" goldOutline />
-          </div>
-          <div className="pointer-events-none absolute -right-8 top-4 rotate-[-26deg] scale-x-[-1] opacity-90 sm:-right-4">
-            <MorPankhFeather className="h-32 w-22 sm:h-44 sm:w-28" goldOutline />
-          </div>
-          <div className="pointer-events-none absolute -left-8 bottom-12 rotate-[64deg] opacity-70 hidden sm:block">
-            <MorPankhFeather className="h-36 w-24" goldOutline />
-          </div>
-          <div className="pointer-events-none absolute -right-8 bottom-12 rotate-[-64deg] scale-x-[-1] opacity-70 hidden sm:block">
-            <MorPankhFeather className="h-36 w-24" goldOutline />
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7 }}
-            className="relative z-10 w-full max-w-xl"
+          <div
+            className="relative w-full aspect-[5/7] overflow-hidden rounded-2xl border border-[#D4AF37]/65 bg-[#08383A] shadow-[0_28px_80px_rgba(0,0,0,0.6)]"
+            style={{ containerType: 'inline-size' }}
           >
-            {/* Mughal Scalloped Arch Cover Card */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/templates/mor-pankh/page-01.webp"
+              alt="Mor Pankh royal wedding cover artwork"
+              loading="eager"
+              className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
+            />
+
+            {/* Dynamic Center Overlay inside cleaned Emerald Arch */}
             <div
-              className="relative overflow-hidden border-2 border-[#D4AF37]/85 bg-gradient-to-b from-[#0B4345] via-[#093638] to-[#052122] px-5 pt-10 pb-8 sm:px-10 sm:pt-12 sm:pb-10 text-center shadow-[0_30px_80px_rgba(0,0,0,0.55)]"
-              style={{
-                borderRadius: '240px 240px 28px 28px / 120px 120px 28px 28px',
-              }}
+              className="relative z-10 flex h-full w-full flex-col items-center text-center"
+              style={{ paddingTop: '29.2%' }}
             >
-              {/* Inner Dashed Gold Arch */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-3 border border-[#E3D3AE]/55 border-dashed"
-                style={{
-                  borderRadius: '225px 225px 22px 22px / 110px 110px 22px 22px',
-                }}
-              />
+              {guestName && (
+                <div className="mb-[1.2cqw] inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/75 bg-[#052324]/85 px-3 py-0.5 text-[11px] sm:text-xs font-medium tracking-wider text-[#F4E7C8] shadow">
+                  <Sparkles size={11} className="text-[#D4AF37]" />
+                  <span>Dear {guestName}</span>
+                </div>
+              )}
 
-              {/* Hanging Bells Inside Arch */}
-              <div className="pointer-events-none absolute left-7 top-10 sm:left-12">
-                <HangingTassel className="h-14 w-5" variant="bell" />
-              </div>
-              <div className="pointer-events-none absolute right-7 top-10 sm:right-12">
-                <HangingTassel className="h-14 w-5" variant="bell" />
-              </div>
-
-              <div className="relative z-10 flex flex-col items-center">
-                {/* Ganesha Gold Crest + Sanskrit Invocation */}
-                <GaneshaGoldCrest className="h-14 w-14 sm:h-16 sm:w-16 mb-2" />
-                <p className="font-hindi text-base sm:text-lg text-[#F4E7C8] tracking-wide">
-                  ॥ श्री गणेशाय नमः ॥
-                </p>
-
-                <LotusDivider className="my-3 w-full max-w-[230px]" variant="magenta" light />
-
-                {/* Personal Guest Greeting Badge */}
-                {guestName && (
-                  <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/60 bg-[#072B2C]/80 px-4 py-1 text-xs font-medium tracking-wider text-[#F4E7C8]">
-                    <Sparkles size={12} className="text-[#D4AF37]" />
-                    <span>Cordially Inviting {guestName}</span>
-                  </div>
-                )}
-
-                {/* Couple Names */}
-                <h1 className="font-serif text-5xl sm:text-6xl font-semibold tracking-wide text-[#F4E7C8] leading-tight">
+              <div className="w-[54%] flex flex-col items-center">
+                <h1
+                  className="font-serif font-semibold tracking-wide text-[#F4E4BE] leading-[1.02] drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]"
+                  style={{ fontSize: 'clamp(22px, 7.6cqw, 44px)' }}
+                >
                   {groom}
                 </h1>
-                <div className="my-1.5 flex w-full max-w-[220px] items-center justify-center gap-3">
-                  <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#D4AF37]" />
-                  <span className="font-script text-2xl sm:text-3xl text-[#D4AF37]">weds</span>
-                  <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#D4AF37]" />
+
+                <div className="my-[0.9cqw] flex w-full max-w-[36cqw] items-center justify-center gap-2">
+                  <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#D4AF37]/80 to-[#D4AF37]" />
+                  <span
+                    className="font-script text-[#F0DBA8]"
+                    style={{ fontSize: 'clamp(16px, 4.6cqw, 26px)' }}
+                  >
+                    weds
+                  </span>
+                  <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#D4AF37]/80 to-[#D4AF37]" />
                 </div>
-                <h2 className="font-serif text-5xl sm:text-6xl font-semibold tracking-wide text-[#F4E7C8] leading-tight">
+
+                <h2
+                  className="font-serif font-semibold tracking-wide text-[#F4E4BE] leading-[1.02] drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]"
+                  style={{ fontSize: 'clamp(22px, 7.6cqw, 44px)' }}
+                >
                   {bride}
                 </h2>
 
-                <LotusDivider className="my-4 w-full max-w-[250px]" variant="magenta" light />
+                <div className="my-[1.4cqw] flex w-[34cqw] items-center justify-center gap-2">
+                  <span className="h-px flex-1 bg-[#D4AF37]/60" />
+                  <LotusFlower className="h-[3.2cqw] w-[4.4cqw]" variant="magenta" />
+                  <span className="h-px flex-1 bg-[#D4AF37]/60" />
+                </div>
 
-                <p className="font-serif text-lg sm:text-xl uppercase tracking-[0.26em] text-[#E3D3AE]">
+                <p
+                  className="font-serif font-medium tracking-[0.12em] text-[#EBD7AA]"
+                  style={{ fontSize: 'clamp(14px, 3.8cqw, 22px)' }}
+                >
                   {details.invitationTitle}
                 </p>
 
-                <GoldDotDivider className="my-2.5 w-full max-w-[160px]" light />
+                <div className="my-[1cqw] h-px w-[24cqw] bg-[#D4AF37]/55" />
 
-                <p className="font-serif text-lg sm:text-xl tracking-[0.22em] text-[#F4E7C8]">
+                <p
+                  className="font-serif font-semibold tracking-[0.22em] text-[#FAF5E8]"
+                  style={{ fontSize: 'clamp(14px, 3.5cqw, 21px)' }}
+                >
                   {dotDateDisplay}
                 </p>
-                <p className="mt-1 font-body text-[15px] text-[#E3D3AE]/90 max-w-sm">
+                <p
+                  className="mt-[0.5cqw] font-body text-[#E3D3AE] leading-snug line-clamp-2 max-w-[44cqw]"
+                  style={{ fontSize: 'clamp(11px, 2.3cqw, 15px)' }}
+                >
                   {venueName}
                 </p>
-
-                {/* Open Invitation CTA */}
-                <div className="mt-6">
-                  <button
-                    type="button"
-                    onClick={handleOpenInvitation}
-                    className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-[#F5E5BC]/75 bg-gradient-to-r from-[#D4AF37] via-[#C8A253] to-[#A98234] px-7 py-3 text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#072627] shadow-[0_10px_28px_rgba(0,0,0,0.35)] transition hover:brightness-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5E5BC]"
-                  >
-                    <span>{hasOpened ? 'Invitation Opened · Scroll Down' : 'Open Invitation'}</span>
-                  </button>
-                </div>
-
-                {/* Illuminated Lake Palace + Facing Peacocks */}
-                <div className="mt-6 w-full">
-                  <PalaceLakeBackdrop className="w-full max-w-[330px] mx-auto opacity-90" />
-                  <FacingPeacocksFooter
-                    className="-mt-6 w-full max-w-[290px] mx-auto"
-                    tealMode
-                    lotusVariant="magenta"
-                  />
-                </div>
               </div>
             </div>
-          </motion.div>
+          </div>
+
+          {/* Open Invitation CTA anchored right beneath the palace frame for unobstructed art viewing */}
+          <div className="mt-4 flex justify-center">
+            <button
+              type="button"
+              onClick={handleOpenInvitation}
+              className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-[#F5E5BC]/80 bg-gradient-to-r from-[#D4AF37] via-[#C8A253] to-[#A98234] px-7 py-3 text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#072627] shadow-[0_10px_28px_rgba(0,0,0,0.4)] transition hover:brightness-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5E5BC]"
+            >
+              <span>{hasOpened ? 'Invitation Opened · Continue ↓' : 'Open Invitation'}</span>
+            </button>
+          </div>
         </section>
 
         {/* ══════════════════════════════════════════════════════════════════ */}
         {/* SECTION 2 – WEDDING INVITATION (PDF Page 2)                       */}
         {/* ══════════════════════════════════════════════════════════════════ */}
         <div ref={section2Ref}>
-          <MughalArchFrame id="section-invitation" showApexLamp tasselVariant="pearl">
-            <motion.div {...cardMotion} className="text-center">
-              <p className="font-hindi text-xl sm:text-2xl font-medium text-[#0E4D4F]">
+          <PdfPageSheet
+            id="section-invitation"
+            ariaLabel="Wedding Invitation"
+            pageImage="/templates/mor-pankh/page-02.webp"
+          >
+            <div
+              className="mx-auto flex h-full w-[58%] flex-col items-center text-center"
+              style={{ paddingTop: '18.2%' }}
+            >
+              <p
+                className="font-hindi font-medium text-[#0E4D4F]"
+                style={{ fontSize: 'clamp(15px, 3.9cqw, 23px)' }}
+              >
                 ॥ आप सादर आमंत्रित हैं ॥
               </p>
 
-              <LotusDivider className="my-3.5 max-w-[230px]" variant="magenta" />
-
-              <p className="font-serif italic text-lg sm:text-xl text-[#4E4239] max-w-md mx-auto">
+              <p
+                className="mt-[2.2cqw] font-body text-[#3D352E] leading-snug max-w-[44cqw]"
+                style={{ fontSize: 'clamp(11px, 2.55cqw, 16px)' }}
+              >
                 With joyful hearts, we invite you to celebrate the wedding of
               </p>
 
-              <div className="my-5">
-                <h3 className="font-serif text-4xl sm:text-5xl font-semibold text-[#0E4D4F]">
+              <div className="my-[2.4cqw] flex flex-col items-center w-full">
+                <h3
+                  className="font-serif font-semibold text-[#0E4D4F] leading-tight"
+                  style={{ fontSize: 'clamp(22px, 6.8cqw, 40px)' }}
+                >
                   {groom}
                 </h3>
-                <div className="my-1.5 flex items-center justify-center gap-3 max-w-[220px] mx-auto">
-                  <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#B69A70]" />
-                  <LotusFlower className="h-6 w-8" variant="magenta" />
-                  <span className="font-script text-xl text-[#9E2A5B]">weds</span>
-                  <LotusFlower className="h-6 w-8" variant="magenta" />
-                  <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#B69A70]" />
+
+                <div className="my-[1cqw] flex w-[38cqw] items-center justify-center gap-2">
+                  <span className="h-px flex-1 bg-[#B69A70]/80" />
+                  <span
+                    className="font-serif font-semibold text-[#8E6F3E]"
+                    style={{ fontSize: 'clamp(15px, 4.2cqw, 24px)' }}
+                  >
+                    weds
+                  </span>
+                  <span className="h-px flex-1 bg-[#B69A70]/80" />
                 </div>
-                <h3 className="font-serif text-4xl sm:text-5xl font-semibold text-[#0E4D4F]">
+
+                <h3
+                  className="font-serif font-semibold text-[#0E4D4F] leading-tight"
+                  style={{ fontSize: 'clamp(22px, 6.8cqw, 40px)' }}
+                >
                   {bride}
                 </h3>
               </div>
 
-              <GoldDotDivider className="my-4 max-w-[220px]" />
-
-              <p className="mx-auto max-w-md font-body text-[15px] sm:text-base leading-relaxed text-[#4E4239]">
+              <p
+                className="font-body text-[#3D352E] leading-relaxed line-clamp-5 max-w-[48cqw]"
+                style={{ fontSize: 'clamp(11px, 2.4cqw, 15.5px)' }}
+              >
                 {familyInviteMessage}
               </p>
-
-              <div className="mt-7">
-                <FacingPeacocksFooter className="w-full max-w-[290px] mx-auto" />
-              </div>
-            </motion.div>
-          </MughalArchFrame>
+            </div>
+          </PdfPageSheet>
         </div>
 
         {/* ══════════════════════════════════════════════════════════════════ */}
         {/* SECTION 3 – GROOM'S FAMILY (PDF Page 3)                           */}
         {/* ══════════════════════════════════════════════════════════════════ */}
-        <MughalArchFrame id="section-groom-family" tasselVariant="diamond">
-          <motion.div {...cardMotion} className="text-center">
-            <h2 className="font-script text-2xl sm:text-3xl text-[#0E4D4F]">
-              The Groom&apos;s Family
-            </h2>
-            <LotusDivider className="my-2.5 max-w-[220px]" variant="magenta" />
-            <p className="font-serif text-xs uppercase tracking-[0.26em] text-[#8E6F3E]">
-              With Love and Blessings
-            </p>
-
-            <PortraitMedallionFrame
-              src={details.groomPhoto}
-              alt={`${details.groomFullName} portrait`}
-              placeholderLabel="Groom's Photo"
-            />
-
-            <h3 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0E4D4F] mt-2">
+        <PdfPageSheet
+          id="section-groom-family"
+          ariaLabel="The Groom's Family"
+          pageImage="/templates/mor-pankh/page-03.webp"
+          behindImage={
+            <div
+              className="absolute left-1/2 top-[38.8%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-[#DFDDD6] flex flex-col items-center justify-center text-center"
+              style={{ width: '41%', aspectRatio: '1 / 1' }}
+            >
+              {details.groomPhoto ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={details.groomPhoto}
+                  alt={`${details.groomFullName} portrait`}
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex flex-col items-center justify-center text-[#0E4D4F] p-2">
+                  <Camera className="w-[7cqw] h-[7cqw] opacity-75 mb-1" />
+                  <span
+                    className="font-serif font-medium"
+                    style={{ fontSize: 'clamp(11px, 2.8cqw, 16px)' }}
+                  >
+                    Groom&apos;s Photo
+                  </span>
+                </div>
+              )}
+            </div>
+          }
+        >
+          {/* Groom Name */}
+          <div
+            className="absolute left-[18%] right-[18%] flex items-center justify-center text-center"
+            style={{ top: '56.2%', height: '6.4%' }}
+          >
+            <h3
+              className="font-serif font-bold text-[#0E4D4F] truncate max-w-full"
+              style={{ fontSize: 'clamp(16px, 4.8cqw, 28px)' }}
+            >
               {details.groomFullName}
             </h3>
+          </div>
 
-            <GoldDotDivider className="my-3 max-w-[200px]" />
-            <p className="font-script text-lg text-[#9E2A5B]">son of</p>
-            <p className="mt-1 font-serif text-lg sm:text-xl font-medium text-[#2F2925]">
+          {/* Son of Parents */}
+          <div
+            className="absolute left-[24%] right-[24%] flex flex-col items-center justify-center text-center leading-tight"
+            style={{ top: '64.6%', height: '8.2%' }}
+          >
+            <span
+              className="font-serif font-semibold text-[#0E4D4F]"
+              style={{ fontSize: 'clamp(11px, 2.4cqw, 15px)' }}
+            >
+              son of
+            </span>
+            <p
+              className="mt-0.5 font-serif font-medium text-[#2F2925] line-clamp-2"
+              style={{ fontSize: 'clamp(11px, 2.35cqw, 15px)' }}
+            >
               {details.groomParents}
             </p>
+          </div>
 
-            <GoldDotDivider className="my-3 max-w-[200px]" />
-            <p className="font-script text-lg text-[#9E2A5B]">grandson of</p>
-            <p className="mt-1 font-serif text-base sm:text-lg text-[#4E4239] max-w-md mx-auto">
+          {/* Grandson of Grandparents */}
+          <div
+            className="absolute left-[27%] right-[27%] flex flex-col items-center justify-center text-center leading-tight"
+            style={{ top: '76.2%', height: '10.6%' }}
+          >
+            <span
+              className="font-serif font-semibold text-[#0E4D4F]"
+              style={{ fontSize: 'clamp(11px, 2.4cqw, 15px)' }}
+            >
+              grandson of
+            </span>
+            <p
+              className="mt-0.5 font-serif text-[#3D352E] line-clamp-3"
+              style={{ fontSize: 'clamp(10.5px, 2.2cqw, 14px)' }}
+            >
               {details.groomGrandparents}
             </p>
-
-            <div className="mt-6">
-              <FacingPeacocksFooter className="w-full max-w-[290px] mx-auto" />
-            </div>
-          </motion.div>
-        </MughalArchFrame>
+          </div>
+        </PdfPageSheet>
 
         {/* ══════════════════════════════════════════════════════════════════ */}
         {/* SECTION 4 – BRIDE'S FAMILY (PDF Page 4)                           */}
         {/* ══════════════════════════════════════════════════════════════════ */}
-        <MughalArchFrame id="section-bride-family" tasselVariant="lotus-gem">
-          <motion.div {...cardMotion} className="text-center">
-            <h2 className="font-script text-2xl sm:text-3xl text-[#0E4D4F]">
-              The Bride&apos;s Family
-            </h2>
-            <LotusDivider className="my-2.5 max-w-[220px]" variant="magenta" />
-            <p className="font-serif text-xs uppercase tracking-[0.26em] text-[#8E6F3E]">
-              With Love and Blessings
-            </p>
-
-            <PortraitMedallionFrame
-              src={details.bridePhoto}
-              alt={`${details.brideFullName} portrait`}
-              placeholderLabel="Bride's Photo"
-            />
-
-            <h3 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0E4D4F] mt-2">
+        <PdfPageSheet
+          id="section-bride-family"
+          ariaLabel="The Bride's Family"
+          pageImage="/templates/mor-pankh/page-04.webp"
+          behindImage={
+            <div
+              className="absolute left-1/2 top-[29.7%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-[#F5ECE8] flex flex-col items-center justify-center text-center"
+              style={{ width: '38%', height: '28%' }}
+            >
+              {details.bridePhoto ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={details.bridePhoto}
+                  alt={`${details.brideFullName} portrait`}
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <span
+                  className="font-script text-[#0E4D4F]"
+                  style={{ fontSize: 'clamp(14px, 3.6cqw, 22px)' }}
+                >
+                  Bride&apos;s Photo
+                </span>
+              )}
+            </div>
+          }
+        >
+          {/* Bride Name */}
+          <div
+            className="absolute left-[14%] right-[14%] flex items-center justify-center text-center"
+            style={{ top: '49.2%', height: '6.2%' }}
+          >
+            <h3
+              className="font-serif font-bold text-[#0E4D4F] truncate max-w-full"
+              style={{ fontSize: 'clamp(16px, 4.8cqw, 28px)' }}
+            >
               {details.brideFullName}
             </h3>
+          </div>
 
-            <GoldDotDivider className="my-3 max-w-[200px]" />
-            <p className="font-script text-lg text-[#9E2A5B]">daughter of</p>
-            <p className="mt-1 font-serif text-lg sm:text-xl font-medium text-[#2F2925]">
+          {/* Daughter of Parents */}
+          <div
+            className="absolute left-[24%] right-[24%] flex flex-col items-center justify-center text-center leading-tight"
+            style={{ top: '60.0%', height: '9.0%' }}
+          >
+            <span
+              className="font-serif font-semibold text-[#0E4D4F]"
+              style={{ fontSize: 'clamp(11px, 2.4cqw, 15px)' }}
+            >
+              daughter of
+            </span>
+            <p
+              className="mt-0.5 font-serif font-medium text-[#2F2925] line-clamp-2"
+              style={{ fontSize: 'clamp(11px, 2.35cqw, 15px)' }}
+            >
               {details.brideParents}
             </p>
+          </div>
 
-            <GoldDotDivider className="my-3 max-w-[200px]" />
-            <p className="font-script text-lg text-[#9E2A5B]">granddaughter of</p>
-            <p className="mt-1 font-serif text-base sm:text-lg text-[#4E4239] max-w-md mx-auto">
+          {/* Granddaughter of Grandparents */}
+          <div
+            className="absolute left-[27%] right-[27%] flex flex-col items-center justify-center text-center leading-tight"
+            style={{ top: '73.2%', height: '10.0%' }}
+          >
+            <span
+              className="font-serif font-semibold text-[#0E4D4F]"
+              style={{ fontSize: 'clamp(11px, 2.4cqw, 15px)' }}
+            >
+              granddaughter of
+            </span>
+            <p
+              className="mt-0.5 font-serif text-[#3D352E] line-clamp-3"
+              style={{ fontSize: 'clamp(10.5px, 2.2cqw, 14px)' }}
+            >
               {details.brideGrandparents}
             </p>
-
-            <div className="mt-6">
-              <FacingPeacocksFooter className="w-full max-w-[290px] mx-auto" />
-            </div>
-          </motion.div>
-        </MughalArchFrame>
+          </div>
+        </PdfPageSheet>
 
         {/* ══════════════════════════════════════════════════════════════════ */}
         {/* SECTION 5 – OUR STORY / PHOTO GALLERY (PDF Page 5)                */}
         {/* ══════════════════════════════════════════════════════════════════ */}
-        <MughalArchFrame id="section-gallery" showApexLamp tasselVariant="pearl">
-          <motion.div {...cardMotion} className="text-center">
-            <p className="font-script text-2xl text-[#8E6F3E]">Our Story</p>
-            <h2 className="font-serif text-4xl sm:text-5xl font-semibold text-[#0E4D4F] mt-0.5">
-              Gallery
-            </h2>
-            <LotusDivider className="my-3 max-w-[220px]" variant="magenta" />
-            <p className="font-body text-[15px] text-[#4E4239] max-w-md mx-auto mb-7">
-              {details.storySubtitle}
-            </p>
-
-            {/* 2-over-1 Peacock Feather Photo Frames */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-7 items-start">
-              {[0, 1, 2].map((slotIdx) => {
-                const caption =
-                  details.galleryCaptions?.[slotIdx] ||
-                  ['#TheWeddingStory', '#Adventures', '#Forever'][slotIdx];
-                return (
-                  <div
-                    key={slotIdx}
-                    className={
-                      slotIdx === 2
-                        ? 'sm:col-span-2 sm:mx-auto sm:w-full sm:max-w-[260px]'
-                        : ''
-                    }
-                  >
-                    <FeatherShapedGalleryFrame
-                      src={galleryPhotos[slotIdx]}
-                      alt={`${groom} & ${bride} — ${caption}`}
-                      caption={caption}
-                      placeholderTitle={`Moment ${slotIdx + 1}`}
-                    />
-                  </div>
-                );
-              })}
+        <section id="section-gallery" aria-label="Our Story Gallery" className="space-y-4">
+          <PdfPageSheet
+            pageImage="/templates/mor-pankh/page-05.webp"
+            behindImage={
+              <>
+                {[
+                  { idx: 0, left: '8%', top: '33%', width: '28%', height: '23%' },
+                  { idx: 1, left: '64%', top: '33%', width: '28%', height: '23%' },
+                  { idx: 2, left: '35.5%', top: '54%', width: '29%', height: '23.5%' },
+                ].map((slot) => {
+                  const photoUrl = galleryPhotos[slot.idx];
+                  return (
+                    <div
+                      key={slot.idx}
+                      className="absolute overflow-hidden bg-[#D5D7D8] flex flex-col items-center justify-center text-center"
+                      style={{
+                        left: slot.left,
+                        top: slot.top,
+                        width: slot.width,
+                        height: slot.height,
+                      }}
+                    >
+                      {photoUrl ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={photoUrl}
+                          alt={`${groom} & ${bride} — ${captions[slot.idx] || 'Wedding moment'}`}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex flex-col items-center justify-center text-[#5D6666] px-2 pt-3">
+                          <Camera className="w-[5.5cqw] h-[5.5cqw] opacity-65 mb-0.5" />
+                          <span
+                            className="font-body leading-tight"
+                            style={{ fontSize: 'clamp(9.5px, 2.1cqw, 13px)' }}
+                          >
+                            Your photo here
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </>
+            }
+          >
+            {/* Dynamic Story Subtitle */}
+            <div
+              className="absolute left-[22%] right-[22%] flex items-center justify-center text-center"
+              style={{ top: '25.8%', height: '4%' }}
+            >
+              <p
+                className="font-body text-[#3D352E] truncate"
+                style={{ fontSize: 'clamp(11px, 2.35cqw, 15px)' }}
+              >
+                {details.storySubtitle}
+              </p>
             </div>
 
-            {/* Extra Photos Beyond 3 (when host uploads up to 8) */}
-            {galleryPhotos.length > 3 && (
-              <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 gap-4 pt-6 border-t border-[#C8A253]/40">
+            {/* Dynamic Captions under 3 Peacock Feather Frames */}
+            <div
+              className="absolute left-[6%] w-[29%] flex items-center justify-center text-center"
+              style={{ top: '56.8%', height: '4.5%' }}
+            >
+              <span
+                className="font-serif font-semibold text-[#0E4D4F] truncate"
+                style={{ fontSize: 'clamp(11px, 2.5cqw, 15px)' }}
+              >
+                {captions[0] || '#TheWeddingStory'}
+              </span>
+            </div>
+
+            <div
+              className="absolute left-[65%] w-[29%] flex items-center justify-center text-center"
+              style={{ top: '56.8%', height: '4.5%' }}
+            >
+              <span
+                className="font-serif font-semibold text-[#0E4D4F] truncate"
+                style={{ fontSize: 'clamp(11px, 2.5cqw, 15px)' }}
+              >
+                {captions[1] || '#Adventures'}
+              </span>
+            </div>
+
+            <div
+              className="absolute left-[36%] w-[28%] flex items-center justify-center text-center"
+              style={{ top: '78.0%', height: '4.5%' }}
+            >
+              <span
+                className="font-serif font-semibold text-[#0E4D4F] truncate"
+                style={{ fontSize: 'clamp(11px, 2.5cqw, 15px)' }}
+              >
+                {captions[2] || '#Forever'}
+              </span>
+            </div>
+          </PdfPageSheet>
+
+          {/* Extra Photos (> 3 uploads) Extension */}
+          {galleryPhotos.length > 3 && (
+            <div className="mx-auto max-w-[560px] rounded-2xl border border-[#C8A253]/70 bg-[#FAF5EA] p-4 shadow-xl">
+              <p className="mb-3 text-center font-serif text-xs uppercase tracking-[0.22em] text-[#0E4D4F]">
+                More Cherished Moments
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {galleryPhotos.slice(3).map((extraUrl, idx) => (
                   <div
                     key={idx}
-                    className="aspect-square overflow-hidden rounded-2xl border-2 border-[#C8A253]/70 bg-[#EDE6D7]"
+                    className="aspect-square overflow-hidden rounded-xl border border-[#C8A253]/70 bg-[#EDE6D7]"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -936,205 +1122,269 @@ export default function MorPankhInvitation({
                   </div>
                 ))}
               </div>
-            )}
-
-            <div className="mt-8">
-              <FacingPeacocksFooter className="w-full max-w-[290px] mx-auto" />
             </div>
-          </motion.div>
-        </MughalArchFrame>
+          )}
+        </section>
 
         {/* ══════════════════════════════════════════════════════════════════ */}
         {/* SECTION 6 – THE CELEBRATIONS: HALDI & SANGEET (PDF Page 6)        */}
         {/* ══════════════════════════════════════════════════════════════════ */}
-        <section
-          id="section-haldi-sangeet"
-          className="relative overflow-hidden bg-gradient-to-b from-[#0E4D4F] via-[#0B4345] to-[#082D2E] px-3 py-10 sm:px-6 sm:py-14"
-        >
-          <TealLatticeWatermarkBg />
-          <div className="relative z-10 mx-auto max-w-4xl">
-            <motion.div {...cardMotion} className="text-center mb-8">
-              <p className="font-serif text-xs uppercase tracking-[0.28em] text-[#E3D3AE]">
-                Auspicious Gatherings
-              </p>
-              <h2 className="mt-1 font-serif text-3xl sm:text-4xl font-semibold uppercase tracking-[0.14em] text-[#F4E7C8]">
+        <section id="section-haldi-sangeet" aria-label="Haldi and Sangeet Celebrations">
+          {/* Tablet & Desktop: Exact Full 2-Column PDF Spread */}
+          <div className="hidden sm:block">
+            <PdfPageSheet
+              pageImage="/templates/mor-pankh/page-06.webp"
+              maxWidthClass="max-w-[620px]"
+            >
+              {[
+                { event: haldiEvent, left: '7.5%', width: '38%', defaultTagline: 'A SPLASH OF LOVE · A BRIGHTER TOMORROW' },
+                { event: sangeetEvent, left: '54.5%', width: '38%', defaultTagline: 'MUSIC BRINGS US CLOSER' },
+              ].map(({ event, left, width, defaultTagline }, idx) => (
+                <div
+                  key={idx}
+                  className="absolute flex flex-col items-center text-center"
+                  style={{ left, width, top: '30.8%', height: '31.5%' }}
+                >
+                  <h3
+                    className="font-serif font-bold text-[#0E4D4F] leading-tight"
+                    style={{ fontSize: 'clamp(18px, 4.8cqw, 30px)' }}
+                  >
+                    {event.name}
+                  </h3>
+                  <p
+                    className="mt-[0.8cqw] font-serif uppercase tracking-[0.14em] text-[#5B4938] leading-snug line-clamp-2 max-w-[92%]"
+                    style={{ fontSize: 'clamp(10px, 1.85cqw, 12.5px)' }}
+                  >
+                    {event.tagline || defaultTagline}
+                  </p>
+
+                  <div className="mt-[1.8cqw] w-full space-y-[1.1cqw] px-1 text-left">
+                    {[
+                      { icon: Calendar, label: 'Date', value: event.date },
+                      { icon: Clock, label: 'Time', value: event.time },
+                      { icon: MapPin, label: 'Venue', value: event.venue },
+                      { icon: Shirt, label: 'Dress Code', value: event.dressCode },
+                    ].map((row) => {
+                      const IconComp = row.icon;
+                      return (
+                        <div key={row.label} className="flex items-start gap-1.5 leading-snug">
+                          <IconComp size={14} className="mt-0.5 shrink-0 text-[#9B7D49]" />
+                          <div style={{ fontSize: 'clamp(10.5px, 1.95cqw, 13px)' }} className="min-w-0">
+                            <span className="font-serif font-bold text-[#0E4D4F]">{row.label}: </span>
+                            <span className="font-body text-[#3D342E]">{row.value || 'TBA'}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </PdfPageSheet>
+          </div>
+
+          {/* Mobile (< 640px): Readable Full-Width Stacked Ivory Arches with Extracted Haldi/Sangeet Art */}
+          <div className="sm:hidden mx-auto max-w-[560px] rounded-2xl border border-[#D4AF37]/50 bg-[#0A474A] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.5)] space-y-5">
+            <div className="text-center pt-2">
+              <p className="font-serif text-xs uppercase tracking-[0.26em] text-[#E3D3AE]">
                 The Celebrations
-              </h2>
-              <LotusDivider className="my-3 max-w-[230px]" variant="magenta" light />
-              <p className="font-serif text-xs sm:text-sm tracking-[0.26em] text-[#E3D3AE] uppercase">
+              </p>
+              <LotusDivider className="my-2 max-w-[200px]" variant="magenta" light />
+              <p className="font-script text-sm tracking-widest text-[#E3D3AE]">
                 Love · Music · Tradition · Together
               </p>
-            </motion.div>
-
-            {/* Two Side-by-Side Arched Ivory Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {[
-                {
-                  event: haldiEvent,
-                  illustration: <HaldiArtIllustration className="w-40 h-24 mx-auto" />,
-                  fallbackTagline: 'A SPLASH OF LOVE · A BRIGHTER TOMORROW',
-                  lotusVariant: 'magenta' as const,
-                },
-                {
-                  event: sangeetEvent,
-                  illustration: <SangeetDholakIllustration className="w-40 h-24 mx-auto" />,
-                  fallbackTagline: 'MUSIC BRINGS US CLOSER',
-                  lotusVariant: 'teal' as const,
-                },
-              ].map(({ event, illustration, fallbackTagline, lotusVariant }, idx) => (
-                <motion.article
-                  key={event.name + idx}
-                  {...cardMotion}
-                  className="relative flex flex-col justify-between overflow-hidden border-2 border-[#C8A253] bg-[#FAF7F2] px-6 pt-10 pb-6 text-center shadow-[0_22px_50px_rgba(3,20,21,0.45)]"
-                  style={{
-                    borderRadius: '180px 180px 24px 24px / 95px 95px 24px 24px',
-                  }}
-                >
-                  <div>
-                    <LotusFlower className="mx-auto h-10 w-14 mb-2" variant={lotusVariant} />
-                    <h3 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0E4D4F]">
-                      {event.name}
-                    </h3>
-                    <GoldDotDivider className="my-2.5 max-w-[160px]" />
-                    <p className="font-serif text-xs uppercase tracking-[0.2em] text-[#8E6F3E] mb-4">
-                      {event.tagline || fallbackTagline}
-                    </p>
-                    {event.description && (
-                      <p className="font-body text-[15px] text-[#4E4239] mb-5 leading-relaxed">
-                        {event.description}
-                      </p>
-                    )}
-
-                    <div className="space-y-3 text-left max-w-xs mx-auto border-t border-b border-[#C8A253]/45 py-4">
-                      {[
-                        { icon: Calendar, label: 'Date', value: event.date },
-                        { icon: Clock, label: 'Time', value: event.time },
-                        { icon: MapPin, label: 'Venue', value: event.venue },
-                        { icon: Shirt, label: 'Dress Code', value: event.dressCode },
-                      ].map((row) => {
-                        const IconComp = row.icon;
-                        return (
-                          <div key={row.label} className="flex items-start gap-2.5 text-[15px]">
-                            <IconComp size={16} className="mt-1 shrink-0 text-[#0E4D4F]" />
-                            <div className="min-w-0">
-                              <span className="font-serif font-semibold text-[#0E4D4F]">
-                                {row.label}:{' '}
-                              </span>
-                              <span className="font-body text-[#3D342E]">
-                                {row.value || 'To be announced'}
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="mt-5">{illustration}</div>
-                </motion.article>
-              ))}
             </div>
 
-            <div className="mt-8">
-              <FacingPeacocksFooter className="w-full max-w-[300px] mx-auto" tealMode />
-            </div>
+            {[
+              { event: haldiEvent, art: '/templates/mor-pankh/haldi-art.webp', alt: 'Haldi bowls with marigolds' },
+              { event: sangeetEvent, art: '/templates/mor-pankh/sangeet-art.webp', alt: 'Ornate Sangeet dholak' },
+            ].map(({ event, art, alt }, idx) => (
+              <div
+                key={idx}
+                className="overflow-hidden border-2 border-[#C8A253] bg-[#FAF5EA] px-5 pt-8 pb-5 text-center shadow-lg"
+                style={{ borderRadius: '150px 150px 20px 20px / 70px 70px 20px 20px' }}
+              >
+                <LotusFlower className="mx-auto h-8 w-12 mb-1" variant={idx === 0 ? 'magenta' : 'teal'} />
+                <h3 className="font-serif text-3xl font-bold text-[#0E4D4F]">{event.name}</h3>
+                <p className="mt-1 font-serif text-xs uppercase tracking-[0.16em] text-[#8E6F3E]">
+                  {event.tagline}
+                </p>
+
+                <div className="mt-4 space-y-2.5 text-left border-t border-[#C8A253]/40 pt-4 text-[15px]">
+                  {[
+                    { icon: Calendar, label: 'Date', value: event.date },
+                    { icon: Clock, label: 'Time', value: event.time },
+                    { icon: MapPin, label: 'Venue', value: event.venue },
+                    { icon: Shirt, label: 'Dress Code', value: event.dressCode },
+                  ].map((row) => {
+                    const IconComp = row.icon;
+                    return (
+                      <div key={row.label} className="flex items-start gap-2.5">
+                        <IconComp size={16} className="mt-1 shrink-0 text-[#9B7D49]" />
+                        <div>
+                          <span className="font-serif font-bold text-[#0E4D4F]">{row.label}: </span>
+                          <span className="font-body text-[#3D342E]">{row.value || 'TBA'}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={art} alt={alt} loading="lazy" className="mx-auto mt-4 h-28 w-auto object-contain" />
+              </div>
+            ))}
           </div>
         </section>
 
         {/* ══════════════════════════════════════════════════════════════════ */}
         {/* SECTION 7 – VIVAAH / PHERE & RECEPTION (PDF Page 7)               */}
         {/* ══════════════════════════════════════════════════════════════════ */}
-        <section
-          id="section-vivaah-reception"
-          className="relative overflow-hidden bg-gradient-to-b from-[#082D2E] via-[#0A3A3C] to-[#0E4D4F] px-3 py-10 sm:px-6 sm:py-14"
-        >
-          <TealLatticeWatermarkBg />
-          <div className="relative z-10 mx-auto max-w-3xl space-y-7">
-            <motion.div {...cardMotion} className="text-center">
-              <p className="font-script text-2xl text-[#E3D3AE]">The Celebrations</p>
-              <GoldDotDivider className="mt-2 max-w-[200px]" light />
-            </motion.div>
+        <section id="section-vivaah-reception" aria-label="Vivaah and Reception">
+          {/* Tablet & Desktop: Exact Full 4-Column Wide Arches from PDF Page 7 */}
+          <div className="hidden sm:block">
+            <PdfPageSheet
+              pageImage="/templates/mor-pankh/page-07.webp"
+              maxWidthClass="max-w-[620px]"
+            >
+              {[
+                {
+                  event: vivaahEvent,
+                  top: '22.8%',
+                  height: '21.5%',
+                  fallbackTagline: 'TWO SOULS · SEVEN PROMISES · A LIFETIME TOGETHER',
+                },
+                {
+                  event: receptionEvent,
+                  top: '63.4%',
+                  height: '20.5%',
+                  fallbackTagline: 'GOOD FOOD · GREAT COMPANY · A BRIGHTER TOMORROW',
+                },
+              ].map(({ event, top, height, fallbackTagline }, idx) => (
+                <div
+                  key={idx}
+                  className="absolute left-[15.5%] right-[15.5%] flex flex-col items-center text-center"
+                  style={{ top, height }}
+                >
+                  <h3
+                    className="font-serif font-bold text-[#0E4D4F] leading-tight"
+                    style={{ fontSize: 'clamp(18px, 4.4cqw, 28px)' }}
+                  >
+                    {event.name}
+                  </h3>
+                  <p
+                    className="mt-[0.5cqw] font-serif uppercase tracking-[0.14em] text-[#5B4938]"
+                    style={{ fontSize: 'clamp(9.5px, 1.75cqw, 11.5px)' }}
+                  >
+                    {event.tagline || fallbackTagline}
+                  </p>
 
-            {[
-              {
-                event: vivaahEvent,
-                lotus: 'magenta' as const,
-                subtitle: 'TWO SOULS · SEVEN PROMISES · A LIFETIME TOGETHER',
-              },
-              {
-                event: receptionEvent,
-                lotus: 'teal' as const,
-                subtitle: 'GOOD FOOD · GREAT COMPANY · A BRIGHTER TOMORROW',
-              },
-            ].map(({ event, lotus, subtitle }, idx) => (
-              <motion.article
-                key={event.name + idx}
-                {...cardMotion}
-                className="relative overflow-hidden border-2 border-[#C8A253] bg-[#FAF7F2] px-5 pt-10 pb-8 sm:px-9 text-center shadow-[0_22px_52px_rgba(3,20,21,0.45)]"
-                style={{
-                  borderRadius: '140px 140px 26px 26px / 65px 65px 26px 26px',
-                }}
+                  <div className="mt-[1.6cqw] grid w-full grid-cols-4 divide-x divide-[#C8A253]/50 text-center">
+                    {[
+                      { icon: Calendar, label: 'DATE', value: event.date },
+                      { icon: Clock, label: 'TIME', value: event.time },
+                      { icon: MapPin, label: 'VENUE', value: event.venue },
+                      { icon: Shirt, label: 'DRESS CODE', value: event.dressCode },
+                    ].map((col) => {
+                      const IconComp = col.icon;
+                      return (
+                        <div key={col.label} className="px-1.5 flex flex-col items-center">
+                          <IconComp size={15} className="text-[#9B7D49] mb-1" />
+                          <span
+                            className="font-serif font-bold tracking-wider text-[#0E4D4F]"
+                            style={{ fontSize: 'clamp(9.5px, 1.7cqw, 11px)' }}
+                          >
+                            {col.label}
+                          </span>
+                          <span
+                            className="mt-0.5 font-body text-[#3D342E] leading-tight line-clamp-3"
+                            style={{ fontSize: 'clamp(10px, 1.8cqw, 12px)' }}
+                          >
+                            {col.value || 'TBA'}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </PdfPageSheet>
+          </div>
+
+          {/* Mobile (< 640px): Clean Readable Celebration Cards */}
+          <div className="sm:hidden mx-auto max-w-[560px] rounded-2xl border border-[#D4AF37]/50 bg-[#0A474A] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.5)] space-y-5">
+            {[vivaahEvent, receptionEvent].map((event, idx) => (
+              <div
+                key={idx}
+                className="relative overflow-hidden border-2 border-[#C8A253] bg-[#FAF5EA] px-5 pt-8 pb-6 text-center shadow-lg"
+                style={{ borderRadius: '120px 120px 22px 22px / 55px 55px 22px 22px' }}
               >
-                <div className="pointer-events-none absolute -left-3 -bottom-2 rotate-[35deg] opacity-75 hidden sm:block">
-                  <MorPankhFeather className="h-24 w-16" />
-                </div>
-                <div className="pointer-events-none absolute -right-3 -bottom-2 rotate-[-35deg] scale-x-[-1] opacity-75 hidden sm:block">
-                  <MorPankhFeather className="h-24 w-16" />
-                </div>
-
-                <LotusFlower className="mx-auto h-10 w-14 mb-2" variant={lotus} />
-                <h3 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0E4D4F]">
-                  {event.name}
-                </h3>
-                <p className="mt-1 font-serif text-xs uppercase tracking-[0.22em] text-[#8E6F3E]">
-                  {event.tagline || subtitle}
+                <LotusFlower className="mx-auto h-9 w-12 mb-1" variant={idx === 0 ? 'magenta' : 'teal'} />
+                <h3 className="font-serif text-3xl font-bold text-[#0E4D4F]">{event.name}</h3>
+                <p className="mt-1 font-serif text-xs uppercase tracking-[0.16em] text-[#8E6F3E]">
+                  {event.tagline}
                 </p>
 
-                <GoldDotDivider className="my-4 max-w-[260px]" />
-
-                <div className="grid grid-cols-1 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#C8A253]/55 text-center">
+                <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[#C8A253]/45 pt-4 text-center">
                   {[
                     { icon: Calendar, label: 'DATE', value: event.date },
                     { icon: Clock, label: 'TIME', value: event.time },
                     { icon: MapPin, label: 'VENUE', value: event.venue },
                     { icon: Shirt, label: 'DRESS CODE', value: event.dressCode },
-                  ].map((col, colIdx) => {
-                    const IconComp = col.icon || defaultCelebrationRows[colIdx].icon;
+                  ].map((col) => {
+                    const IconComp = col.icon;
                     return (
-                      <div key={col.label} className="px-3 py-3 sm:py-1 flex flex-col items-center">
-                        <IconComp size={16} className="text-[#9E2A5B] mb-1.5" />
-                        <span className="font-serif text-xs font-bold tracking-[0.18em] text-[#0E4D4F]">
+                      <div key={col.label} className="flex flex-col items-center px-1">
+                        <IconComp size={16} className="text-[#9E2A5B] mb-1" />
+                        <span className="font-serif text-xs font-bold tracking-wider text-[#0E4D4F]">
                           {col.label}
                         </span>
-                        <span className="mt-1 font-body text-[15px] text-[#3D342E] leading-snug">
+                        <span className="mt-0.5 font-body text-[15px] text-[#3D342E] leading-snug">
                           {col.value || 'TBA'}
                         </span>
                       </div>
                     );
                   })}
                 </div>
-              </motion.article>
+              </div>
             ))}
           </div>
         </section>
 
         {/* ══════════════════════════════════════════════════════════════════ */}
-        {/* SECTION 8 – VENUE & JOURNEY (PDF Page 8)                          */}
+        {/* SECTION 8 – VENUE & JOURNEY (Expandable PDF Page 8 Scroll)        */}
         {/* ══════════════════════════════════════════════════════════════════ */}
-        <MughalArchFrame id="section-venue" showPillars tasselVariant="lotus-gem">
-          <motion.div {...cardMotion} className="text-center">
-            <h2 className="font-script text-3xl sm:text-4xl text-[#0E4D4F]">
-              Venue &amp; Journey
-            </h2>
-            <p className="mt-1.5 font-serif text-xs uppercase tracking-[0.22em] text-[#8E6F3E]">
-              Same Roads Lead to Beautiful Beginnings
-            </p>
-            <LotusDivider className="my-3.5 max-w-[220px]" variant="magenta" />
+        <motion.section
+          id="section-venue"
+          aria-label="Venue and Journey"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.55 }}
+          className="relative mx-auto w-full max-w-[560px] overflow-hidden rounded-2xl border border-[#D4AF37]/50 bg-[#F7F1E2] shadow-[0_26px_70px_rgba(3,18,19,0.55)]"
+        >
+          {/* Top Genuine Arch & "VENUE & JOURNEY" Calligraphy */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/templates/mor-pankh/page-08-top.webp"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className="block w-full h-auto select-none"
+          />
 
-            {/* Notched Venue Card */}
-            <div className="mx-auto max-w-md rounded-2xl border-2 border-[#C8A253] bg-[#F4EFE4] p-5 shadow-inner">
+          {/* Seamless Expanding Side-Pillar Middle */}
+          <div
+            className="px-8 sm:px-14 pt-2 pb-4 text-center"
+            style={{
+              backgroundImage: "url('/templates/mor-pankh/page-08-mid.webp')",
+              backgroundRepeat: 'repeat-y',
+              backgroundSize: '100% auto',
+            }}
+          >
+            {/* Notched Map / Venue Photo Card */}
+            <div className="mx-auto max-w-md rounded-xl border-2 border-[#C8A253] bg-[#EAE7DC] p-3 shadow-inner">
               {details.venuePhoto ? (
-                <div className="mb-4 aspect-[16/9] overflow-hidden rounded-xl border border-[#C8A253]/60">
+                <div className="aspect-[16/9] overflow-hidden rounded-lg border border-[#C8A253]/60">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={details.venuePhoto}
@@ -1144,26 +1394,21 @@ export default function MorPankhInvitation({
                   />
                 </div>
               ) : (
-                <div className="mb-4 rounded-xl border border-[#C8A253]/45 bg-gradient-to-b from-[#0E4D4F]/10 to-[#FAF7F2] py-5 px-4 flex flex-col items-center">
+                <div className="flex flex-col items-center justify-center rounded-lg bg-[#E4E3D8] py-7 px-4 text-center">
                   <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0E4D4F] text-[#E3D3AE] shadow">
                     <MapPin size={20} />
                   </div>
-                  <p className="mt-2 font-serif text-xs uppercase tracking-[0.22em] text-[#0E4D4F]">
+                  <p className="mt-2 font-serif text-xs uppercase tracking-[0.2em] text-[#0E4D4F]">
                     Royal Wedding Destination
                   </p>
                 </div>
               )}
 
-              <h3 className="font-serif text-2xl font-semibold text-[#0E4D4F]">{venueName}</h3>
-              <p className="mt-1 font-body text-[15px] text-[#4E4239] leading-relaxed">
-                {venueAddress}
-              </p>
-
               <a
                 href={resolvedMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0E4D4F] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#FAF7F2] shadow-md transition hover:bg-[#093839] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B69A70]"
+                className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0E4D4F] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#FAF7F2] shadow-md transition hover:bg-[#093839] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B69A70]"
               >
                 <MapPin size={14} className="text-[#E3D3AE]" />
                 <span>Get Directions</span>
@@ -1171,14 +1416,29 @@ export default function MorPankhInvitation({
               </a>
             </div>
 
-            {/* Travel & Stay Two-Column Split */}
-            <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-6 text-left border-t border-b border-[#C8A253]/50 py-6">
-              <div className="space-y-3 sm:pr-4 sm:border-r sm:border-[#C8A253]/40">
+            {/* Venue Title & Full Address */}
+            <div className="mt-5">
+              <div className="flex items-center justify-center gap-3">
+                <span className="h-px w-12 bg-[#C8A253]/80" />
+                <span className="font-serif text-sm font-bold uppercase tracking-[0.24em] text-[#0E4D4F]">
+                  Venue
+                </span>
+                <span className="h-px w-12 bg-[#C8A253]/80" />
+              </div>
+              <h3 className="mt-2 font-serif text-2xl font-semibold text-[#0E4D4F]">{venueName}</h3>
+              <p className="mt-1 font-body text-[15px] text-[#4E4239] leading-relaxed max-w-md mx-auto">
+                {venueAddress}
+              </p>
+            </div>
+
+            {/* Travel & Stay Two-Column Grid */}
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-5 border-t border-[#C8A253]/45 pt-5 text-left">
+              <div className="space-y-2.5 sm:pr-4 sm:border-r sm:border-[#C8A253]/40">
                 <div className="flex items-center gap-2 text-[#0E4D4F]">
-                  <Car size={18} />
-                  <h4 className="font-serif text-base font-bold uppercase tracking-wider">
-                    Travel
-                  </h4>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0E4D4F] text-[#E3D3AE]">
+                    <Car size={14} />
+                  </span>
+                  <h4 className="font-serif text-base font-bold uppercase tracking-wider">Travel</h4>
                 </div>
                 <p className="font-body text-[15px] text-[#3D342E]">
                   <Plane size={14} className="inline mr-1.5 text-[#8E6F3E]" />
@@ -1194,12 +1454,12 @@ export default function MorPankhInvitation({
                 </p>
               </div>
 
-              <div className="space-y-3 sm:pl-2">
+              <div className="space-y-2.5 sm:pl-2">
                 <div className="flex items-center gap-2 text-[#0E4D4F]">
-                  <BedDouble size={18} />
-                  <h4 className="font-serif text-base font-bold uppercase tracking-wider">
-                    Stay
-                  </h4>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0E4D4F] text-[#E3D3AE]">
+                    <BedDouble size={14} />
+                  </span>
+                  <h4 className="font-serif text-base font-bold uppercase tracking-wider">Stay</h4>
                 </div>
                 <p className="font-body text-[15px] text-[#3D342E]">
                   <strong>Recommended Hotels:</strong> {details.stayInfo?.recommended}
@@ -1209,111 +1469,142 @@ export default function MorPankhInvitation({
                 </p>
               </div>
             </div>
+          </div>
 
-            {/* Contact Info */}
-            <div className="mt-5">
-              <p className="font-serif text-xs uppercase tracking-[0.22em] text-[#8E6F3E]">
-                For Any Queries
-              </p>
+          {/* Genuine Bottom Peacocks & Contact Link */}
+          <div className="relative w-full">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/templates/mor-pankh/page-08-bottom.webp"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              className="block w-full h-auto select-none"
+            />
+            <div className="absolute inset-x-0 top-[26%] flex justify-center px-6">
               <a
                 href={cleanPhoneHref}
-                className="mt-1 inline-flex items-center gap-2 font-serif text-lg font-semibold text-[#0E4D4F] hover:underline"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#FAF5EA]/90 px-4 py-1 font-serif text-sm sm:text-base font-semibold text-[#0E4D4F] hover:underline shadow-2xs"
               >
-                <Phone size={15} />
-                <span>{details.contactNumber}</span>
+                <Phone size={14} className="text-[#8E6F3E]" />
+                <span>Contact: {details.contactNumber}</span>
               </a>
             </div>
-
-            <div className="mt-5">
-              <FacingPeacocksFooter className="w-full max-w-[290px] mx-auto" />
-            </div>
-          </motion.div>
-        </MughalArchFrame>
+          </div>
+        </motion.section>
 
         {/* ══════════════════════════════════════════════════════════════════ */}
         {/* SECTION 9 – WITH BEST COMPLIMENTS FROM (PDF Page 9)               */}
         {/* ══════════════════════════════════════════════════════════════════ */}
-        <MughalArchFrame id="section-compliments" tasselVariant="pearl">
-          <motion.div {...cardMotion} className="text-center">
-            <LotusFlower className="mx-auto h-10 w-14 mb-2" variant="magenta" />
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold uppercase tracking-wide text-[#0E4D4F] leading-tight">
-              With Best
-              <br />
-              Compliments From
-            </h2>
-            <LotusDivider className="my-4 max-w-[230px]" variant="magenta" />
-
-            {/* 2x2 Royal Family Compliments Grid */}
-            <div className="relative mx-auto my-6 max-w-lg grid grid-cols-1 sm:grid-cols-2 border border-[#C8A253]/50 rounded-2xl overflow-hidden bg-[#FAF7F2]/75">
-              {(details.compliments || []).slice(0, 4).map((item, idx) => (
-                <div
-                  key={idx}
-                  className={`flex flex-col items-center justify-center p-6 border-[#C8A253]/45 ${
-                    idx < 2 ? 'border-b' : 'sm:border-b-0 border-b last:border-b-0'
-                  } ${idx % 2 === 0 ? 'sm:border-r' : ''}`}
+        <PdfPageSheet
+          id="section-compliments"
+          ariaLabel="With Best Compliments From"
+          pageImage="/templates/mor-pankh/page-09.webp"
+        >
+          {[
+            { idx: 0, left: '8.5%', top: '41.0%', width: '40.5%', height: '10.5%' },
+            { idx: 1, left: '51.0%', top: '41.0%', width: '40.5%', height: '10.5%' },
+            { idx: 2, left: '8.5%', top: '61.8%', width: '40.5%', height: '10.5%' },
+            { idx: 3, left: '51.0%', top: '61.8%', width: '40.5%', height: '10.5%' },
+          ].map(({ idx, left, top, width, height }) => {
+            const item = (details.compliments || [])[idx] || {
+              familyName: 'Family Name',
+              relationship: 'With Warm Wishes',
+            };
+            return (
+              <div
+                key={idx}
+                className="absolute flex flex-col items-center justify-center text-center px-1"
+                style={{ left, top, width, height }}
+              >
+                <h3
+                  className="font-serif font-semibold text-[#0E4D4F] leading-tight line-clamp-1"
+                  style={{ fontSize: 'clamp(14px, 3.6cqw, 22px)' }}
                 >
-                  <LotusFlower className="h-7 w-10 mb-2 opacity-90" variant="magenta" />
-                  <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#0E4D4F]">
-                    {item.familyName}
-                  </h3>
-                  <p className="mt-1 font-script text-base text-[#8E6F3E]">
-                    {item.relationship}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-6">
-              <FacingPeacocksFooter className="w-full max-w-[290px] mx-auto" />
-            </div>
-          </motion.div>
-        </MughalArchFrame>
+                  {item.familyName}
+                </h3>
+                <p
+                  className="mt-0.5 font-script text-[#3D352E] line-clamp-1"
+                  style={{ fontSize: 'clamp(11px, 2.35cqw, 15px)' }}
+                >
+                  {item.relationship}
+                </p>
+              </div>
+            );
+          })}
+        </PdfPageSheet>
 
         {/* ══════════════════════════════════════════════════════════════════ */}
         {/* SECTION 10 – A NOTE FROM US (PDF Page 10)                         */}
         {/* ══════════════════════════════════════════════════════════════════ */}
-        <MughalArchFrame id="section-note" tasselVariant="lotus-gem">
-          <motion.div {...cardMotion} className="text-center">
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold uppercase tracking-wide text-[#0E4D4F] leading-tight">
-              A Note
-              <br />
-              From Us
-            </h2>
-            <LotusDivider className="my-4 max-w-[220px]" variant="magenta" />
-
-            <div className="mx-auto max-w-md space-y-4 font-body text-[15px] sm:text-base leading-relaxed text-[#3D342E]">
+        <PdfPageSheet
+          id="section-note"
+          ariaLabel="A Note From Us"
+          pageImage="/templates/mor-pankh/page-10.webp"
+        >
+          <div
+            className="mx-auto flex h-full w-[64%] flex-col items-center justify-between text-center"
+            style={{ paddingTop: '32.2%', paddingBottom: '26.5%' }}
+          >
+            <div className="space-y-[2.2cqw] font-body text-[#3D342E] leading-relaxed">
               {String(details.personalNote || '')
                 .split(/\n\n+/)
                 .filter(Boolean)
+                .slice(0, 3)
                 .map((para, i) => (
-                  <p key={i}>{para}</p>
+                  <p
+                    key={i}
+                    className="line-clamp-4"
+                    style={{ fontSize: 'clamp(11px, 2.35cqw, 15px)' }}
+                  >
+                    {para}
+                  </p>
                 ))}
             </div>
 
-            <p className="mt-7 font-script text-3xl sm:text-4xl text-[#0E4D4F]">
-              {groom} <span className="font-serif text-xl italic text-[#B69A70]">and</span> {bride}
+            <p
+              className="font-script text-[#0E4D4F]"
+              style={{ fontSize: 'clamp(18px, 4.8cqw, 28px)' }}
+            >
+              {groom} <span className="font-serif text-[0.65em] text-[#B69A70] mx-1">and</span>{' '}
+              {bride}
             </p>
-
-            <LotusDivider className="my-5 max-w-[220px]" variant="magenta" />
-            <FacingPeacocksFooter className="w-full max-w-[290px] mx-auto" />
-          </motion.div>
-        </MughalArchFrame>
+          </div>
+        </PdfPageSheet>
 
         {/* ══════════════════════════════════════════════════════════════════ */}
-        {/* SECTION 11 – RSVP (PDF Page 11)                                   */}
+        {/* SECTION 11 – RSVP (Expandable PDF Page 11 Scroll)                 */}
         {/* ══════════════════════════════════════════════════════════════════ */}
-        <MughalArchFrame id="section-rsvp" showPillars tasselVariant="pearl">
-          <motion.div {...cardMotion} className="text-center">
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0E4D4F] leading-tight">
-              Your Presence Matters.
-            </h2>
-            <p className="mt-2 font-body text-[15px] text-[#4E4239] max-w-sm mx-auto">
-              Kindly let us know if you will be joining our celebrations.
-            </p>
-            <LotusDivider className="my-4 max-w-[220px]" variant="magenta" />
+        <motion.section
+          id="section-rsvp"
+          aria-label="RSVP"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.55 }}
+          className="relative mx-auto w-full max-w-[560px] overflow-hidden rounded-2xl border border-[#D4AF37]/50 bg-[#F7F1E2] shadow-[0_26px_70px_rgba(3,18,19,0.55)]"
+        >
+          {/* Genuine PDF Page 11 Top Header Arch */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/templates/mor-pankh/page-11-top.webp"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className="block w-full h-auto select-none"
+          />
 
+          {/* Seamless Side-Pillar Stretching Container for Live RSVP Form */}
+          <div
+            className="px-8 sm:px-14 pt-2 pb-4"
+            style={{
+              backgroundImage: "url('/templates/mor-pankh/page-11-mid.webp')",
+              backgroundRepeat: 'repeat-y',
+              backgroundSize: '100% auto',
+            }}
+          >
             {rsvpComponent ? (
-              <div className="mt-2">{rsvpComponent}</div>
+              <div>{rsvpComponent}</div>
             ) : (
               <PreviewRsvpForm
                 events={events}
@@ -1322,119 +1613,123 @@ export default function MorPankhInvitation({
                 gcalHref={gcalHref}
               />
             )}
+          </div>
 
-            <div className="mt-7">
-              <FacingPeacocksFooter className="w-full max-w-[290px] mx-auto" />
+          {/* Genuine PDF Page 11 Peacocks & Lotus Footer with Reply-by Date */}
+          <div className="relative w-full">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/templates/mor-pankh/page-11-bottom.webp"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              className="block w-full h-auto select-none"
+            />
+            <div className="absolute inset-x-0 top-[14%] flex flex-col items-center text-center px-6">
+              <span className="font-serif text-xs sm:text-sm font-bold text-[#0E4D4F]">
+                Please reply by
+              </span>
+              <span className="font-script text-lg sm:text-2xl text-[#0E4D4F] mt-0.5">
+                {details.rsvpDeadline || '30 November 2026'}
+              </span>
             </div>
-          </motion.div>
-        </MughalArchFrame>
+          </div>
+        </motion.section>
 
         {/* ══════════════════════════════════════════════════════════════════ */}
         {/* SECTION 12 – FINAL GREETING (PDF Page 12)                         */}
         {/* ══════════════════════════════════════════════════════════════════ */}
         <section
           id="section-final-greeting"
-          className="relative overflow-hidden bg-gradient-to-b from-[#0C4648] via-[#093839] to-[#052021] px-3 pt-10 pb-24 sm:px-6 sm:pt-14 sm:pb-24"
+          aria-label="Final Greeting"
+          className="pb-20"
         >
-          <TealLatticeWatermarkBg />
+          <PdfPageSheet pageImage="/templates/mor-pankh/page-12.webp">
+            {/* Upper Box: Hashtag, Instagram, Phone, Calendar */}
+            <div
+              className="absolute left-[20%] right-[20%] flex flex-col items-center justify-center text-center"
+              style={{ top: '44.8%', height: '19.8%' }}
+            >
+              <p
+                className="font-script text-[#0E4D4F] break-words leading-tight"
+                style={{ fontSize: 'clamp(16px, 4.4cqw, 26px)' }}
+              >
+                {details.hashtag}
+              </p>
 
-          <div className="pointer-events-none absolute -left-8 top-14 rotate-[32deg] opacity-85">
-            <MorPankhFeather className="h-36 w-24" goldOutline />
-          </div>
-          <div className="pointer-events-none absolute -right-8 top-14 rotate-[-32deg] scale-x-[-1] opacity-85">
-            <MorPankhFeather className="h-36 w-24" goldOutline />
-          </div>
+              <div
+                className="mt-[1.4cqw] space-y-[0.7cqw] text-[#3D352E]"
+                style={{ fontSize: 'clamp(11px, 2.35cqw, 15px)' }}
+              >
+                {details.instagram && (
+                  <div>
+                    <a
+                      href={instagramHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 font-body font-medium text-[#0E4D4F] hover:underline"
+                    >
+                      <Instagram size={13} className="text-[#9E2A5B]" />
+                      <span>Instagram: {details.instagram}</span>
+                    </a>
+                  </div>
+                )}
 
-          <motion.div
-            {...cardMotion}
-            className="relative z-10 mx-auto max-w-xl border-2 border-[#C8A253] bg-[#FAF7F2] px-6 pt-12 pb-8 sm:px-10 text-center shadow-[0_28px_70px_rgba(0,0,0,0.5)]"
-            style={{
-              borderRadius: '210px 210px 26px 26px / 110px 110px 26px 26px',
-            }}
-          >
-            <LotusFlower className="mx-auto h-11 w-16 mb-2" variant="magenta" />
+                {details.contactNumber && (
+                  <div>
+                    <a
+                      href={cleanPhoneHref}
+                      className="inline-flex items-center gap-1.5 font-body font-medium text-[#0E4D4F] hover:underline"
+                    >
+                      <Phone size={12} className="text-[#8E6F3E]" />
+                      <span>Phone: {details.contactNumber}</span>
+                    </a>
+                  </div>
+                )}
+              </div>
 
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0E4D4F] leading-snug">
-              Your Presence
-              <br />
-              Means the World
-              <br />
-              to Us
-            </h2>
-
-            <LotusDivider className="my-4 max-w-[220px]" variant="magenta" />
-
-            <p className="font-script text-2xl sm:text-3xl text-[#9E2A5B] break-words">
-              {details.hashtag}
-            </p>
-
-            {/* Quick Interactive Footer Links */}
-            <div className="mt-5 space-y-2.5 text-[15px] text-[#3D342E]">
-              {details.instagram && (
-                <div>
-                  <a
-                    href={instagramHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 font-medium text-[#0E4D4F] hover:underline"
-                  >
-                    <Instagram size={16} className="text-[#9E2A5B]" />
-                    <span>Instagram: {details.instagram}</span>
-                  </a>
-                </div>
-              )}
-
-              {details.contactNumber && (
-                <div>
-                  <a
-                    href={cleanPhoneHref}
-                    className="inline-flex items-center gap-2 font-medium text-[#0E4D4F] hover:underline"
-                  >
-                    <Phone size={15} className="text-[#8E6F3E]" />
-                    <span>Contact: {details.contactNumber}</span>
-                  </a>
-                </div>
-              )}
-
-              <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+              <div className="mt-[1.5cqw] flex flex-wrap items-center justify-center gap-1.5">
                 <a
                   href={icsHref}
                   download={slug ? undefined : 'morpankh-wedding.ics'}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#0E4D4F] px-5 py-2 text-xs font-semibold uppercase tracking-widest text-[#FAF7F2] shadow hover:bg-[#093839] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B69A70]"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#0E4D4F] px-3 py-1 text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-[#FAF7F2] shadow hover:bg-[#093839]"
                 >
-                  <Download size={14} />
-                  <span>Add to Calendar (.ics)</span>
+                  <Download size={11} />
+                  <span>.ics</span>
                 </a>
                 <a
                   href={gcalHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#0E4D4F] bg-white px-5 py-2 text-xs font-semibold uppercase tracking-widest text-[#0E4D4F] hover:bg-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B69A70]"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#0E4D4F] bg-white/90 px-3 py-1 text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-[#0E4D4F] hover:bg-white"
                 >
-                  <Calendar size={14} />
-                  <span>Google Calendar</span>
+                  <Calendar size={11} />
+                  <span>Google Cal</span>
                 </a>
               </div>
             </div>
 
-            <LotusDivider className="my-5 max-w-[220px]" variant="magenta" />
-
-            <p className="font-serif text-base text-[#4E4239]">
-              Hosted with love by the
-              <br />
-              <strong className="text-[#0E4D4F] font-semibold">{details.hostedBy}</strong>
-            </p>
-
-            <div className="mt-6">
-              <FacingPeacocksFooter className="w-full max-w-[290px] mx-auto" />
-            </div>
-
-            {isPreview && (
-              <p className="mt-4 text-xs uppercase tracking-[0.2em] text-[#8E6F3E]">
-                Aahvaaan · Morpankh Vivah Interactive Preview
+            {/* Lower Box Between Peacocks: Hosted With Love */}
+            <div
+              className="absolute left-[29%] right-[29%] flex flex-col items-center justify-center text-center"
+              style={{ top: '67.5%', height: '10.0%' }}
+            >
+              <p
+                className="font-body text-[#3D352E] leading-snug"
+                style={{ fontSize: 'clamp(10.5px, 2.25cqw, 14.5px)' }}
+              >
+                Hosted with love by the
+                <br />
+                <strong className="font-semibold text-[#0E4D4F]">{details.hostedBy}</strong>
               </p>
-            )}
-          </motion.div>
+            </div>
+          </PdfPageSheet>
+
+          {isPreview && (
+            <p className="mt-4 text-center text-xs uppercase tracking-[0.2em] text-[#E3D3AE]/80">
+              Aahvaaan · Morpankh Vivah Interactive Preview
+            </p>
+          )}
         </section>
 
         {/* ══════════════════════════════════════════════════════════════════ */}

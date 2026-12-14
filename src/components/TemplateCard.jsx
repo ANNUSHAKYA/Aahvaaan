@@ -20,7 +20,7 @@ export default function TemplateCard({ template, index = 0 }) {
           aria-label={`Preview ${template.name}`}
         >
           <Image
-            src={template.image || '/templates/mor-pankh-cover.svg'}
+            src={template.image || '/templates/mor-pankh/cover-landscape.webp'}
             alt={`${template.name} – ${template.collection} digital wedding invitation`}
             width={600}
             height={375}

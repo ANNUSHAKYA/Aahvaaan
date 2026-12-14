@@ -30,7 +30,7 @@ const templates = [
     shortDescription: 'A royal peacock-inspired Indian wedding invitation.',
     description: 'Mor Pankh · № 01 is Aahvaaan’s signature royal digital wedding invitation. Crafted in deep peacock teal, antique gold, warm parchment ivory, and lotus motifs, it unfolds across 12 ceremonial chapters—from a Ganesha cover invocation and family portrait medallions to peacock-feather gallery frames, Haldi/Sangeet/Vivaah/Reception event suites, venue maps & travel stays, compliments, RSVP matrix, and calendar links.',
     designDirection: 'Deep peacock teal (#0E4D4F), antique gold filigree (#C8A253), warm ivory parchment (#FAF7F2), Mughal scalloped arches, lotus crests, and peacock feather borders with authentic Hindi blessings.',
-    image: '/templates/mor-pankh-cover.svg',
+    image: '/templates/mor-pankh/cover-landscape.webp',
     featured: true,
     palette: {
       peacockTeal: '#0E4D4F',
