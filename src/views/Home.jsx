@@ -109,15 +109,14 @@ export default function Home() {
     }
   };
 
-  // Phase 1 FAQ Specification (8 items, dynamic plan rules from siteConfig)
   const faqs = [
     {
       q: 'Can I change details after I publish?',
-      a: `Yes. Drafts can be edited freely; you can push ${siteConfig.liveUpdatesIncluded} live updates within ${siteConfig.updateWindowMonths} months.`,
+      a: `Yes. Drafts can be edited freely; live updates after publishing depend on your plan: Starter includes ${siteConfig.plans.starter.liveUpdates} update within ${siteConfig.plans.starter.windowMonths} months, Signature includes ${siteConfig.plans.signature.liveUpdates} updates within ${siteConfig.plans.signature.windowMonths} months, and Luxury includes unlimited updates within ${siteConfig.plans.luxury.windowMonths} months.`,
     },
     {
       q: "What's included in an order?",
-      a: `The design, one open link, ${siteConfig.namedLinksIncluded} named links, maps, calendar and music.`,
+      a: `Every plan includes your chosen design, an open link, maps, calendar and music. Named links and live updates depend on the plan: Starter ${siteConfig.plans.starter.namedLinks} link and ${siteConfig.plans.starter.liveUpdates} update, Signature ${siteConfig.plans.signature.namedLinks} links and ${siteConfig.plans.signature.liveUpdates} updates, Luxury ${siteConfig.plans.luxury.namedLinks} links and unlimited updates.`,
     },
     {
       q: "What's the difference between an open link and a named link?",
@@ -129,17 +128,17 @@ export default function Home() {
     },
     {
       q: 'How do guests reply?',
-      a: siteConfig.features.rsvpInboxLive
+      a: siteConfig.features.rsvpInbox
         ? 'Guests open your invitation link, choose Yes or No, select their party size and optional event or meal preferences, and add a short note. Replies appear immediately in your Aahvaaan RSVP dashboard, and named-link guests can update their reply anytime.'
-        : 'RSVP replies will land directly in your dashboard (Coming soon). In the meantime, guests can tap your WhatsApp button on the invitation to confirm their presence.',
+        : 'Coming soon — RSVP replies in your dashboard. Guests can confirm their presence directly via your WhatsApp contact button in the meantime.',
     },
     {
       q: 'Can I add more named links later?',
-      a: 'Yes. Message us on WhatsApp and we will add more named links to your invitation.',
+      a: 'Yes. You can purchase additional named link packs anytime from your invitation editor or message us on WhatsApp.',
     },
     {
-      q: `What happens after ${siteConfig.updateWindowMonths} months?`,
-      a: 'The invitation stays viewable; editing locks.',
+      q: 'What happens after 9 months?',
+      a: `Editing locks after your plan's edit window (${siteConfig.plans.starter.windowMonths} months for Starter, ${siteConfig.plans.signature.windowMonths} months for Signature and Luxury). The invitation itself stays viewable.`,
     },
     {
       q: 'How is this different from a PDF or video invite?',
@@ -147,19 +146,19 @@ export default function Home() {
     },
     {
       q: 'How do I pay and when is the invitation ready?',
-      a: 'You can pay securely via UPI, QR code or card. Once you submit your wedding details, your preview draft is ready within 24 to 48 hours for review.',
+      a: 'Pay online with UPI, card or QR. After payment you can fill in your details and publish right away. Luxury customers also get WhatsApp setup help within 24 hours.',
     },
     {
       q: 'Can I change the music or photos?',
-      a: 'Yes. You can select from traditional shehnai or melodies, or provide your own audio. Photos can also be updated whenever you like.',
+      a: 'Yes. You can select from curated wedding melodies or upload your own audio, and upload or update photos whenever needed during your edit window.',
     },
     {
       q: 'Can the invitation show Hindi text?',
-      a: 'Yes. We support authentic Hindi and Devanagari script for shlokas, ceremony titles, family names, and personal blessings.',
+      a: 'Yes. Guests can toggle between English and Hindi (Devanagari script) for couple names, shlokas, family notes, ceremonies, and venue names.',
     },
     {
       q: 'How do I reach you if I need help?',
-      a: `You can reach us anytime directly on WhatsApp at ${siteConfig.whatsappNumber} or email ${siteConfig.email}. We typically reply within a few hours.`,
+      a: `You can reach us anytime directly on WhatsApp at +${siteConfig.whatsappNumber} or email ${siteConfig.email}. We typically reply within a few hours.`,
     },
   ];
 
@@ -211,23 +210,30 @@ export default function Home() {
               </h1>
 
               <p className="font-body text-[15px] sm:text-base text-white/90 leading-relaxed max-w-lg mx-auto lg:mx-0">
-                Aahvaaan turns your wedding card into a living invitation: a diya to light, a greeting by name for every family, music, maps and RSVPs on WhatsApp, all in one link made for WhatsApp.
+                Aahvaaan turns your wedding card into a living invitation: a diya to light, a greeting by name for every family, music, maps and RSVPs, all in one link made for WhatsApp.
               </p>
 
               {/* Action Buttons */}
-              <div className="pt-2 flex flex-col xs:flex-row items-center justify-center lg:justify-start gap-3.5 sm:gap-4">
+              <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-3.5">
                 <Link
                   to="/templates"
-                  className="w-full xs:w-auto inline-flex items-center justify-center gap-3 px-8 py-3.5 min-h-[44px] rounded-full bg-gradient-to-r from-wine via-[#6B3D4A] to-[#8C3A50] hover:brightness-110 active:scale-95 text-white font-body font-semibold text-sm shadow-[0_10px_25px_-5px_rgba(81,45,56,0.6)] border border-[#B69A70]/60 transition-all duration-300"
+                  className="w-full xs:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 min-h-[44px] rounded-full bg-gradient-to-r from-wine via-[#6B3D4A] to-[#8C3A50] hover:brightness-110 active:scale-95 text-white font-body font-semibold text-sm shadow-[0_10px_25px_-5px_rgba(81,45,56,0.6)] border border-[#B69A70]/60 transition-all duration-300"
                 >
                   <span>Browse designs</span>
                   <ChevronRight size={16} className="text-gold-light" />
                 </Link>
 
+                <Link
+                  to="/demo"
+                  className="w-full xs:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[44px] rounded-full border border-gold/60 bg-white/10 text-gold-light hover:bg-white/20 active:scale-95 text-sm font-semibold transition-all backdrop-blur-xs"
+                >
+                  <span>See a live invitation</span>
+                </Link>
+
                 <a
                   href="#diya-reveal"
                   onClick={handleScrollToSection('diya-reveal')}
-                  className="w-full xs:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[44px] rounded-full border border-gold/40 text-gold-light hover:bg-white/10 active:scale-95 text-sm font-semibold transition-all backdrop-blur-xs cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-gold-light/85 hover:text-white underline underline-offset-4 transition-colors cursor-pointer"
                 >
                   <span>Try the diya reveal</span>
                 </a>
@@ -313,17 +319,20 @@ export default function Home() {
                 </div>
 
                 {/* Floating Card Right: Sample Link (Hidden on screens < 640px) */}
-                <div className="absolute -bottom-3 -right-6 bg-gradient-to-r from-wine to-[#8C3A50] text-white rounded-2xl p-2.5 px-4 shadow-xl border border-gold/50 hidden sm:flex items-center gap-2.5 z-40 animate-float-card-2">
+                <Link
+                  to="/demo"
+                  className="absolute -bottom-3 -right-6 bg-gradient-to-r from-wine to-[#8C3A50] text-white rounded-2xl p-2.5 px-4 shadow-xl border border-gold/50 hidden sm:flex items-center gap-2.5 z-40 animate-float-card-2 hover:brightness-110 transition"
+                >
                   <span className="text-base select-none">💌</span>
                   <div>
                     <span className="text-xs font-bold block leading-none text-gold-light">
-                      Sample link
+                      Live Demo Link
                     </span>
                     <span className="text-[11px] text-white/85">
-                      aahvaaan.com/n/sharma-family-sample
+                      aahvaaan.com/demo
                     </span>
                   </div>
-                </div>
+                </Link>
               </div>
             </div>
           </div>
@@ -424,7 +433,7 @@ export default function Home() {
                 </div>
 
                 <div className="absolute top-4 right-4 bg-wine text-white text-xs font-semibold px-3 py-1 rounded-full shadow-xs">
-                  {tmpl.priceDisplay}
+                  From {siteConfig.plans.starter.priceDisplay}
                 </div>
               </div>
 
@@ -461,9 +470,9 @@ export default function Home() {
                     ))}
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-champagne/30 flex items-center justify-between">
+                  <div className="mt-5 pt-4 border-t border-champagne/30 flex items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-wine group-hover:text-gold transition-colors">
-                      Customize this design
+                      From {siteConfig.plans.starter.priceDisplay} · Customize design
                     </span>
                     <span className="w-9 h-9 rounded-full bg-ivory text-wine group-hover:bg-wine group-hover:text-white flex items-center justify-center transition-all shadow-2xs">
                       <ChevronRight size={17} />
@@ -475,13 +484,19 @@ export default function Home() {
           ))}
         </div>
 
-        <div className="text-center mt-12">
+        <div className="text-center mt-10 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/templates/mor-pankh"
             className="inline-flex items-center gap-2 px-8 py-3.5 min-h-[44px] rounded-full bg-gradient-to-r from-wine via-[#6B3D4A] to-[#8C3A50] hover:brightness-110 active:scale-95 text-white font-body font-semibold text-sm shadow-md hover:shadow-xl transition-all border border-[#B69A70]/50"
           >
             <span>View Mor Pankh</span>
             <ChevronRight size={16} className="text-gold-light" />
+          </Link>
+          <Link
+            to="/demo"
+            className="inline-flex items-center gap-2 px-7 py-3.5 min-h-[44px] rounded-full border border-wine text-wine bg-white hover:bg-wine hover:text-white font-body font-semibold text-sm shadow-xs transition-all"
+          >
+            <span>Open live demo</span>
           </Link>
         </div>
       </section>
@@ -643,10 +658,13 @@ export default function Home() {
               One link for your entire guest list. Drop it into family groups and let everyone in.
             </p>
 
-            {/* URL Box */}
-            <div className="w-full max-w-xs py-2 px-4 rounded-full bg-white border border-champagne text-xs font-mono text-charcoal/70 mb-6 truncate shadow-2xs">
-              aahvaaan.com/i/sample
-            </div>
+            {/* URL Box (Live Demo Link Chip) */}
+            <Link
+              to="/demo"
+              className="w-full max-w-xs py-2 px-4 rounded-full bg-white border border-champagne text-xs font-mono text-wine hover:border-wine transition-colors mb-6 truncate shadow-2xs block"
+            >
+              aahvaaan.com/demo
+            </Link>
 
             {/* Mockup Phone Frame with Royal Arch Lotus Background */}
             <div className="w-60 sm:w-64 aspect-[9/17] bg-slate-900 rounded-[40px] p-2.5 shadow-2xl border-2 border-slate-700 relative flex flex-col overflow-hidden">
@@ -672,7 +690,7 @@ export default function Home() {
 
                 <div className="relative z-20 my-auto px-2 max-w-[200px]">
                   <p className="font-petit text-2xl sm:text-3xl text-white drop-shadow-md leading-tight">
-                    Kabir &amp; Ananya
+                    Ananya &amp; Kabir
                   </p>
                   <div className="w-6 h-0.5 bg-gold/70 rounded-full mx-auto my-1.5" />
                   <p className="font-body text-xs sm:text-[13px] text-[#FAF7F2]/95 leading-tight drop-shadow-xs">
@@ -701,10 +719,13 @@ export default function Home() {
               A link made for one household. When it opens, the envelope greets them by name.
             </p>
 
-            {/* URL Box */}
-            <div className="w-full max-w-xs py-2 px-4 rounded-full bg-white border border-champagne text-xs font-mono text-charcoal/70 mb-6 truncate shadow-2xs">
-              aahvaaan.com/n/sharma-family-sample
-            </div>
+            {/* URL Box (Live Named Demo Chip) */}
+            <Link
+              to="/demo"
+              className="w-full max-w-xs py-2 px-4 rounded-full bg-white border border-champagne text-xs font-mono text-wine hover:border-wine transition-colors mb-6 truncate shadow-2xs block"
+            >
+              aahvaaan.com/demo (Namaste, Sharma Family)
+            </Link>
 
             {/* Mockup Phone Frame with Royal Arch Lotus Background */}
             <div className="w-60 sm:w-64 aspect-[9/17] bg-slate-900 rounded-[40px] p-2.5 shadow-2xl border-2 border-slate-700 relative flex flex-col overflow-hidden">
@@ -789,7 +810,7 @@ export default function Home() {
                     Named links
                   </h4>
                   <span className="px-3 py-0.5 rounded-full bg-gold/25 text-[#512D38] border border-gold/40 text-[13px] font-bold">
-                    {siteConfig.namedLinksIncluded} named links
+                    {siteConfig.plans.starter.namedLinks}–{siteConfig.plans.luxury.namedLinks} named links
                   </span>
                 </div>
                 <p className="font-body text-[15px] text-charcoal/75 leading-relaxed">
@@ -860,10 +881,10 @@ export default function Home() {
             {/* Small chips below */}
             <div className="mt-8 pt-6 border-t border-champagne/60 flex flex-wrap items-center justify-center gap-3">
               <span className="px-4 py-1.5 rounded-full bg-white border border-champagne/80 text-wine font-body text-[13px] font-bold shadow-2xs">
-                ✦ {siteConfig.liveUpdatesIncluded} live updates
+                ✦ Up to unlimited live updates
               </span>
               <span className="px-4 py-1.5 rounded-full bg-white border border-champagne/80 text-wine font-body text-[13px] font-bold shadow-2xs">
-                ✦ For {siteConfig.updateWindowMonths} months after you publish
+                ✦ {siteConfig.plans.starter.windowMonths}–{siteConfig.plans.signature.windowMonths} months edit window
               </span>
             </div>
           </div>
@@ -1073,6 +1094,32 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ════════════════ TESTIMONIALS ("Loved by couples" - hidden until >= 3 real entries) ════════════════ */}
+      {Array.isArray(siteConfig.testimonials) && siteConfig.testimonials.length >= 3 && (
+        <section id="testimonials" className="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+          <div className="text-center mb-10">
+            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-wine">
+              Loved by couples
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {siteConfig.testimonials.map((item, idx) => (
+              <div
+                key={idx}
+                className="bg-white rounded-3xl p-6 border border-champagne/70 shadow-xs space-y-3"
+              >
+                <p className="font-body text-[15px] text-charcoal/85 leading-relaxed">
+                  &ldquo;{item.quote}&rdquo;
+                </p>
+                <div className="pt-2 border-t border-champagne/40 text-xs font-semibold text-wine">
+                  {item.name} · <span className="text-charcoal/65 font-normal">{item.city}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* ════════════════ 8. CONTACT SECTION ════════════════ */}
       <section id="contact" className="py-16 pb-28 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto scroll-mt-20">
         <div className="text-center mb-10">
@@ -1205,10 +1252,10 @@ export default function Home() {
             </svg>
           </a>
           <Link
-            to="/templates/mor-pankh"
+            to="/demo"
             className="min-h-[44px] px-5 py-2.5 rounded-full bg-gradient-to-r from-wine via-[#6B3D4A] to-[#8C3A50] hover:brightness-110 active:scale-95 text-white font-body font-semibold text-xs flex items-center justify-center gap-1.5 shadow-md border border-[#B69A70]/50"
           >
-            <span>Preview Mor Pankh</span>
+            <span>Open live demo</span>
             <ChevronRight size={14} className="text-gold-light" />
           </Link>
         </div>

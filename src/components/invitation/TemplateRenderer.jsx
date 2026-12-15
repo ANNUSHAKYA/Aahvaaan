@@ -2,7 +2,7 @@ import React from 'react';
 import MorPankhInvitation from './templates/MorPankhInvitation';
 import ShahiRajwadaTemplate from '../templates/shahi-rajwada/ShahiRajwadaTemplate';
 import InvitationMotionShell from './shared/InvitationMotionShell';
-import { TEMPLATES, getTemplateTheme } from '@/lib/templates';
+import { TEMPLATES, getTemplateTheme, resolveTemplateSlug } from '@/lib/templates';
 
 // ─── Add to Calendar Helper ───
 export function downloadEventCalendar(event, bride, groom) {
@@ -63,16 +63,15 @@ export default function TemplateRenderer({
   isPreview = false,
 }) {
   const templateSlug = template?.id || template?.slug || content?.template_slug || 'mor-pankh';
-  const normalizedSlug =
-    templateSlug === 'shahi-rajwada' || templateSlug === 'royal-maroon-and-gold' || templateSlug === 'maharaja-royal'
-      ? 'shahi-rajwada'
-      : 'mor-pankh';
-  const theme = getTemplateTheme(normalizedSlug);
+  const normalizedSlug = resolveTemplateSlug(templateSlug);
+  const baseTheme = getTemplateTheme(normalizedSlug);
+  const theme = template?.colors ? { ...baseTheme, colors: template.colors } : baseTheme;
 
-  if (normalizedSlug === 'shahi-rajwada') {
+  if (normalizedSlug === 'rajwada-sandhya') {
     return (
       <InvitationMotionShell theme={theme} isPreview={isPreview}>
         <ShahiRajwadaTemplate
+          theme={theme}
           content={content}
           guestName={guestName}
           rsvpComponent={rsvpComponent}

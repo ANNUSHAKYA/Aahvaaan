@@ -36,13 +36,13 @@ export default function GuestListManager({ invitation, onClose, onRefreshMetrics
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [upgrading, setUpgrading] = useState(false);
 
-  const packageLimit = invitation.personalized_limit || (
-    invitation.package === 'luxury' ? 500 : invitation.package === 'signature' ? 50 : 10
-  );
+  const planKey = String(invitation.plan || invitation.package || 'signature').toLowerCase();
+  const planDefaultLinks = planKey === 'luxury' ? 25 : planKey === 'starter' ? 1 : 10;
+  const packageLimit = invitation.personalized_limit || (planDefaultLinks + (invitation.extra_named_links || 0));
 
   const coupleContent = invitation.published_content || invitation.draft_content || {};
-  const brideName = coupleContent.brideName || 'Meera';
-  const groomName = coupleContent.groomName || 'Aarav';
+  const brideName = coupleContent.brideName || 'Ananya';
+  const groomName = coupleContent.groomName || 'Kabir';
   const weddingDate = coupleContent.weddingDate || '27 February 2027';
   const venue = coupleContent.venue || 'The Leela Palace, Jaipur';
   const groomParents = coupleContent.groomParents || 'Sunita & Rajesh Sharma';

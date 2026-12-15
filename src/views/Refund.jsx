@@ -64,7 +64,7 @@ export default function Refund() {
               Because Aahvaaan produces personalized digital web services that immediately deploy cloud hosting, active domain URLs, and server resources upon publishing, orders that have already been published live and shared with guests are generally non-refundable.
             </p>
             <p>
-              However, every published order includes {siteConfig.liveUpdatesIncluded} live updates within {siteConfig.updateWindowMonths} months. If you notice an error in your dates, venue, or timings, you can update them instantly without incurring any fees.
+              However, every published order includes live updates based on your selected plan ({siteConfig.plans.starter.liveUpdates} update within {siteConfig.plans.starter.windowMonths} months on Starter, {siteConfig.plans.signature.liveUpdates} updates within {siteConfig.plans.signature.windowMonths} months on Signature, and unlimited updates within {siteConfig.plans.luxury.windowMonths} months on Luxury). If you notice an error in your dates, venue, or timings, you can update them instantly without incurring any fees.
             </p>
           </section>
 

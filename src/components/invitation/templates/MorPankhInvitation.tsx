@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import gsap from 'gsap';
 import DepthParallaxFrame from '../shared/DepthParallaxFrame';
+import { useInviteLanguage } from '../shared/InviteLanguageContext';
 import {
   Calendar,
   Clock,
@@ -35,6 +36,7 @@ import {
 type EventItem = {
   id?: string;
   name: string;
+  name_hi?: string;
   tagline?: string;
   date?: string;
   time?: string;
@@ -441,19 +443,33 @@ function PdfPageSheet({
 }
 
 export default function MorPankhInvitation({
+  template,
   content = {},
   guestName,
   rsvpComponent,
   isPreview = false,
 }: {
-  template?: unknown;
+  template?: { colors?: { primary?: string; accent?: string; bg?: string; secondary?: string } } | null;
   content?: Record<string, any>;
   guestName?: string;
   rsvpComponent?: React.ReactNode;
   isPreview?: boolean;
 }) {
-  const groom = (content.groomName || content.groom || 'Aarav').trim() || 'Aarav';
+  const { lang } = useInviteLanguage();
+  const isHindi = lang === 'hi';
+  const hindi = (content.hindi || {}) as Record<string, string>;
+
+  const groom = (content.groomName || content.groom || 'Kabir').trim() || 'Kabir';
   const bride = (content.brideName || content.bride || 'Ananya').trim() || 'Ananya';
+
+  const displayGroom = isHindi && hindi.groom_name?.trim() ? hindi.groom_name.trim() : groom;
+  const displayBride = isHindi && hindi.bride_name?.trim() ? hindi.bride_name.trim() : bride;
+
+  const palette = {
+    primary: content.paletteOverride?.primary || template?.colors?.primary || '',
+    accent: content.paletteOverride?.accent || template?.colors?.accent || '',
+    bg: content.paletteOverride?.bg || template?.colors?.bg || '',
+  };
 
   const details: MorPankhDetails = useMemo(() => {
     const raw = (content.morPankhDetails || content.details || {}) as MorPankhDetails;
@@ -516,12 +532,22 @@ export default function MorPankhInvitation({
   const rawDate = content.weddingDate || '2026-12-14';
   const dotDateDisplay = formatDotDate(content.weddingDateDisplay || rawDate);
   const venueName = content.venue || 'Rambagh Palace, Jaipur, Rajasthan';
+  const displayVenue = isHindi && hindi.venue_name?.trim() ? hindi.venue_name.trim() : venueName;
   const venueAddress = content.address || 'Bhawani Singh Road, Rambagh, Jaipur, Rajasthan 302005';
   const resolvedMapsUrl = buildMapsUrl(content.maps_url || content.mapUrl, venueName, venueAddress);
 
   const familyInviteMessage =
     content.familyNote ||
     'Your presence will make our special day even more memorable. Join us as we begin this beautiful journey together, surrounded by family, friends and loved ones.';
+  const displayFamilyNote =
+    isHindi && hindi.family_note?.trim() ? hindi.family_note.trim() : familyInviteMessage;
+  const displayShloka =
+    isHindi && hindi.shloka?.trim()
+      ? hindi.shloka.trim()
+      : hindi.shloka?.trim() || '॥ आप सादर आमंत्रित हैं ॥';
+
+  const eventDisplayName = (ev: EventItem) =>
+    isHindi && ev.name_hi?.trim() ? ev.name_hi.trim() : ev.name;
 
   const events: EventItem[] = useMemo(() => {
     if (Array.isArray(content.events) && content.events.length > 0) {
@@ -671,7 +697,16 @@ export default function MorPankhInvitation({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative w-full overflow-x-hidden bg-gradient-to-b from-[#072B2C] via-[#062223] to-[#041819] px-2.5 py-5 sm:px-6 sm:py-10 space-y-6 sm:space-y-10 text-[#2F2925] selection:bg-[#0E4D4F] selection:text-[#F4E7C8]">
+      <div
+        className={`relative w-full overflow-x-hidden bg-gradient-to-b from-[#072B2C] via-[#062223] to-[#041819] px-2.5 py-5 sm:px-6 sm:py-10 space-y-6 sm:space-y-10 text-[#2F2925] selection:bg-[#0E4D4F] selection:text-[#F4E7C8] ${isHindi ? 'font-hindi' : ''}`}
+        style={
+          palette.primary
+            ? {
+                backgroundImage: `linear-gradient(180deg, ${palette.primary} 0%, ${palette.bg || '#051617'} 100%)`,
+              }
+            : undefined
+        }
+      >
         {/* Lazy Audio Element (never autoplays before guest tap) */}
         {resolvedAudioUrl && !hasNoMusic && (
           <audio
@@ -716,34 +751,34 @@ export default function MorPankhInvitation({
                 {guestName && (
                   <div className="mor-hero-stagger mb-[1.2cqw] inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/75 bg-[#052324]/85 px-3 py-0.5 text-[11px] sm:text-xs font-medium tracking-wider text-[#F4E7C8] shadow">
                     <Sparkles size={11} className="text-[#D4AF37]" />
-                    <span>Dear {guestName}</span>
+                    <span>{isHindi ? `प्रिय ${guestName}` : `Dear ${guestName}`}</span>
                   </div>
                 )}
 
                 <div className="w-[54%] flex flex-col items-center">
                   <h1
-                    className="mor-hero-stagger font-serif font-semibold tracking-wide text-[#F4E4BE] leading-[1.02] drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]"
+                    className={`mor-hero-stagger font-semibold tracking-wide text-[#F4E4BE] leading-[1.06] drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] ${isHindi ? 'font-hindi' : 'font-serif'}`}
                     style={{ fontSize: 'clamp(22px, 7.6cqw, 44px)' }}
                   >
-                    {groom}
+                    {displayGroom}
                   </h1>
 
                   <div className="mor-hero-stagger my-[0.9cqw] flex w-full max-w-[36cqw] items-center justify-center gap-2">
                     <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#D4AF37]/80 to-[#D4AF37]" />
                     <span
-                      className="font-script text-[#F0DBA8]"
+                      className={`${isHindi ? 'font-hindi' : 'font-script'} text-[#F0DBA8]`}
                       style={{ fontSize: 'clamp(16px, 4.6cqw, 26px)' }}
                     >
-                      weds
+                      {isHindi ? 'संग' : 'weds'}
                     </span>
                     <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#D4AF37]/80 to-[#D4AF37]" />
                   </div>
 
                   <h2
-                    className="mor-hero-stagger font-serif font-semibold tracking-wide text-[#F4E4BE] leading-[1.02] drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]"
+                    className={`mor-hero-stagger font-semibold tracking-wide text-[#F4E4BE] leading-[1.06] drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] ${isHindi ? 'font-hindi' : 'font-serif'}`}
                     style={{ fontSize: 'clamp(22px, 7.6cqw, 44px)' }}
                   >
-                    {bride}
+                    {displayBride}
                   </h2>
 
                   <div className="mor-hero-stagger my-[1.4cqw] flex w-[34cqw] items-center justify-center gap-2">
@@ -756,7 +791,7 @@ export default function MorPankhInvitation({
                     className="mor-hero-stagger font-serif font-medium tracking-[0.12em] text-[#EBD7AA]"
                     style={{ fontSize: 'clamp(14px, 3.8cqw, 22px)' }}
                   >
-                    {details.invitationTitle}
+                    {isHindi ? 'मोरपंख विवाह' : details.invitationTitle}
                   </p>
 
                   <div className="mor-hero-stagger my-[1cqw] h-px w-[24cqw] bg-[#D4AF37]/55" />
@@ -768,10 +803,10 @@ export default function MorPankhInvitation({
                     {dotDateDisplay}
                   </p>
                   <p
-                    className="mor-hero-stagger mt-[0.5cqw] font-body text-[#E3D3AE] leading-snug line-clamp-2 max-w-[44cqw]"
+                    className={`mor-hero-stagger mt-[0.5cqw] text-[#E3D3AE] leading-snug line-clamp-2 max-w-[44cqw] ${isHindi ? 'font-hindi' : 'font-body'}`}
                     style={{ fontSize: 'clamp(11px, 2.3cqw, 15px)' }}
                   >
-                    {venueName}
+                    {displayVenue}
                   </p>
                 </div>
               </div>
@@ -784,8 +819,13 @@ export default function MorPankhInvitation({
               type="button"
               onClick={handleOpenInvitation}
               className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-[#F5E5BC]/80 bg-gradient-to-r from-[#D4AF37] via-[#C8A253] to-[#A98234] px-7 py-3 text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#072627] shadow-[0_10px_28px_rgba(0,0,0,0.4)] transition hover:brightness-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5E5BC]"
+              style={palette.accent ? { background: palette.accent, color: '#072627' } : undefined}
             >
-              <span>{hasOpened ? 'Invitation Opened · Continue ↓' : 'Open Invitation'}</span>
+              <span>
+                {hasOpened
+                  ? (isHindi ? 'निमंत्रण खुला · आगे देखें ↓' : 'Invitation Opened · Continue ↓')
+                  : (isHindi ? 'निमंत्रण खोलें' : 'Open Invitation')}
+              </span>
             </button>
           </div>
         </section>
@@ -807,48 +847,50 @@ export default function MorPankhInvitation({
                 className="font-hindi font-medium text-[#0E4D4F]"
                 style={{ fontSize: 'clamp(15px, 3.9cqw, 23px)' }}
               >
-                ॥ आप सादर आमंत्रित हैं ॥
+                {displayShloka}
               </p>
 
               <p
-                className="mt-[2.2cqw] font-body text-[#3D352E] leading-snug max-w-[44cqw]"
+                className={`mt-[2.2cqw] text-[#3D352E] leading-snug max-w-[44cqw] ${isHindi ? 'font-hindi' : 'font-body'}`}
                 style={{ fontSize: 'clamp(11px, 2.55cqw, 16px)' }}
               >
-                With joyful hearts, we invite you to celebrate the wedding of
+                {isHindi
+                  ? 'हर्षोल्लास के साथ हम आपको इस पावन विवाह उत्सव में आमंत्रित करते हैं'
+                  : 'With joyful hearts, we invite you to celebrate the wedding of'}
               </p>
 
               <div className="my-[2.4cqw] flex flex-col items-center w-full">
                 <h3
-                  className="font-serif font-semibold text-[#0E4D4F] leading-tight"
+                  className={`font-semibold text-[#0E4D4F] leading-tight ${isHindi ? 'font-hindi' : 'font-serif'}`}
                   style={{ fontSize: 'clamp(22px, 6.8cqw, 40px)' }}
                 >
-                  {groom}
+                  {displayGroom}
                 </h3>
 
                 <div className="my-[1cqw] flex w-[38cqw] items-center justify-center gap-2">
                   <span className="h-px flex-1 bg-[#B69A70]/80" />
                   <span
-                    className="font-serif font-semibold text-[#8E6F3E]"
+                    className={`font-semibold text-[#8E6F3E] ${isHindi ? 'font-hindi' : 'font-serif'}`}
                     style={{ fontSize: 'clamp(15px, 4.2cqw, 24px)' }}
                   >
-                    weds
+                    {isHindi ? 'संग' : 'weds'}
                   </span>
                   <span className="h-px flex-1 bg-[#B69A70]/80" />
                 </div>
 
                 <h3
-                  className="font-serif font-semibold text-[#0E4D4F] leading-tight"
+                  className={`font-semibold text-[#0E4D4F] leading-tight ${isHindi ? 'font-hindi' : 'font-serif'}`}
                   style={{ fontSize: 'clamp(22px, 6.8cqw, 40px)' }}
                 >
-                  {bride}
+                  {displayBride}
                 </h3>
               </div>
 
               <p
-                className="font-body text-[#3D352E] leading-relaxed line-clamp-5 max-w-[48cqw]"
+                className={`text-[#3D352E] leading-relaxed line-clamp-5 max-w-[48cqw] ${isHindi ? 'font-hindi' : 'font-body'}`}
                 style={{ fontSize: 'clamp(11px, 2.4cqw, 15.5px)' }}
               >
-                {familyInviteMessage}
+                {displayFamilyNote}
               </p>
             </div>
           </PdfPageSheet>
@@ -1170,10 +1212,10 @@ export default function MorPankhInvitation({
                   style={{ left, width, top: '30.8%', height: '31.5%' }}
                 >
                   <h3
-                    className="font-serif font-bold text-[#0E4D4F] leading-tight"
+                    className={`font-bold text-[#0E4D4F] leading-tight ${isHindi ? 'font-hindi' : 'font-serif'}`}
                     style={{ fontSize: 'clamp(18px, 4.8cqw, 30px)' }}
                   >
-                    {event.name}
+                    {eventDisplayName(event)}
                   </h3>
                   <p
                     className="mt-[0.8cqw] font-serif uppercase tracking-[0.14em] text-[#5B4938] leading-snug line-clamp-2 max-w-[92%]"
@@ -1228,8 +1270,8 @@ export default function MorPankhInvitation({
                 style={{ borderRadius: '150px 150px 20px 20px / 70px 70px 20px 20px' }}
               >
                 <LotusFlower className="mx-auto h-8 w-12 mb-1" variant={idx === 0 ? 'magenta' : 'teal'} />
-                <h3 className="font-serif text-3xl font-bold text-[#0E4D4F]">{event.name}</h3>
-                <p className="mt-1 font-serif text-xs uppercase tracking-[0.16em] text-[#8E6F3E]">
+                <h3 className={`text-3xl font-bold text-[#0E4D4F] ${isHindi ? 'font-hindi' : 'font-serif'}`}>{eventDisplayName(event)}</h3>
+                <p className="mt-1 font-serif text-xs uppercase tracking-[0.16em] text-[#6D532B]">
                   {event.tagline}
                 </p>
 
@@ -1290,10 +1332,10 @@ export default function MorPankhInvitation({
                   style={{ top, height }}
                 >
                   <h3
-                    className="font-serif font-bold text-[#0E4D4F] leading-tight"
+                    className={`font-bold text-[#0E4D4F] leading-tight ${isHindi ? 'font-hindi' : 'font-serif'}`}
                     style={{ fontSize: 'clamp(18px, 4.4cqw, 28px)' }}
                   >
-                    {event.name}
+                    {eventDisplayName(event)}
                   </h3>
                   <p
                     className="mt-[0.5cqw] font-serif uppercase tracking-[0.14em] text-[#5B4938]"
@@ -1343,8 +1385,8 @@ export default function MorPankhInvitation({
                 style={{ borderRadius: '120px 120px 22px 22px / 55px 55px 22px 22px' }}
               >
                 <LotusFlower className="mx-auto h-9 w-12 mb-1" variant={idx === 0 ? 'magenta' : 'teal'} />
-                <h3 className="font-serif text-3xl font-bold text-[#0E4D4F]">{event.name}</h3>
-                <p className="mt-1 font-serif text-xs uppercase tracking-[0.16em] text-[#8E6F3E]">
+                <h3 className={`text-3xl font-bold text-[#0E4D4F] ${isHindi ? 'font-hindi' : 'font-serif'}`}>{eventDisplayName(event)}</h3>
+                <p className="mt-1 font-serif text-xs uppercase tracking-[0.16em] text-[#6D532B]">
                   {event.tagline}
                 </p>
 
@@ -1435,7 +1477,7 @@ export default function MorPankhInvitation({
                 className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0E4D4F] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#FAF7F2] shadow-md transition hover:bg-[#093839] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B69A70]"
               >
                 <MapPin size={14} className="text-[#E3D3AE]" />
-                <span>Get Directions</span>
+                <span>{isHindi ? 'दिशा-निर्देश देखें' : 'Get Directions'}</span>
                 <ExternalLink size={12} />
               </a>
             </div>
@@ -1445,11 +1487,11 @@ export default function MorPankhInvitation({
               <div className="flex items-center justify-center gap-3">
                 <span className="h-px w-12 bg-[#C8A253]/80" />
                 <span className="font-serif text-sm font-bold uppercase tracking-[0.24em] text-[#0E4D4F]">
-                  Venue
+                  {isHindi ? 'विवाह स्थल' : 'Venue'}
                 </span>
                 <span className="h-px w-12 bg-[#C8A253]/80" />
               </div>
-              <h3 className="mt-2 font-serif text-2xl font-semibold text-[#0E4D4F]">{venueName}</h3>
+              <h3 className={`mt-2 text-2xl font-semibold text-[#0E4D4F] ${isHindi ? 'font-hindi' : 'font-serif'}`}>{displayVenue}</h3>
               <p className="mt-1 font-body text-[15px] text-[#4E4239] leading-relaxed max-w-md mx-auto">
                 {venueAddress}
               </p>
@@ -1587,11 +1629,11 @@ export default function MorPankhInvitation({
             </div>
 
             <p
-              className="font-script text-[#0E4D4F]"
+              className={`${isHindi ? 'font-hindi' : 'font-script'} text-[#0E4D4F]`}
               style={{ fontSize: 'clamp(18px, 4.8cqw, 28px)' }}
             >
-              {groom} <span className="font-serif text-[0.65em] text-[#B69A70] mx-1">and</span>{' '}
-              {bride}
+              {displayGroom} <span className="font-serif text-[0.65em] text-[#B69A70] mx-1">{isHindi ? 'और' : 'and'}</span>{' '}
+              {displayBride}
             </p>
           </div>
         </PdfPageSheet>
@@ -1691,7 +1733,7 @@ export default function MorPankhInvitation({
                       href={instagramHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 font-body font-medium text-[#0E4D4F] hover:underline"
+                      className="inline-flex min-h-6 items-center gap-1.5 py-0.5 font-body font-medium text-[#0E4D4F] hover:underline"
                     >
                       <Instagram size={13} className="text-[#9E2A5B]" />
                       <span>Instagram: {details.instagram}</span>
@@ -1703,7 +1745,7 @@ export default function MorPankhInvitation({
                   <div>
                     <a
                       href={cleanPhoneHref}
-                      className="inline-flex items-center gap-1.5 font-body font-medium text-[#0E4D4F] hover:underline"
+                      className="inline-flex min-h-6 items-center gap-1.5 py-0.5 font-body font-medium text-[#0E4D4F] hover:underline"
                     >
                       <Phone size={12} className="text-[#8E6F3E]" />
                       <span>Phone: {details.contactNumber}</span>
@@ -1742,7 +1784,7 @@ export default function MorPankhInvitation({
                 className="font-body text-[#3D352E] leading-snug"
                 style={{ fontSize: 'clamp(10.5px, 2.25cqw, 14.5px)' }}
               >
-                Hosted with love by the
+                {isHindi ? 'सप्रेम आतिथेय' : 'Hosted with love by the'}
                 <br />
                 <strong className="font-semibold text-[#0E4D4F]">{details.hostedBy}</strong>
               </p>

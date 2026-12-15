@@ -1,6 +1,11 @@
 import '../src/index.css';
 import Providers from './providers';
-import { Cormorant_Garamond, DM_Sans, Petit_Formal_Script } from 'next/font/google';
+import {
+  Cormorant_Garamond,
+  DM_Sans,
+  Petit_Formal_Script,
+  Noto_Serif_Devanagari,
+} from 'next/font/google';
 import siteConfig from '../lib/siteConfig';
 
 const cormorant = Cormorant_Garamond({
@@ -21,6 +26,13 @@ const petit = Petit_Formal_Script({
   subsets: ['latin'],
   weight: ['400'],
   variable: '--font-petit',
+  display: 'swap',
+});
+
+const notoDevanagari = Noto_Serif_Devanagari({
+  subsets: ['devanagari', 'latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-hindi',
   display: 'swap',
 });
 
@@ -73,7 +85,7 @@ export const metadata = {
       'Interactive Indian wedding invitations with a diya reveal, named guest links, maps and music, shared in one WhatsApp-ready link.',
     images: [
       {
-        url: '/og-preview.png',
+        url: '/opengraph-image',
         width: 1200,
         height: 630,
         alt: 'Aahvaaan by Vow & Vision – Luxury Digital Wedding Invitations',
@@ -85,7 +97,7 @@ export const metadata = {
     title: 'Aahvaaan by Vow & Vision – Luxury Digital Wedding Invitations',
     description:
       'Interactive Indian wedding invitations with a diya reveal, named guest links, maps and music, shared in one WhatsApp-ready link.',
-    images: ['/og-preview.png'],
+    images: ['/opengraph-image'],
   },
 };
 
@@ -115,12 +127,8 @@ export default function RootLayout({ children }) {
   };
 
   return (
-    <html lang="en" className={`${cormorant.variable} ${dmSans.variable} ${petit.variable}`}>
+    <html lang="en" className={`${cormorant.variable} ${dmSans.variable} ${petit.variable} ${notoDevanagari.variable}`}>
       <head>
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;500;600;700&display=swap"
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}

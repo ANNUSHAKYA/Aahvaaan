@@ -36,7 +36,7 @@ export default {
         script: ['var(--font-petit)', '"Great Vibes"', 'cursive'],
         petit: ['var(--font-petit)', 'cursive'],
         formal: ['var(--font-petit)', 'cursive'],
-        hindi: ['"Noto Serif Devanagari"', '"Kohinoor Devanagari"', '"Mangal"', 'serif'],
+        hindi: ['var(--font-hindi)', '"Noto Serif Devanagari"', '"Kohinoor Devanagari"', '"Mangal"', 'serif'],
         punjabi: ['"Noto Serif Gurmukhi"', 'serif'],
       },
       animation: {

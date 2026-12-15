@@ -1,6 +1,7 @@
 export interface TemplateChapter {
   id: string;
   label: string;
+  labelHi?: string;
 }
 
 export interface TemplateMotionProfile {
@@ -8,6 +9,15 @@ export interface TemplateMotionProfile {
   depthTilt: boolean;
   ambientParticles: boolean;
   particleTint: string;
+}
+
+export interface TemplateColorVariant {
+  id: string;
+  name: string;
+  primary: string;
+  accent: string;
+  parchment: string;
+  textDark: string;
 }
 
 export interface TemplateTheme {
@@ -20,6 +30,7 @@ export interface TemplateTheme {
     parchment: string;
     textDark: string;
   };
+  colorVariants: TemplateColorVariant[];
   fonts: {
     display: string;
     body: string;
@@ -48,112 +59,193 @@ export const DEFAULT_TEMPLATE_MOTION: TemplateMotionProfile = {
   smoothScroll: true,
   depthTilt: true,
   ambientParticles: true,
-  particleTint: "#D4AF37",
+  particleTint: '#D4AF37',
 };
 
+export const TEMPLATE_ALIASES: Record<string, string> = {
+  'shahi-rajwada': 'rajwada-sandhya',
+  'royal-maroon-and-gold': 'rajwada-sandhya',
+  'maharaja-royal': 'rajwada-sandhya',
+  'shahi-patra': 'rajwada-sandhya',
+};
+
+export function resolveTemplateSlug(slug?: string | null): 'mor-pankh' | 'rajwada-sandhya' {
+  if (!slug) return 'mor-pankh';
+  const normalized = TEMPLATE_ALIASES[slug] || slug;
+  if (normalized === 'rajwada-sandhya') return 'rajwada-sandhya';
+  return 'mor-pankh';
+}
+
 export const TEMPLATES: Record<string, TemplateTheme> = {
-  "mor-pankh": {
-    id: "mor-pankh",
-    name: "Mor Pankh",
-    badge: "№ 01 · Signature",
+  'mor-pankh': {
+    id: 'mor-pankh',
+    name: 'Mor Pankh',
+    badge: '№ 01 · Signature',
     colors: {
-      primary: "#0E4D4F",      // Peacock Teal
-      accent: "#C8A253",       // Antique Gold
-      parchment: "#FAF7F2",    // Warm Ivory
-      textDark: "#082D2E",
+      primary: '#0E4D4F',
+      accent: '#C8A253',
+      parchment: '#FAF7F2',
+      textDark: '#082D2E',
     },
+    colorVariants: [
+      {
+        id: 'peacock-teal',
+        name: 'Peacock Teal & Gold',
+        primary: '#0E4D4F',
+        accent: '#C8A253',
+        parchment: '#FAF7F2',
+        textDark: '#082D2E',
+      },
+      {
+        id: 'emerald-champagne',
+        name: 'Emerald & Champagne',
+        primary: '#144D3E',
+        accent: '#D4AF37',
+        parchment: '#FBF8F1',
+        textDark: '#072A21',
+      },
+      {
+        id: 'midnight-sapphire',
+        name: 'Sapphire & Antique Gold',
+        primary: '#17325C',
+        accent: '#C8A253',
+        parchment: '#F8F5EE',
+        textDark: '#0C1A32',
+      },
+      {
+        id: 'royal-wine',
+        name: 'Royal Wine & Pearl',
+        primary: '#512D38',
+        accent: '#B69A70',
+        parchment: '#FAF7F2',
+        textDark: '#261017',
+      },
+    ],
     fonts: {
       display: "'Playfair Display', serif",
       body: "'Cormorant Garamond', serif",
-      hindi: "'Noto Serif Devanagari', serif",
+      hindi: 'var(--font-hindi), "Noto Serif Devanagari", serif',
     },
     motion: {
       smoothScroll: true,
       depthTilt: true,
       ambientParticles: true,
-      particleTint: "#D4AF37",
+      particleTint: '#D4AF37',
     },
     chapters: [
-      { id: "section-cover", label: "Cover" },
-      { id: "section-invitation", label: "Invite" },
-      { id: "section-gallery", label: "Story" },
-      { id: "section-haldi-sangeet", label: "Events" },
-      { id: "section-venue", label: "Venue" },
-      { id: "section-rsvp", label: "RSVP" },
+      { id: 'section-cover', label: 'Cover', labelHi: 'मुख्य पृष्ठ' },
+      { id: 'section-invitation', label: 'Invite', labelHi: 'निमंत्रण' },
+      { id: 'section-gallery', label: 'Story', labelHi: 'स्मृतियाँ' },
+      { id: 'section-haldi-sangeet', label: 'Events', labelHi: 'समारोह' },
+      { id: 'section-venue', label: 'Venue', labelHi: 'स्थान' },
+      { id: 'section-rsvp', label: 'RSVP', labelHi: 'उत्तर' },
     ],
     assets: {
-      doorLeft: "/templates/mor-pankh/cover.webp",
-      doorRight: "/templates/mor-pankh/cover-landscape.webp",
-      heroMandap: "/templates/mor-pankh/page-01.webp",
-      courtyardFountain: "/templates/mor-pankh/page-08.webp",
-      rsvpBackdrop: "/templates/mor-pankh/page-11.webp",
+      doorLeft: '/templates/mor-pankh/cover.webp',
+      doorRight: '/templates/mor-pankh/cover-landscape.webp',
+      heroMandap: '/templates/mor-pankh/page-01.webp',
+      courtyardFountain: '/templates/mor-pankh/page-08.webp',
+      rsvpBackdrop: '/templates/mor-pankh/page-11.webp',
       ceremonies: {
-        haldi: "/templates/mor-pankh/page-06.webp",
-        mehendi: "/templates/mor-pankh/page-06.webp",
-        baraat: "/templates/mor-pankh/page-07.webp",
-        vivaah: "/templates/mor-pankh/page-07.webp",
-        sangeet: "/templates/mor-pankh/page-06.webp",
-        reception: "/templates/mor-pankh/page-07.webp",
+        haldi: '/templates/mor-pankh/page-06.webp',
+        mehendi: '/templates/mor-pankh/page-06.webp',
+        baraat: '/templates/mor-pankh/page-07.webp',
+        vivaah: '/templates/mor-pankh/page-07.webp',
+        sangeet: '/templates/mor-pankh/page-06.webp',
+        reception: '/templates/mor-pankh/page-07.webp',
       },
     },
   },
-  "shahi-rajwada": {
-    id: "shahi-rajwada",
-    name: "Shahi Rajwada",
-    badge: "Royal Palace",
+  'rajwada-sandhya': {
+    id: 'rajwada-sandhya',
+    name: 'Rajwada Sandhya',
+    badge: 'Royal Palace',
     colors: {
-      primary: "#5A0E24",      // Royal Maroon (scrolls, date badges, ceremony section bg)
-      accent: "#D4AF37",       // Rajwada Gold (borders, headings, scroll rollers)
-      parchment: "#F7EEDB",    // Warm Ivory/Parchment (page canvas & cards)
-      textDark: "#3B1810",
+      primary: '#5A0E24',
+      accent: '#D4AF37',
+      parchment: '#F7EEDB',
+      textDark: '#3B1810',
     },
+    colorVariants: [
+      {
+        id: 'maroon-gold',
+        name: 'Maroon & Rajwada Gold',
+        primary: '#5A0E24',
+        accent: '#D4AF37',
+        parchment: '#F7EEDB',
+        textDark: '#3B1810',
+      },
+      {
+        id: 'sindoor-ivory',
+        name: 'Sindoor & Palace Ivory',
+        primary: '#7A1E14',
+        accent: '#D4AF37',
+        parchment: '#FAF3E4',
+        textDark: '#3B110A',
+      },
+      {
+        id: 'velvet-plum',
+        name: 'Velvet Plum & Gold',
+        primary: '#4A1840',
+        accent: '#C8A253',
+        parchment: '#F9F3EE',
+        textDark: '#270A21',
+      },
+      {
+        id: 'jodhpur-indigo',
+        name: 'Jodhpur Blue & Brass',
+        primary: '#19345E',
+        accent: '#D4AF37',
+        parchment: '#F5EFE3',
+        textDark: '#0D1C36',
+      },
+    ],
     fonts: {
       display: "'Cinzel Decorative', serif",
       body: "'Cormorant Garamond', serif",
-      hindi: "'Noto Serif Devanagari', serif",
+      hindi: 'var(--font-hindi), "Noto Serif Devanagari", serif',
     },
     motion: {
       smoothScroll: true,
       depthTilt: true,
       ambientParticles: true,
-      particleTint: "#D4AF37",
+      particleTint: '#D4AF37',
     },
     chapters: [
-      { id: "rajwada-hero", label: "Palace" },
-      { id: "rajwada-families", label: "Families" },
-      { id: "rajwada-date", label: "Date" },
-      { id: "rajwada-ceremonies", label: "Ceremonies" },
-      { id: "rajwada-rsvp", label: "RSVP" },
+      { id: 'rajwada-hero', label: 'Palace', labelHi: 'महल' },
+      { id: 'rajwada-families', label: 'Families', labelHi: 'परिवार' },
+      { id: 'rajwada-date', label: 'Date', labelHi: 'तिथि' },
+      { id: 'rajwada-ceremonies', label: 'Ceremonies', labelHi: 'समारोह' },
+      { id: 'rajwada-rsvp', label: 'RSVP', labelHi: 'उत्तर' },
     ],
     assets: {
-      doorLeft: "/templates/shahi-rajwada/door-left.webp",
-      doorRight: "/templates/shahi-rajwada/door-right.webp",
-      heroMandap: "/templates/shahi-rajwada/hero-mandap.webp",
-      courtyardFountain: "/templates/shahi-rajwada/courtyard.webp",
-      rsvpBackdrop: "/templates/shahi-rajwada/rsvp-palace.webp",
+      doorLeft: '/templates/shahi-rajwada/door-left.webp',
+      doorRight: '/templates/shahi-rajwada/door-right.webp',
+      heroMandap: '/templates/shahi-rajwada/hero-mandap.webp',
+      courtyardFountain: '/templates/shahi-rajwada/courtyard.webp',
+      rsvpBackdrop: '/templates/shahi-rajwada/rsvp-palace.webp',
       ceremonies: {
-        haldi: "/templates/shahi-rajwada/card-haldi.webp",
-        mehendi: "/templates/shahi-rajwada/card-mehendi.webp",
-        baraat: "/templates/shahi-rajwada/card-baraat.webp",
-        vivaah: "/templates/shahi-rajwada/card-vivaah.webp",
-        sangeet: "/templates/shahi-rajwada/card-sangeet.webp",
-        reception: "/templates/shahi-rajwada/card-reception.webp",
+        haldi: '/templates/shahi-rajwada/card-haldi.webp',
+        mehendi: '/templates/shahi-rajwada/card-mehendi.webp',
+        baraat: '/templates/shahi-rajwada/card-baraat.webp',
+        vivaah: '/templates/shahi-rajwada/card-vivaah.webp',
+        sangeet: '/templates/shahi-rajwada/card-sangeet.webp',
+        reception: '/templates/shahi-rajwada/card-reception.webp',
       },
     },
   },
 };
 
-export function getTemplateTheme(slug?: string): TemplateTheme {
-  if (slug && TEMPLATES[slug]) {
-    return {
-      ...TEMPLATES[slug],
-      motion: {
-        ...DEFAULT_TEMPLATE_MOTION,
-        ...(TEMPLATES[slug].motion || {}),
-      },
-    };
-  }
-  return TEMPLATES["mor-pankh"];
+export function getTemplateTheme(slug?: string | null): TemplateTheme {
+  const canonical = resolveTemplateSlug(slug);
+  const base = TEMPLATES[canonical] || TEMPLATES['mor-pankh'];
+  return {
+    ...base,
+    motion: {
+      ...DEFAULT_TEMPLATE_MOTION,
+      ...(base.motion || {}),
+    },
+  };
 }
 
 export default TEMPLATES;

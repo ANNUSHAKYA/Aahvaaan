@@ -1,7 +1,8 @@
 import { Link } from '../lib/router-compat';
 import Image from 'next/image';
-import { Eye, ShoppingBag, ChevronRight } from 'lucide-react';
+import { Eye, Play, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
+import siteConfig from '../../lib/siteConfig';
 
 export default function TemplateCard({ template, index = 0 }) {
   return (
@@ -40,7 +41,7 @@ export default function TemplateCard({ template, index = 0 }) {
 
         {/* Starting Price Pill (Top-Right) */}
         <div className="absolute top-3.5 right-3.5 bg-wine text-white px-3 py-1 rounded-full shadow-xs text-xs font-semibold tracking-wide">
-          {template.priceDisplay}
+          From {siteConfig.plans.starter.priceDisplay}
         </div>
       </div>
 
@@ -100,21 +101,21 @@ export default function TemplateCard({ template, index = 0 }) {
           </div>
         </div>
 
-        {/* Action Buttons: View Design + Buy This Template */}
+        {/* Action Buttons: Open live demo + View Design */}
         <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-champagne/40">
+          <Link
+            to={`/demo/${template.id}`}
+            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#0E4D4F] text-white hover:bg-[#093839] font-body text-xs font-semibold tracking-wide shadow-xs transition-all duration-200"
+          >
+            <Play size={13} className="fill-current" />
+            <span>Open live demo</span>
+          </Link>
           <Link
             to={`/templates/${template.id}`}
             className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-wine/30 text-wine hover:bg-wine hover:text-white font-body text-xs font-semibold tracking-wide transition-all duration-200"
           >
             <Eye size={14} />
             <span>View Design</span>
-          </Link>
-          <Link
-            to={`/buy/${template.id}`}
-            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-wine text-white hover:bg-gold font-body text-xs font-semibold tracking-wide shadow-xs hover:shadow transition-all duration-200"
-          >
-            <ShoppingBag size={14} />
-            <span>Buy Template</span>
           </Link>
         </div>
       </div>

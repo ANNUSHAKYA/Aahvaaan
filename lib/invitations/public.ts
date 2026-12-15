@@ -1,9 +1,11 @@
 import { createClient as createSupabaseAdmin } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
+import { resolveTemplateSlug } from '@/lib/templates';
 
 export interface PublicEvent {
   id?: string;
   name: string;
+  name_hi?: string;
   date?: string;
   fullDate?: string;
   time?: string;
@@ -13,6 +15,14 @@ export interface PublicEvent {
   note?: string;
   attire?: string;
   icon?: string;
+}
+
+export interface PublicHindiContent {
+  bride_name?: string;
+  groom_name?: string;
+  family_note?: string;
+  shloka?: string;
+  venue_name?: string;
 }
 
 export interface PublicGuest {
@@ -45,11 +55,13 @@ export interface PublicInvitation {
     cover_url?: string | null;
   } | null;
   family_note: string;
+  hindi?: PublicHindiContent | null;
   published_at: string | null;
   guest: PublicGuest | null;
   template_slug: string;
   mor_pankh_details?: Record<string, any> | null;
   is_sample?: boolean;
+  is_demo?: boolean;
 }
 
 const SAMPLE_EVENTS: PublicEvent[] = [
@@ -105,12 +117,12 @@ function buildSampleInvitation(slug: string, guestName?: string | null): PublicI
     slug,
     status: 'published',
     bride_name: 'Ananya',
-    groom_name: 'Aarav',
+    groom_name: 'Kabir',
     wedding_date: '2026-12-14',
     events: SAMPLE_EVENTS,
-    venue_name: 'Rambagh Palace, Jaipur, Rajasthan',
-    venue_address: 'Bhawani Singh Road, Rambagh, Jaipur, Rajasthan 302005',
-    maps_url: 'https://www.google.com/maps/search/?api=1&query=Rambagh+Palace+Jaipur',
+    venue_name: 'Rajmahal Gardens, Jaipur (sample)',
+    venue_address: 'Bhawani Singh Road, Jaipur, Rajasthan 302005',
+    maps_url: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
     photos: [],
     music_choice: 'shehnai-royal',
     music_meta: {
@@ -122,6 +134,14 @@ function buildSampleInvitation(slug: string, guestName?: string | null): PublicI
     },
     family_note:
       'With the blessings of our families, we joyfully invite you to celebrate our union.',
+    hindi: {
+      bride_name: 'अनन्या',
+      groom_name: 'कबीर',
+      shloka: '॥ श्री गणेशाय नमः ॥',
+      family_note:
+        'बड़ों के आशीर्वाद और स्नेह के साथ, हम आपको हमारे शुभ विवाह में सपरिवार आमंत्रित करते हैं।',
+      venue_name: 'राजमहल गार्डन्स, जयपुर (नमूना)',
+    },
     published_at: null,
     guest: guestName
       ? {
@@ -191,9 +211,12 @@ function normalizeRpcPayload(raw: Record<string, any>): Omit<PublicInvitation, '
     music_choice: raw.music_choice || 'shehnai-royal',
     music_meta: (raw.music_meta && typeof raw.music_meta === 'object') ? raw.music_meta : null,
     family_note: raw.family_note || '',
+    hindi: (couple.hindi && typeof couple.hindi === 'object') ? couple.hindi : null,
     published_at: raw.published_at || null,
     guest: raw.guest || null,
-    template_slug: raw.template?.slug || (raw.template_id === 'shahi-rajwada' ? 'shahi-rajwada' : (raw.template?.name?.toLowerCase().includes('rajwada') ? 'shahi-rajwada' : 'mor-pankh')),
+    template_slug: resolveTemplateSlug(
+      raw.template?.slug || raw.template_id || (raw.template?.name?.toLowerCase().includes('rajwada') ? 'rajwada-sandhya' : 'mor-pankh')
+    ),
     mor_pankh_details: (couple.mor_pankh_details && typeof couple.mor_pankh_details === 'object') ? couple.mor_pankh_details : null,
   };
 }

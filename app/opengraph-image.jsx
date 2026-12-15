@@ -35,7 +35,7 @@ export default async function Image() {
             textTransform: 'uppercase',
           }}
         >
-          ॥ श्री गणेशाय नमः ॥
+          SHUBH VIVAAH · LUXURY DIGITAL WEDDING INVITATIONS
         </div>
         <div
           style={{

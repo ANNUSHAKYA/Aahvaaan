@@ -285,7 +285,7 @@ export default function Dashboard() {
               No invitations yet
             </h3>
             <p className="font-body text-xs sm:text-sm text-charcoal/60 leading-relaxed max-w-lg mx-auto mb-7">
-              Pick a template and start editing your invitation right inside the design. Every invitation comes with an open link to share with everyone, and {siteConfig.namedLinksIncluded} named links for your closest guests.
+              Pick a template and start editing your invitation right inside the design. Every invitation comes with an open link to share with everyone, plus named guest links included with your chosen plan (up to {siteConfig.plans.luxury.namedLinks}).
             </p>
             <div className="flex items-center justify-center gap-3">
               <Link

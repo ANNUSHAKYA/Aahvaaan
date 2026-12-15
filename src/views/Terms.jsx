@@ -86,11 +86,11 @@ export default function Terms() {
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-charcoal/70">
               <li>One open broadcast link for sharing with extended groups.</li>
-              <li>{siteConfig.namedLinksIncluded} named links for personal household greetings.</li>
-              <li>Up to {siteConfig.liveUpdatesIncluded} live detail updates within {siteConfig.updateWindowMonths} months of publishing.</li>
+              <li>Named links by plan: Starter {siteConfig.plans.starter.namedLinks}, Signature {siteConfig.plans.signature.namedLinks}, Luxury {siteConfig.plans.luxury.namedLinks} personalized household greetings.</li>
+              <li>Live updates by plan: Starter {siteConfig.plans.starter.liveUpdates} ({siteConfig.plans.starter.windowMonths} months), Signature {siteConfig.plans.signature.liveUpdates} ({siteConfig.plans.signature.windowMonths} months), Luxury unlimited ({siteConfig.plans.luxury.windowMonths} months).</li>
             </ul>
             <p>
-              After the {siteConfig.updateWindowMonths}-month editing window, the invitation remains online for viewing, but further live edits are locked.
+              After your plan&apos;s editing window ends, the invitation remains online for viewing, but further live edits are locked.
             </p>
           </section>
 

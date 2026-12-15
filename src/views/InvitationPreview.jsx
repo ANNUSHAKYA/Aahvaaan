@@ -9,8 +9,10 @@ import {
   Edit3, Eye, Check, Play, Sparkles
 } from 'lucide-react';
 import supabase, { isSupabaseConfigured } from '../lib/supabase';
-import templates from '../data/templates';
+import templates, { getTemplateById } from '../data/templates';
 import TemplateRenderer from '../components/invitation/TemplateRenderer';
+import siteConfig from '../../lib/siteConfig';
+import { TEMPLATES } from '@/lib/templates';
 
 const MOR_PANKH_CHAPTERS = [
   { num: '01', title: 'Cover Screen', subtitle: 'Ganesha Crest & Palace', thumb: '/templates/mor-pankh/thumb-01.webp', accent: '#0E4D4F', anchor: 'live-invite-stage' },
@@ -32,19 +34,35 @@ export default function InvitationPreview() {
   const navigate = useNavigate();
   const liveStageRef = useRef(null);
 
-  // Find template by id or alias, or default to first
-  const template = templates.find((t) => t.id === id || t.alias === id || t.aliases?.includes(id)) || templates[0];
-  const templateDisplayName =
-    id === 'rose-watercolor' || id === 'rose-invitation'
-      ? 'Rose - Watercolor'
-      : template.name;
+  const template = getTemplateById(id);
+  const canonicalTheme = TEMPLATES[template.id] || TEMPLATES['mor-pankh'];
+  const colorVariants = canonicalTheme.colorVariants || template.colorVariants || [];
+  const [selectedVariantId, setSelectedVariantId] = useState(
+    () => colorVariants[0]?.id || 'default'
+  );
+  const activeVariant =
+    colorVariants.find((v) => v.id === selectedVariantId) || colorVariants[0] || canonicalTheme.colors;
+
+  const themedPreviewTemplate = {
+    ...canonicalTheme,
+    id: template.id,
+    colors: {
+      primary: activeVariant.primary,
+      accent: activeVariant.accent,
+      parchment: activeVariant.parchment,
+      textDark: activeVariant.textDark,
+    },
+  };
+
+  const templateDisplayName = template.name;
 
   const [previewDevice, setPreviewDevice] = useState('desktop'); // 'desktop' | 'mobile'
   const [guestName, setGuestName] = useState('Sharma Family');
   const [dynamicContent, setDynamicContent] = useState(() => ({
     ...(template.defaultData || template.sampleData || {}),
     brideName: template.defaultData?.bride || template.defaultData?.brideName || 'Ananya',
-    groomName: template.defaultData?.groom || template.defaultData?.groomName || 'Aarav',
+    groomName: template.defaultData?.groom || template.defaultData?.groomName || 'Kabir',
+    paletteOverride: activeVariant,
   }));
   const [showBuyModal, setShowBuyModal] = useState(false);
   const [guestAddon, setGuestAddon] = useState('none');
@@ -85,9 +103,9 @@ export default function InvitationPreview() {
     };
   }, [template.id]);
 
-  const basePrice = 1749.5;
-  const addonCost = guestAddon === '50' ? 249 : guestAddon === '500' ? 1499 : 0;
-  const totalModalPrice = (basePrice + addonCost).toFixed(2);
+  const basePrice = siteConfig.plans.signature.priceInr;
+  const addonCost = guestAddon === '50' ? 499 : guestAddon === '500' ? 999 : 0;
+  const totalModalPrice = basePrice + addonCost;
 
   return (
     <div className="pt-16 min-h-screen bg-[#FAF8F5]">
@@ -113,11 +131,11 @@ export default function InvitationPreview() {
           {/* Right: Try Editing CTA */}
           <div className="flex items-center gap-3">
             <Link
-              to={`/dashboard/invitations/create?template=${template.id}`}
+              to={`/dashboard?create=1&template=${template.id}`}
               className="px-4 py-1.5 rounded-full border border-[#B69A70]/40 text-[#512D38] bg-white hover:bg-[#FAF7F2] text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-all"
             >
               <Edit3 size={13} className="text-[#B69A70]" />
-              <span>Try editing</span>
+              <span>Use this design</span>
             </Link>
           </div>
         </div>
@@ -127,52 +145,80 @@ export default function InvitationPreview() {
       <section className="relative z-20 border-b border-champagne/70 bg-gradient-to-b from-[#FAF7F2] via-[#FAF7F2] to-white px-4 py-10 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Left: Large Cover Artwork Showcase */}
-            <div className="lg:col-span-6">
-              <div className="relative overflow-hidden rounded-3xl border border-[#C8A253]/60 bg-[#082D2E] shadow-2xl aspect-[16/10]">
-                <Image
-                  src={template.image || '/templates/mor-pankh/cover-landscape.webp'}
-                  alt={`${templateDisplayName} royal digital wedding invitation artwork`}
-                  width={800}
-                  height={500}
-                  priority
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute top-4 left-4 rounded-full bg-white/95 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-wine shadow-sm">
-                  {template.collection} · {template.number || '№ 01'}
+            {/* Left: Interactive Phone-Frame Live Preview + Instant Palette Switcher */}
+            <div className="lg:col-span-5 flex flex-col items-center">
+              <div
+                className="relative w-full max-w-[350px] h-[610px] overflow-hidden rounded-[40px] border-[6px] shadow-2xl flex flex-col transition-colors duration-300"
+                style={{
+                  borderColor: activeVariant.accent,
+                  backgroundColor: activeVariant.textDark,
+                }}
+              >
+                <div
+                  className="flex items-center justify-between px-5 py-2 text-[11px] font-semibold tracking-wider text-white/90 border-b border-white/10"
+                  style={{ backgroundColor: activeVariant.primary }}
+                >
+                  <span>{templateDisplayName}</span>
+                  <span>{activeVariant.name}</span>
                 </div>
-                <div className="absolute bottom-4 right-4 rounded-full bg-[#082D2E]/90 border border-[#D4AF37]/70 px-3.5 py-1 text-xs font-semibold text-[#F4E7C8] backdrop-blur-sm">
-                  {template.priceDisplay || '₹3,499'}
+                <div className="flex-1 overflow-y-auto overscroll-contain">
+                  <TemplateRenderer
+                    template={themedPreviewTemplate}
+                    content={{ ...dynamicContent, paletteOverride: activeVariant }}
+                    guestName={guestName}
+                    isPreview={true}
+                  />
                 </div>
               </div>
 
-              {/* Swatches Row */}
-              {template.colors?.length > 0 && (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-champagne/60 bg-white px-4 py-3">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-charcoal/70">
-                    Royal Palette
-                  </span>
-                  <div className="flex items-center gap-2">
-                    {template.colors.map((c, idx) => (
-                      <div key={idx} className="flex items-center gap-1.5">
-                        <span
-                          className="h-5 w-5 rounded-full border border-champagne shadow-2xs"
-                          style={{ backgroundColor: c.hex }}
-                          title={`${c.name} (${c.hex})`}
-                        />
-                      </div>
-                    ))}
+              {/* Palette Switcher (3–5 colourways from template tokens) */}
+              {colorVariants.length > 0 && (
+                <div className="mt-4 w-full max-w-[380px] rounded-2xl border border-champagne/70 bg-white px-4 py-3 shadow-2xs">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-wine">
+                      Switch Colourway
+                    </span>
+                    <span className="text-xs text-charcoal/70">{activeVariant.name}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {colorVariants.map((variant) => {
+                      const isSel = variant.id === activeVariant.id;
+                      return (
+                        <button
+                          key={variant.id}
+                          type="button"
+                          onClick={() => setSelectedVariantId(variant.id)}
+                          aria-label={`Select colourway ${variant.name}`}
+                          aria-pressed={isSel}
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition cursor-pointer ${
+                            isSel
+                              ? 'border-wine bg-wine/5 ring-1 ring-wine text-wine'
+                              : 'border-champagne bg-white text-charcoal/80 hover:border-wine/40'
+                          }`}
+                        >
+                          <span
+                            className="h-4 w-4 rounded-full border border-black/15"
+                            style={{ backgroundColor: variant.primary }}
+                          />
+                          <span
+                            className="h-3 w-3 rounded-full border border-black/15 -ml-2"
+                            style={{ backgroundColor: variant.accent }}
+                          />
+                          <span>{variant.name.split('&')[0].trim()}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Right: Info, Key Features, Live Preview & Customize/Buy CTAs */}
-            <div className="lg:col-span-6 space-y-5">
+            {/* Right: Info, What's Included (from plans), Live Demo & Use This Design CTAs */}
+            <div className="lg:col-span-7 space-y-5">
               <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-wine/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-wine mb-2">
+                <div className="inline-flex items-center gap-2 rounded-full bg-wine/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-wine mb-2">
                   <Sparkles size={12} className="text-gold" />
-                  <span>{template.category}</span>
+                  <span>{template.category} · From {siteConfig.plans.starter.priceDisplay}</span>
                 </div>
                 <h1 className="font-heading text-3xl sm:text-4xl font-bold text-wine tracking-tight">
                   {templateDisplayName}
@@ -185,50 +231,67 @@ export default function InvitationPreview() {
                 </p>
               </div>
 
-              {/* Key Features Checklist */}
-              {template.features?.length > 0 && (
-                <div className="rounded-2xl border border-champagne/70 bg-[#FAF7F2]/80 p-4 sm:p-5">
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-wine mb-3">
-                    Included Experiences
+              {/* What's Included (derived from siteConfig.plans) */}
+              <div className="rounded-2xl border border-champagne/70 bg-[#FAF7F2]/85 p-4 sm:p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-wine">
+                    What&apos;s Included Across Plans
                   </h2>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-[13px] text-charcoal/85">
-                    {template.features.map((feat, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <Check size={14} className="mt-0.5 shrink-0 text-[#0E4D4F]" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <Link to="/#pricing" className="text-xs font-semibold text-[#0E4D4F] underline underline-offset-4">
+                    Compare all
+                  </Link>
                 </div>
-              )}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                  {Object.values(siteConfig.plans).map((pl) => (
+                    <div key={pl.id} className="rounded-xl border border-champagne/80 bg-white p-3">
+                      <div className="flex items-center justify-between font-bold text-wine">
+                        <span>{pl.name}</span>
+                        <span>{pl.priceDisplay}</span>
+                      </div>
+                      <ul className="mt-2 space-y-1 text-[11px] text-charcoal/80">
+                        <li>• {pl.namedLinks} named {pl.namedLinks === 1 ? 'link' : 'links'}</li>
+                        <li>• {pl.liveUpdates === 'unlimited' ? 'Unlimited' : pl.liveUpdates} live {pl.liveUpdates === 1 ? 'update' : 'updates'}</li>
+                        <li>• {pl.windowMonths}-month edit window</li>
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-champagne/50 text-xs sm:text-[13px] text-charcoal/85">
+                  {siteConfig.pricing.signature.features.map((feat, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <Check size={14} className="mt-0.5 shrink-0 text-[#0E4D4F]" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
               {/* Primary CTAs */}
               <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  to={`/dashboard?create=1&template=${template.id}`}
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#512D38] via-[#6B3D4A] to-[#8C3A50] px-7 py-3 text-xs sm:text-sm font-semibold text-[#FAF7F2] shadow-lg transition hover:brightness-110 border border-[#B69A70]/50"
+                >
+                  <Edit3 size={15} className="text-[#E3D3AE]" />
+                  <span>Use this design · From {siteConfig.plans.starter.priceDisplay}</span>
+                </Link>
+
+                <Link
+                  to={`/demo/${template.id}`}
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#0E4D4F] px-6 py-3 text-xs sm:text-sm font-semibold text-[#FAF7F2] shadow-lg transition hover:bg-[#093839]"
+                >
+                  <Play size={15} className="text-[#E3D3AE] fill-current" />
+                  <span>Open live demo</span>
+                </Link>
+
                 <button
                   type="button"
                   onClick={() => scrollToLiveSection('live-invite-stage')}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#0E4D4F] px-6 py-3 text-xs sm:text-sm font-semibold text-[#FAF7F2] shadow-lg transition hover:bg-[#093839] cursor-pointer"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-champagne bg-white px-5 py-3 text-xs font-semibold text-wine transition hover:bg-ivory cursor-pointer"
                 >
-                  <Play size={15} className="text-[#E3D3AE]" />
-                  <span>Live Preview</span>
+                  <Eye size={14} className="text-gold" />
+                  <span>Test with your names</span>
                 </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShowBuyModal(true)}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#512D38] via-[#6B3D4A] to-[#8C3A50] px-6 py-3 text-xs sm:text-sm font-semibold text-[#FAF7F2] shadow-lg transition hover:brightness-110 border border-[#B69A70]/50 cursor-pointer"
-                >
-                  <ShoppingBag size={15} className="text-[#B69A70]" />
-                  <span>Customize &amp; Buy · {template.priceDisplay || '₹3,499'}</span>
-                </button>
-
-                <Link
-                  to={`/dashboard/invitations/create?template=${template.id}`}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-champagne bg-white px-5 py-3 text-xs font-semibold text-wine transition hover:bg-ivory"
-                >
-                  <Edit3 size={14} className="text-gold" />
-                  <span>Try in Editor</span>
-                </Link>
               </div>
             </div>
           </div>
@@ -338,7 +401,7 @@ export default function InvitationPreview() {
                     onChange={(e) =>
                       setDynamicContent((prev) => ({ ...prev, brideName: e.target.value }))
                     }
-                    placeholder="Bride's Name (e.g. Meera)"
+                    placeholder="Bride's Name (e.g. Ananya)"
                     className="w-full px-3.5 py-2 min-h-[44px] rounded-xl border border-champagne bg-white text-xs text-charcoal font-medium focus:outline-none focus:ring-2 focus:ring-wine/20 focus:border-wine transition-all"
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] uppercase font-bold text-gold pointer-events-none">
@@ -356,7 +419,7 @@ export default function InvitationPreview() {
                     onChange={(e) =>
                       setDynamicContent((prev) => ({ ...prev, groomName: e.target.value }))
                     }
-                    placeholder="Groom's Name (e.g. Aarav)"
+                    placeholder="Groom's Name (e.g. Kabir)"
                     className="w-full px-3.5 py-2 min-h-[44px] rounded-xl border border-champagne bg-white text-xs text-charcoal font-medium focus:outline-none focus:ring-2 focus:ring-wine/20 focus:border-wine transition-all"
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] uppercase font-bold text-gold pointer-events-none">
@@ -410,8 +473,8 @@ export default function InvitationPreview() {
           }
         >
           <TemplateRenderer
-            template={template}
-            content={dynamicContent}
+            template={themedPreviewTemplate}
+            content={{ ...dynamicContent, paletteOverride: activeVariant }}
             guestName={guestName}
             isPreview={true}
           />
@@ -552,12 +615,8 @@ export default function InvitationPreview() {
                     TOTAL
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-gray-400 line-through">₹3,499</span>
                     <span className="text-xl font-bold text-gray-900">
-                      ₹{totalModalPrice}
-                    </span>
-                    <span className="text-[10px] font-bold text-[#512D38] bg-[#512D38]/10 border border-[#512D38]/20 px-2 py-0.5 rounded-full">
-                      50% OFF
+                      ₹{totalModalPrice.toLocaleString('en-IN')}
                     </span>
                   </div>
                 </div>

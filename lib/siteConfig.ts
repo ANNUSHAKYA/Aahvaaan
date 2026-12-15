@@ -2,14 +2,57 @@
  * Central Configuration & Plan Rules for Aahvaaan by Vow & Vision
  *
  * Rules:
- * - All plan limits and parameters are maintained here.
- * - Components must import from here rather than hard-coding numbers.
+ * - Single source of truth for all plans, limits, features, and business metadata.
+ * - Components and server actions must import `plans` / `getPlanConfig` rather than hard-coding numbers.
  */
 
-export interface PlanRules {
-  namedLinksIncluded: number;
-  liveUpdatesIncluded: number;
-  updateWindowMonths: number;
+export type PlanId = 'starter' | 'signature' | 'luxury';
+
+export interface PlanLimits {
+  id: PlanId;
+  name: string;
+  priceInr: number;
+  priceDisplay: string;
+  namedLinks: number;
+  liveUpdates: number | 'unlimited';
+  windowMonths: number;
+}
+
+export const plans: Record<PlanId, PlanLimits> = {
+  starter: {
+    id: 'starter',
+    name: 'Starter',
+    priceInr: 999,
+    priceDisplay: '₹999',
+    namedLinks: 1,
+    liveUpdates: 1,
+    windowMonths: 3,
+  },
+  signature: {
+    id: 'signature',
+    name: 'Signature',
+    priceInr: 1749,
+    priceDisplay: '₹1,749',
+    namedLinks: 10,
+    liveUpdates: 5,
+    windowMonths: 9,
+  },
+  luxury: {
+    id: 'luxury',
+    name: 'Luxury',
+    priceInr: 2999,
+    priceDisplay: '₹2,999',
+    namedLinks: 25,
+    liveUpdates: 'unlimited',
+    windowMonths: 9,
+  },
+};
+
+export function getPlanConfig(planId?: string | null): PlanLimits {
+  if (planId === 'starter' || planId === 'signature' || planId === 'luxury') {
+    return plans[planId];
+  }
+  return plans.signature;
 }
 
 export interface FeatureFlags {
@@ -23,7 +66,7 @@ export interface FeatureFlags {
 }
 
 export interface PricingPlan {
-  id: string;
+  id: PlanId;
   name: string;
   price: number;
   priceDisplay: string;
@@ -49,8 +92,15 @@ export interface AddonPack {
   label: string;
 }
 
-export interface SiteConfig extends PlanRules {
+export interface TestimonialEntry {
+  name: string;
+  city: string;
+  quote: string;
+}
+
+export interface SiteConfig {
   brandName: string;
+  businessName: string;
   websiteName: string;
   tagline: string;
   domain: string;
@@ -64,43 +114,71 @@ export interface SiteConfig extends PlanRules {
   payeeName: string;
   phonePeQrImage: string;
   walletBalance: number;
+  plans: Record<PlanId, PlanLimits>;
   features: FeatureFlags;
   pricing: PricingPlans;
   addons: {
     linksPacks: AddonPack[];
     updatesPacks: AddonPack[];
   };
+  testimonials: TestimonialEntry[];
 }
 
-const getEnv = (key: string, nextKey?: string): string => {
-  if (typeof process !== 'undefined' && process.env) {
-    if (nextKey && process.env[nextKey]) return process.env[nextKey] as string;
-    if (process.env[key]) return process.env[key] as string;
-  }
-  try {
-    if (typeof import.meta !== 'undefined' && (import.meta as any).env) {
-      if ((import.meta as any).env[key]) return (import.meta as any).env[key];
-    }
-  } catch {}
-  return '';
+const features: FeatureFlags = {
+  liveUpdates: true,
+  calendar: true,
+  maps: true,
+  music: true,
+  rsvpInbox: true,
+  dashboard: true,
+  rsvpInboxLive: true,
 };
 
-export const siteConfig: SiteConfig = {
-  // Plan Rules (Exact Specification)
-  namedLinksIncluded: 10,
-  liveUpdatesIncluded: 5,
-  updateWindowMonths: 9,
+export function buildPlanFeatureList(planId: PlanId, featureFlags: FeatureFlags = features): string[] {
+  const p = plans[planId];
+  const updatesText =
+    p.liveUpdates === 'unlimited'
+      ? `Unlimited live updates for ${p.windowMonths} months`
+      : `${p.liveUpdates} live ${p.liveUpdates === 1 ? 'update' : 'updates'} within ${p.windowMonths} months`;
 
-  // Feature Flags
-  features: {
-    liveUpdates: true,
-    calendar: true,
-    maps: true,
-    music: true,
-    rsvpInbox: true,  // Phase 5D: live
-    dashboard: true,  // Phase 5B: live
-    rsvpInboxLive: true, // Phase 5D: live
-  },
+  if (planId === 'starter') {
+    return [
+      '1 open link for all guests',
+      `${p.namedLinks} named link with personalized envelope`,
+      'Google Maps venue navigation',
+      'Add to Calendar event link',
+      'Mobile-friendly responsive page',
+      updatesText,
+    ];
+  }
+
+  if (planId === 'signature') {
+    return [
+      '1 open link for family groups',
+      `${p.namedLinks} named links with personalized envelopes`,
+      'Tap-to-light diya reveal & wedding shehnai',
+      `${p.liveUpdates} live updates for ${p.windowMonths} months after publish`,
+      'Google Maps navigation & calendar files',
+      'Ceremony schedule & event details',
+      featureFlags.rsvpInbox
+        ? 'RSVP replies in your dashboard'
+        : 'RSVP replies in your dashboard (Coming soon)',
+    ];
+  }
+
+  return [
+    '1 open link for all guests',
+    `${p.namedLinks} named links for your closest families`,
+    'All Signature interactive features & custom audio',
+    updatesText,
+    'Priority 1-on-1 WhatsApp setup support within 24 hours',
+    'Custom palette and typography guidance',
+  ];
+}
+
+export const siteConfig: SiteConfig = {
+  plans,
+  features,
 
   addons: {
     linksPacks: [
@@ -112,74 +190,54 @@ export const siteConfig: SiteConfig = {
     ],
   },
 
-  // Pricing Plans (Easy to Edit from siteConfig)
   pricing: {
     starter: {
       id: 'starter',
-      name: 'Starter',
-      price: 999,
-      priceDisplay: '₹999',
+      name: plans.starter.name,
+      price: plans.starter.priceInr,
+      priceDisplay: plans.starter.priceDisplay,
       tagline: 'Essential digital wedding invitation for WhatsApp.',
       description: 'Ideal for intimate weddings or quick announcements.',
       popular: false,
       ctaText: 'Choose Starter',
-      features: [
-        '1 open link for all guests',
-        '1 named link sample',
-        'Google Maps venue navigation',
-        'Add to Calendar event link',
-        'Mobile-friendly responsive page',
-        '1 live update within 3 months',
-      ],
+      features: buildPlanFeatureList('starter', features),
     },
     signature: {
       id: 'signature',
-      name: 'Signature',
-      price: 1749,
-      priceDisplay: '₹1,749',
+      name: plans.signature.name,
+      price: plans.signature.priceInr,
+      priceDisplay: plans.signature.priceDisplay,
       tagline: 'Our premier package with diya reveal and personal family envelopes.',
       description: 'Everything you need for an unforgettable Indian wedding invitation.',
       popular: true,
       badge: 'Most Popular',
       ctaText: 'Choose Signature',
-      features: [
-        '1 open link for family groups',
-        '10 named links with personalized envelopes',
-        'Tap-to-light diya reveal & wedding shehnai',
-        '5 live updates for 9 months after publish',
-        'Google Maps navigation & calendar files',
-        'Ceremony schedule & event details',
-        'RSVP replies in your dashboard',
-      ],
+      features: buildPlanFeatureList('signature', features),
     },
     luxury: {
       id: 'luxury',
-      name: 'Luxury',
-      price: 2999,
-      priceDisplay: '₹2,999',
+      name: plans.luxury.name,
+      price: plans.luxury.priceInr,
+      priceDisplay: plans.luxury.priceDisplay,
       tagline: 'The complete royal experience with dedicated design assistance.',
       description: 'For grand celebrations needing bespoke touches and extra named links.',
       popular: false,
       ctaText: 'Choose Luxury',
-      features: [
-        '1 open link for all guests',
-        '25 named links for your closest families',
-        'All Signature interactive features & custom audio',
-        'Unlimited live updates for 9 months',
-        'Priority 1-on-1 WhatsApp setup support',
-        'Turnaround within 24 hours',
-        'Custom palette and typography guidance',
-      ],
+      features: buildPlanFeatureList('luxury', features),
     },
   },
 
+  // Real couple testimonials (minimum 3 verified entries required before rendering on homepage)
+  testimonials: [],
+
   // Brand & Site metadata
   brandName: 'Aahvaaan by Vow & Vision',
+  businessName: 'Vow & Vision',
   websiteName: 'Aahvaaan',
   tagline: 'Interactive wedding invitations, shared in one link.',
   domain: 'https://aahvaaan.vercel.app',
 
-  // Contact points
+  // Contact points (read from env vars)
   whatsappNumber:
     process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ||
     process.env.VITE_WHATSAPP_NUMBER ||

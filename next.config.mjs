@@ -30,6 +30,21 @@ const nextConfig = {
         destination: '/templates/:id',
         permanent: true,
       },
+      {
+        source: '/templates/shahi-rajwada',
+        destination: '/templates/rajwada-sandhya',
+        permanent: true,
+      },
+      {
+        source: '/demo/shahi-rajwada',
+        destination: '/demo/rajwada-sandhya',
+        permanent: true,
+      },
+      {
+        source: '/buy/shahi-rajwada',
+        destination: '/buy/rajwada-sandhya',
+        permanent: true,
+      },
     ];
   },
 };

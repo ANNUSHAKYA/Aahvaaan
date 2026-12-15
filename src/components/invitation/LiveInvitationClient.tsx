@@ -7,7 +7,7 @@ import InvitationMotionShell from '@/src/components/invitation/shared/Invitation
 import GuestRsvpForm from '@/src/components/invitation/GuestRsvpForm';
 import supabase, { isSupabaseConfigured } from '@/src/lib/supabase';
 import type { PublicInvitation } from '@/lib/invitations/public';
-import { getTemplateTheme } from '@/lib/templates';
+import { getTemplateTheme, resolveTemplateSlug } from '@/lib/templates';
 
 function formatWeddingDate(dateStr?: string | null): string {
   if (!dateStr) return '27 February 2027';
@@ -51,8 +51,10 @@ export default function LiveInvitationClient({
         p_device: device,
         p_guest_slug: invitation.guest?.slug || null,
       })
-      .then(() => {})
-      .catch(() => {});
+      .then(
+        () => {},
+        () => {}
+      );
   }, [invitation.slug, invitation.guest?.slug, invitation.is_sample]);
 
   const content = useMemo(() => {
@@ -62,9 +64,10 @@ export default function LiveInvitationClient({
       slug: invitation.slug,
       brideName: invitation.bride_name,
       groomName: invitation.groom_name,
-      weddingDate: invitation.wedding_date || '2027-02-27',
+      weddingDate: invitation.wedding_date || '2026-12-14',
       weddingDateDisplay: formattedDate,
       familyNote: invitation.family_note || '',
+      hindi: invitation.hindi || null,
       venue: invitation.venue_name,
       address: invitation.venue_address,
       maps_url: invitation.maps_url,
@@ -80,16 +83,15 @@ export default function LiveInvitationClient({
     };
   }, [invitation]);
 
-  const isRajwada =
-    invitation.template_slug === 'shahi-rajwada' ||
-    invitation.template_slug === 'royal-maroon-and-gold' ||
-    invitation.template_slug === 'maharaja-royal';
-  const theme = getTemplateTheme(isRajwada ? 'shahi-rajwada' : 'mor-pankh');
+  const canonicalSlug = resolveTemplateSlug(invitation.template_slug);
+  const isRajwada = canonicalSlug === 'rajwada-sandhya';
+  const theme = getTemplateTheme(canonicalSlug);
 
   if (isRajwada) {
     return (
-      <InvitationMotionShell theme={theme} isPreview={false}>
+      <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={true}>
         <ShahiRajwadaTemplate
+          theme={theme}
           content={content}
           guestName={invitation.guest?.display_name}
           rsvpComponent={<GuestRsvpForm invitation={invitation} />}
@@ -100,7 +102,7 @@ export default function LiveInvitationClient({
   }
 
   return (
-    <InvitationMotionShell theme={theme} isPreview={false}>
+    <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={true}>
       <MorPankhInvitation
         template={theme}
         content={content}

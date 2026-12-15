@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import InvitationEditor from '@/src/components/dashboard/InvitationEditor';
-import siteConfig from '@/lib/siteConfig';
+import siteConfig, { getPlanConfig } from '@/lib/siteConfig';
 
 export const metadata = {
   title: 'Edit Invitation | Aahvaaan',
@@ -41,6 +41,8 @@ export default async function EditInvitationPage({ params }) {
     .order('created_at', { ascending: true });
 
   const draftData = (draft?.data) || {};
+  const planCfg = getPlanConfig(inv.plan);
+  const isUnlimitedUpdates = planCfg.liveUpdates === 'unlimited';
 
   return (
     <InvitationEditor
@@ -48,8 +50,14 @@ export default async function EditInvitationPage({ params }) {
       initialDraft={draftData}
       initialGuests={guests || []}
       config={{
-        namedLinksIncluded: siteConfig.namedLinksIncluded + (inv.extra_named_links || 0),
-        liveUpdatesIncluded: siteConfig.liveUpdatesIncluded + (inv.extra_live_updates || 0),
+        plan: planCfg.id,
+        planName: planCfg.name,
+        windowMonths: planCfg.windowMonths,
+        isUnlimitedUpdates,
+        namedLinksIncluded: planCfg.namedLinks + (inv.extra_named_links || 0),
+        liveUpdatesIncluded: isUnlimitedUpdates
+          ? null
+          : Number(planCfg.liveUpdates) + (inv.extra_live_updates || 0),
         domain: siteConfig.domain,
         whatsappNumber: siteConfig.whatsappNumber,
         paymentsEnabled: process.env.PAYMENTS_ENABLED === 'true',

@@ -1,0 +1,108 @@
+'use client';
+
+import React, { useMemo } from 'react';
+import Link from 'next/link';
+import { Sparkles, ArrowRight } from 'lucide-react';
+import MorPankhInvitation from '@/src/components/invitation/templates/MorPankhInvitation';
+import ShahiRajwadaTemplate from '@/src/components/templates/shahi-rajwada/ShahiRajwadaTemplate';
+import InvitationMotionShell from '@/src/components/invitation/shared/InvitationMotionShell';
+import GuestRsvpForm from '@/src/components/invitation/GuestRsvpForm';
+import type { PublicInvitation } from '@/lib/invitations/public';
+import { getTemplateTheme } from '@/lib/templates';
+
+export default function DemoInvitationClient({
+  invitation,
+}: {
+  invitation: PublicInvitation;
+}) {
+  const theme = getTemplateTheme(invitation.template_slug);
+  const isRajwada = theme.id === 'rajwada-sandhya';
+
+  const content = useMemo(() => {
+    return {
+      id: invitation.id,
+      slug: undefined, // Demo uses client .ics download so zero DB queries are required
+      brideName: invitation.bride_name,
+      groomName: invitation.groom_name,
+      weddingDate: invitation.wedding_date || '2026-12-14',
+      weddingDateDisplay: '14 December 2026',
+      familyNote: invitation.family_note || '',
+      hindi: invitation.hindi || null,
+      venue: invitation.venue_name,
+      address: invitation.venue_address,
+      maps_url: invitation.maps_url,
+      mapUrl: invitation.maps_url,
+      events: invitation.events,
+      gallery: invitation.photos,
+      musicChoice: invitation.music_choice,
+      audioTrack: invitation.music_meta?.audio_url,
+      musicTitle: invitation.music_meta?.title,
+      musicMeta: invitation.music_meta,
+      guestName: invitation.guest?.display_name || 'Sharma Family',
+      morPankhDetails: invitation.mor_pankh_details || {},
+    };
+  }, [invitation]);
+
+  const greetingDisplay = `Namaste, ${invitation.guest?.display_name || 'Sharma Family'}`;
+
+  return (
+    <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={true}>
+      {/* Top Floating Demo Banner + Switcher */}
+      <div className="fixed top-3.5 left-3.5 z-50 flex flex-wrap items-center gap-2">
+        <div
+          className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-wider text-[#FAF7F2] shadow-lg backdrop-blur-md"
+          style={{
+            backgroundColor: `${theme.colors.textDark}E8`,
+            borderColor: `${theme.colors.accent}88`,
+          }}
+        >
+          <Sparkles size={12} style={{ color: theme.colors.accent }} />
+          <span>Live Demo</span>
+          <span className="text-white/40 hidden sm:inline">·</span>
+          <Link
+            href={isRajwada ? '/demo/mor-pankh' : '/demo/rajwada-sandhya'}
+            className="hidden sm:inline underline underline-offset-2 hover:text-[#F4E7C8]"
+          >
+            Try {isRajwada ? 'Mor Pankh' : 'Rajwada Sandhya'}
+          </Link>
+        </div>
+      </div>
+
+      {isRajwada ? (
+        <ShahiRajwadaTemplate
+          theme={theme}
+          content={content}
+          guestName={greetingDisplay}
+          rsvpComponent={<GuestRsvpForm invitation={invitation} demoMode />}
+          isPreview={false}
+        />
+      ) : (
+        <MorPankhInvitation
+          template={theme}
+          content={content}
+          guestName={greetingDisplay}
+          rsvpComponent={
+            <GuestRsvpForm
+              invitation={invitation}
+              variant="mor-pankh"
+              rsvpDeadline={invitation.mor_pankh_details?.rsvpDeadline}
+              demoMode
+            />
+          }
+          isPreview={false}
+        />
+      )}
+
+      {/* Floating "Make this invitation yours" CTA -> Pricing section */}
+      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40">
+        <Link
+          href="/#pricing"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#F5E5BC]/80 bg-gradient-to-r from-[#512D38] via-[#6B3D4A] to-[#8C3A50] px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-semibold text-[#FAF7F2] shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition hover:brightness-110 active:scale-95 whitespace-nowrap"
+        >
+          <span>Make this invitation yours</span>
+          <ArrowRight size={14} className="text-[#E3D3AE]" />
+        </Link>
+      </div>
+    </InvitationMotionShell>
+  );
+}

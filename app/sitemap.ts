@@ -6,6 +6,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '',
     '/templates',
     '/templates/mor-pankh',
+    '/templates/rajwada-sandhya',
+    '/demo',
+    '/demo/mor-pankh',
+    '/demo/rajwada-sandhya',
     '/how-it-works',
     '/pricing',
     '/contact',
@@ -18,6 +22,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
     changeFrequency: route === '' ? 'daily' : 'weekly',
-    priority: route === '' ? 1.0 : route.startsWith('/templates') ? 0.9 : 0.7,
+    priority: route === '' ? 1.0 : route.startsWith('/templates') || route.startsWith('/demo') ? 0.9 : 0.7,
   }));
 }

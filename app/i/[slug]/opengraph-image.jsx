@@ -36,8 +36,8 @@ export default async function Image({ params }) {
   const slug = params?.slug || 'sample';
   const data = await loadInviteForOg(slug);
 
-  const bride = data?.couple_names?.bride || (slug === 'sample' || slug === 'ananya-kabir' ? 'Ananya' : 'Bride');
-  const groom = data?.couple_names?.groom || (slug === 'sample' || slug === 'ananya-kabir' ? 'Kabir' : 'Groom');
+  const bride = data?.couple_names?.bride || (slug === 'sample' || slug === 'ananya-kabir' ? 'Ananya' : 'Ananya');
+  const groom = data?.couple_names?.groom || (slug === 'sample' || slug === 'ananya-kabir' ? 'Kabir' : 'Kabir');
   const coupleName = `${bride} & ${groom}`;
 
   let dateDisplay = '27 February 2027';

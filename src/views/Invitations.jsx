@@ -1,18 +1,32 @@
 'use client';
 
+import { useState } from 'react';
 import { Link } from '../lib/router-compat';
 import Image from 'next/image';
-import { ArrowLeft, ChevronRight, Sparkles, Clock } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Sparkles, Clock, Play } from 'lucide-react';
 import { motion } from 'framer-motion';
-import templates from '../data/templates';
+import templates, { TEMPLATE_STYLE_FILTERS } from '../data/templates';
+import siteConfig from '../../lib/siteConfig';
 import SEO from '../components/SEO';
 
 export default function Invitations() {
+  const [activeFilter, setActiveFilter] = useState('All');
+  const fromPrice = `From ${siteConfig.plans.starter.priceDisplay}`;
+
+  const filteredTemplates =
+    activeFilter === 'All'
+      ? templates
+      : templates.filter((t) =>
+          Array.isArray(t.styleTags)
+            ? t.styleTags.includes(activeFilter)
+            : t.category?.toLowerCase().includes(activeFilter.toLowerCase())
+        );
+
   return (
     <div className="pt-24 pb-24 min-h-screen bg-[#FAF7F2]">
       <SEO
         title="Wedding Invitation Templates & Gallery | Aahvaaan"
-        description="Explore Aahvaaan's signature interactive Indian wedding invitation templates. Experience live countdowns, music, personalized guest reveals, and RSVP management."
+        description="Explore Aahvaaan's royal interactive Indian wedding invitation templates. Experience live demos, music, personalized guest reveals, Hindi toggle, and RSVP tracking."
         url="https://aahvaaan.vercel.app/templates"
       />
       <div className="container-custom mx-auto px-4 sm:px-8 max-w-6xl">
@@ -27,111 +41,139 @@ export default function Invitations() {
           </Link>
         </div>
 
-        {/* Page Heading */}
-        <div className="mb-8">
-          <h1 className="font-heading text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight mb-1.5">
-            All templates
-          </h1>
-          <p className="font-body text-xs sm:text-sm text-gray-500">
-            Every invitation experience we offer.
-          </p>
+        {/* Page Heading & Category Filters */}
+        <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h1 className="font-heading text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight mb-1.5">
+              Invitation Templates
+            </h1>
+            <p className="font-body text-sm text-charcoal/75">
+              Every invitation opens smoothly in WhatsApp with personal family envelopes and EN / हिं switch.
+            </p>
+          </div>
+
+          {/* Filter Pills (Royal, Floral, Minimal, Regional) */}
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter templates by style">
+            {TEMPLATE_STYLE_FILTERS.map((tag) => {
+              const active = activeFilter === tag;
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => setActiveFilter(tag)}
+                  aria-pressed={active}
+                  className={`min-h-9 rounded-full px-4 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    active
+                      ? 'bg-wine text-white shadow-sm'
+                      : 'border border-champagne bg-white text-charcoal/80 hover:border-wine/50 hover:text-wine'
+                  }`}
+                >
+                  {tag}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Template Catalog Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-          {/* Active Template: Mor Pankh */}
-          {templates.map((template, index) => (
+          {filteredTemplates.map((template, index) => (
             <motion.div
-              key={template.id + index}
+              key={template.id}
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: index * 0.05 }}
+              className="bg-white rounded-3xl border border-champagne/70 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between group"
             >
-              <Link
-                to={`/templates/${template.id}`}
-                className="bg-white rounded-3xl border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between h-full group cursor-pointer"
-              >
-                <div>
-                  {/* Card Image Preview with Curved Corners */}
-                  <div className="relative aspect-[4/3] bg-[#F7F5FA] overflow-hidden">
-                    <Image
-                      src={template.image || '/templates/mor-pankh/cover-landscape.webp'}
-                      alt={`${template.name} digital wedding invitation`}
-                      width={600}
-                      height={450}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute top-3.5 left-3.5 bg-white/95 backdrop-blur-md px-3 py-1 rounded-full shadow-xs border border-champagne/60">
-                      <span className="font-heading text-xs font-semibold text-wine tracking-wide">
-                        {template.collection}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Card Body */}
-                  <div className="p-6">
-                    <h3 className="font-heading text-xl font-bold text-gray-900 group-hover:text-wine transition-colors mb-2">
-                      {template.name}
-                    </h3>
-                    <p className="font-body text-xs sm:text-sm text-gray-500 line-clamp-2 leading-relaxed">
-                      {template.shortDescription}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Card Footer */}
-                <div className="px-6 pb-6 pt-0 flex items-end justify-between">
-                  <div>
-                    <span className="font-bold text-base sm:text-lg text-wine block">
-                      {template.priceDisplay || '₹1,749'}
+              <div>
+                <Link to={`/templates/${template.id}`} className="block relative aspect-[16/10] bg-[#082D2E] overflow-hidden">
+                  <Image
+                    src={template.image || '/templates/mor-pankh/cover-landscape.webp'}
+                    alt={`${template.name} digital wedding invitation`}
+                    width={600}
+                    height={375}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute top-3.5 left-3.5 bg-white/95 backdrop-blur-md px-3 py-1 rounded-full shadow-xs border border-champagne/60">
+                    <span className="font-heading text-xs font-semibold text-wine tracking-wide">
+                      {template.collection}
                     </span>
                   </div>
+                  <div className="absolute top-3.5 right-3.5 bg-wine text-white px-3 py-1 rounded-full shadow-xs text-xs font-semibold">
+                    {fromPrice}
+                  </div>
+                </Link>
 
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-wine group-hover:text-[#0E4D4F] transition-colors pb-0.5">
-                    <span>View Template</span>
-                    <ChevronRight size={17} className="group-hover:translate-x-1 transition-transform" />
+                <div className="p-6 pb-4">
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <Link to={`/templates/${template.id}`} className="font-heading text-xl font-bold text-gray-900 group-hover:text-wine transition-colors">
+                      {template.name}
+                    </Link>
+                    <span className="text-[11px] font-semibold text-gold uppercase tracking-wider">
+                      {template.number}
+                    </span>
+                  </div>
+                  <p className="font-body text-xs sm:text-sm text-charcoal/75 line-clamp-2 leading-relaxed mb-4">
+                    {template.shortDescription}
+                  </p>
+
+                  {/* Palette Dots */}
+                  <div className="flex items-center gap-2">
+                    {(template.colors || []).map((c, idx) => (
+                      <span
+                        key={idx}
+                        className="h-5 w-5 rounded-full border border-champagne shadow-2xs"
+                        style={{ backgroundColor: c.hex }}
+                        title={`${c.name} (${c.hex})`}
+                      />
+                    ))}
                   </div>
                 </div>
-              </Link>
+              </div>
+
+              {/* Actions: Open live demo + View Template */}
+              <div className="px-6 pb-6 pt-3 border-t border-champagne/40 flex items-center justify-between gap-2.5">
+                <Link
+                  to={`/demo/${template.id}`}
+                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#0E4D4F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#093839] transition"
+                >
+                  <Play size={12} className="fill-current" />
+                  <span>Open live demo</span>
+                </Link>
+
+                <Link
+                  to={`/templates/${template.id}`}
+                  className="inline-flex min-h-10 items-center gap-1 text-xs font-semibold text-wine hover:text-[#0E4D4F] transition-colors px-2"
+                >
+                  <span>View Template</span>
+                  <ChevronRight size={15} />
+                </Link>
+              </div>
             </motion.div>
           ))}
 
-          {/* Placeholder Cards Marked "More designs coming" (Phase 5 Requirement 1) */}
-          <div className="bg-white/60 rounded-3xl border border-dashed border-champagne p-6 flex flex-col justify-between items-center text-center min-h-[360px] relative overflow-hidden group">
-            <div className="my-auto space-y-3">
-              <div className="w-14 h-14 rounded-full bg-ivory border border-gold/40 flex items-center justify-center mx-auto text-gold shadow-xs">
-                <Sparkles size={22} className="animate-pulse" />
-              </div>
-              <h3 className="font-heading text-xl font-bold text-charcoal/80">
-                Shahi Rajwada
-              </h3>
-              <p className="font-body text-xs text-charcoal/60 max-w-xs mx-auto">
-                Inspired by Jaipur royal palaces with gilded arches and heritage Shehnai tunes.
-              </p>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/15 border border-gold/40 text-wine text-[11px] font-semibold uppercase tracking-wider">
-                <Clock size={12} className="text-gold" />
-                <span>More designs coming</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white/60 rounded-3xl border border-dashed border-champagne p-6 flex flex-col justify-between items-center text-center min-h-[360px] relative overflow-hidden group">
-            <div className="my-auto space-y-3">
-              <div className="w-14 h-14 rounded-full bg-ivory border border-gold/40 flex items-center justify-center mx-auto text-gold shadow-xs">
-                <Sparkles size={22} className="animate-pulse" />
-              </div>
-              <h3 className="font-heading text-xl font-bold text-charcoal/80">
-                Gulab Bagh
-              </h3>
-              <p className="font-body text-xs text-charcoal/60 max-w-xs mx-auto">
-                Soft blush floras, pastel watercolors, and intimate daytime garden ceremony aesthetics.
-              </p>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/15 border border-gold/40 text-wine text-[11px] font-semibold uppercase tracking-wider">
-                <Clock size={12} className="text-gold" />
-                <span>More designs coming</span>
+          {/* Empty state / Coming soon cards for Floral & Minimal */}
+          {(activeFilter === 'All' || activeFilter === 'Floral' || activeFilter === 'Minimal') && (
+            <div className="bg-white/65 rounded-3xl border border-dashed border-champagne p-6 flex flex-col justify-between items-center text-center min-h-[340px]">
+              <div className="my-auto space-y-3">
+                <div className="w-14 h-14 rounded-full bg-ivory border border-gold/40 flex items-center justify-center mx-auto text-gold shadow-xs">
+                  <Sparkles size={22} />
+                </div>
+                <h3 className="font-heading text-xl font-bold text-charcoal/80">
+                  {activeFilter === 'Minimal' ? 'Minimal Ivory Edition' : 'Gulab Bagh (Floral)'}
+                </h3>
+                <p className="font-body text-xs text-charcoal/65 max-w-xs mx-auto">
+                  {activeFilter === 'Minimal'
+                    ? 'Clean editorial serif layout with subtle gold hairlines for intimate ceremonies.'
+                    : 'Soft blush floras, botanical borders, and daytime garden ceremony aesthetics.'}
+                </p>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/15 border border-gold/40 text-wine text-[11px] font-semibold uppercase tracking-wider">
+                  <Clock size={12} className="text-gold" />
+                  <span>Coming soon</span>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

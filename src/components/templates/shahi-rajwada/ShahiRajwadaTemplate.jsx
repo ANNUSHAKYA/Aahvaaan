@@ -10,6 +10,7 @@ import RajwadaGateOverlay from './RajwadaGateOverlay';
 import UnrollingScroll from './UnrollingScroll';
 import RevealDateSlot from './RevealDateSlot';
 import DepthParallaxFrame from '../../invitation/shared/DepthParallaxFrame';
+import { useInviteLanguage } from '../../invitation/shared/InviteLanguageContext';
 import { TEMPLATES } from '@/lib/templates';
 
 const DEFAULT_CEREMONIES = [
@@ -89,20 +90,37 @@ const DEFAULT_PHOTOS = [
 ];
 
 export default function ShahiRajwadaTemplate({
+  theme = null,
   content = {},
   guestName = '',
   rsvpComponent = null,
   isPreview = false,
 }) {
-  const brideName = content.brideName || 'Divya';
-  const groomName = content.groomName || 'Kaushik';
-  const weddingDate = content.weddingDate || '2027-02-27';
+  const { lang } = useInviteLanguage();
+  const isHindi = lang === 'hi';
+  const hindi = content.hindi || {};
+
+  const brideName = content.brideName || 'Ananya';
+  const groomName = content.groomName || 'Kabir';
+  const displayBride = isHindi && hindi.bride_name?.trim() ? hindi.bride_name.trim() : brideName;
+  const displayGroom = isHindi && hindi.groom_name?.trim() ? hindi.groom_name.trim() : groomName;
+
+  const weddingDate = content.weddingDate || '2026-12-14';
   const venue = content.venue || 'Rambagh Palace, Jaipur';
+  const displayVenue = isHindi && hindi.venue_name?.trim() ? hindi.venue_name.trim() : venue;
+  const displayNote = isHindi && hindi.family_note?.trim() ? hindi.family_note.trim() : content.familyNote;
+  const displayShloka = isHindi && hindi.shloka?.trim() ? hindi.shloka.trim() : (hindi.shloka?.trim() || '॥ श्री गणेशाय नमः ॥');
   const venueAddress = content.address || 'Bhawani Singh Rd, Jaipur, Rajasthan 302005';
   const mapsUrl =
     content.maps_url ||
     content.mapUrl ||
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue)}`;
+
+  const palette = {
+    primary: content.paletteOverride?.primary || theme?.colors?.primary || '#5A0E24',
+    accent: content.paletteOverride?.accent || theme?.colors?.accent || '#D4AF37',
+    parchment: content.paletteOverride?.bg || theme?.colors?.parchment || '#F7EEDB',
+  };
 
   const events = content.events && content.events.length > 0 ? content.events : DEFAULT_CEREMONIES;
   const gallery = content.gallery && content.gallery.length > 0 ? content.gallery : DEFAULT_PHOTOS;
@@ -145,7 +163,7 @@ export default function ShahiRajwadaTemplate({
     const ics = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//Aahvaaan//ShahiRajwada//EN',
+      'PRODID:-//Aahvaaan//RajwadaSandhya//EN',
       'BEGIN:VEVENT',
       `SUMMARY:${title}`,
       `DESCRIPTION:${event.tagline || ''}`,
@@ -165,7 +183,10 @@ export default function ShahiRajwadaTemplate({
   };
 
   return (
-    <div className="relative min-h-screen bg-[#F7EEDB] font-serif text-[#3B1810] overflow-x-hidden selection:bg-[#D4AF37]/30">
+    <div
+      className={`relative min-h-screen font-serif text-[#3B1810] overflow-x-hidden selection:bg-[#D4AF37]/30 ${isHindi ? 'font-hindi' : ''}`}
+      style={{ backgroundColor: palette.parchment }}
+    >
       {/* ─── AUDIO ELEMENT ─── */}
       <audio
         ref={audioRef}
@@ -178,13 +199,15 @@ export default function ShahiRajwadaTemplate({
       />
 
       {/* ─── 1. INTERACTIVE SLIDING WOODEN GATES OVERLAY ─── */}
-      <RajwadaGateOverlay
-        brideName={brideName}
-        groomName={groomName}
-        onOpen={handleGatesOpen}
-        doorLeft="/templates/shahi-rajwada/door-left.webp"
-        doorRight="/templates/shahi-rajwada/door-right.webp"
-      />
+      {!isPreview && (
+        <RajwadaGateOverlay
+          brideName={displayBride}
+          groomName={displayGroom}
+          onOpen={handleGatesOpen}
+          doorLeft="/templates/shahi-rajwada/door-left.webp"
+          doorRight="/templates/shahi-rajwada/door-right.webp"
+        />
+      )}
 
       {/* ─── FLOATING MUSIC PLAYER ─── */}
       {!audioError && (
@@ -235,29 +258,36 @@ export default function ShahiRajwadaTemplate({
         {/* Top Blessing & Ganesha */}
         <div className="relative z-10 pt-10 sm:pt-14 max-w-lg mx-auto">
           <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-[#F7EEDB]/85 border border-[#D4AF37] shadow-sm mb-3">
-            <span className="text-[#D4AF37]">卐</span>
-            <span className="text-xs uppercase tracking-[0.25em] text-[#5A0E24] font-semibold">
-              ॥ श्री गणेशाय नमः ॥
+            <span style={{ color: palette.accent }}>卐</span>
+            <span className="text-xs uppercase tracking-[0.25em] font-semibold" style={{ color: palette.primary }}>
+              {displayShloka}
             </span>
-            <span className="text-[#D4AF37]">卐</span>
+            <span style={{ color: palette.accent }}>卐</span>
           </div>
 
           <p className="font-serif italic text-xs md:text-sm text-[#3B1810]/80 tracking-wide max-w-sm mx-auto mb-2">
-            Seven Sacred Promises. One Eternal Bond.
+            {isHindi ? 'सात पवित्र वचन · एक अटूट बंधन' : 'Seven Sacred Promises. One Eternal Bond.'}
           </p>
 
-          <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl font-bold text-[#5A0E24] tracking-wide drop-shadow-sm my-2">
-            {brideName}
-            <span className="block text-2xl sm:text-3xl font-normal text-[#D4AF37] my-1 font-serif">
-              — & —
+          <h1
+            className={`${isHindi ? 'font-hindi' : 'font-serif'} text-4xl sm:text-6xl md:text-7xl font-bold tracking-wide drop-shadow-sm my-2`}
+            style={{ color: palette.primary }}
+          >
+            {displayBride}
+            <span className="block text-2xl sm:text-3xl font-normal my-1 font-serif" style={{ color: palette.accent }}>
+              {isHindi ? '— संग —' : '— & —'}
             </span>
-            {groomName}
+            {displayGroom}
           </h1>
 
           {guestName && (
-            <div className="mt-4 px-4 py-1.5 rounded-full bg-[#5A0E24] text-[#F7EEDB] border border-[#D4AF37] inline-block shadow-md">
+            <div
+              className="mt-4 px-4 py-1.5 rounded-full text-[#F7EEDB] border inline-block shadow-md"
+              style={{ backgroundColor: palette.primary, borderColor: palette.accent }}
+            >
               <span className="text-xs tracking-wider">
-                Warmest Welcome to <span className="font-bold text-[#D4AF37]">{guestName}</span>
+                {isHindi ? 'सादर अभिनन्दन ' : 'Warmest Welcome to '}
+                <span className="font-bold" style={{ color: palette.accent }}>{guestName}</span>
               </span>
             </div>
           )}
@@ -265,12 +295,12 @@ export default function ShahiRajwadaTemplate({
 
         {/* Bottom Venue Badge */}
         <div className="relative z-10 pb-8 max-w-md mx-auto w-full">
-          <div className="rounded-2xl bg-[#F7EEDB]/90 border border-[#D4AF37] p-4 backdrop-blur-xs shadow-lg text-center">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[#5A0E24] font-bold mb-1">
-              {weddingDate ? new Date(weddingDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '27 February 2027'}
+          <div className="rounded-2xl bg-[#F7EEDB]/90 border p-4 backdrop-blur-xs shadow-lg text-center" style={{ borderColor: palette.accent }}>
+            <p className="text-[11px] uppercase tracking-[0.2em] font-bold mb-1" style={{ color: palette.primary }}>
+              {weddingDate ? new Date(weddingDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '14 December 2026'}
             </p>
-            <p className="font-serif text-sm font-semibold text-[#3B1810]">
-              {venue}
+            <p className={`${isHindi ? 'font-hindi' : 'font-serif'} text-sm font-semibold text-[#3B1810]`}>
+              {displayVenue}
             </p>
           </div>
         </div>
@@ -314,11 +344,11 @@ export default function ShahiRajwadaTemplate({
           </UnrollingScroll>
         </div>
 
-        {content.familyNote && (
+        {displayNote && (
           <div className="mt-4">
-            <UnrollingScroll title="A Note From Us" subtitle="With Best Compliments">
-              <p className="text-sm italic leading-relaxed text-[#F7EEDB]/90">
-                "{content.familyNote}"
+            <UnrollingScroll title={isHindi ? 'स्नेह संदेश' : 'A Note From Us'} subtitle={isHindi ? 'परिवार की ओर से' : 'With Best Compliments'}>
+              <p className={`text-sm italic leading-relaxed text-[#F7EEDB]/90 ${isHindi ? 'font-hindi' : ''}`}>
+                &ldquo;{displayNote}&rdquo;
               </p>
             </UnrollingScroll>
           </div>
@@ -331,15 +361,19 @@ export default function ShahiRajwadaTemplate({
       </section>
 
       {/* ─── 5. ARCHED CEREMONIES GRID ─── */}
-      <section id="rajwada-ceremonies" className="relative py-20 px-4 bg-[#5A0E24] text-[#F7EEDB]">
+      <section
+        id="rajwada-ceremonies"
+        className="relative py-20 px-4 text-[#F7EEDB]"
+        style={{ backgroundColor: palette.primary }}
+      >
         {/* Ornate Gold jaali background overlay */}
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-14">
-            <span className="text-xs uppercase tracking-[0.25em] text-[#D4AF37] font-bold block mb-1">
-              Shubh Vivaah Utsav
+            <span className="text-xs uppercase tracking-[0.25em] font-bold block mb-1" style={{ color: palette.accent }}>
+              {isHindi ? 'शुभ विवाह उत्सव' : 'Shubh Vivaah Utsav'}
             </span>
-            <h2 className="font-serif text-3xl md:text-5xl font-bold text-[#F7EEDB]">
-              Wedding Ceremonies
+            <h2 className={`${isHindi ? 'font-hindi' : 'font-serif'} text-3xl md:text-5xl font-bold text-[#F7EEDB]`}>
+              {isHindi ? 'मांगलिक कार्यक्रम' : 'Wedding Ceremonies'}
             </h2>
             <p className="font-serif italic text-xs md:text-sm text-[#D4AF37] mt-2">
               Join us in celebration, dance, and sacred Vedic traditions
@@ -383,8 +417,8 @@ export default function ShahiRajwadaTemplate({
                   {/* Card Content */}
                   <div className="p-6 flex-1 flex flex-col justify-between text-center">
                     <div>
-                      <h3 className="font-serif text-2xl font-bold text-[#D4AF37] mb-1">
-                        {evt.name}
+                      <h3 className={`${isHindi ? 'font-hindi' : 'font-serif'} text-2xl font-bold mb-1`} style={{ color: palette.accent }}>
+                        {isHindi && evt.name_hi?.trim() ? evt.name_hi.trim() : evt.name}
                       </h3>
                       {evt.tagline && (
                         <p className="font-serif italic text-xs text-[#F7EEDB]/80 mb-4">
@@ -537,9 +571,12 @@ export default function ShahiRajwadaTemplate({
       </section>
 
       {/* ─── FOOTER ─── */}
-      <footer className="py-8 bg-[#5A0E24] text-center text-[#F7EEDB]/80 border-t border-[#D4AF37]/40 text-xs">
-        <p className="font-serif tracking-widest text-[#D4AF37] uppercase font-semibold mb-1">
-          Aahvaaan · Shahi Rajwada
+      <footer
+        className="py-8 text-center text-[#F7EEDB]/80 border-t border-[#D4AF37]/40 text-xs"
+        style={{ backgroundColor: palette.primary }}
+      >
+        <p className="font-serif tracking-widest uppercase font-semibold mb-1" style={{ color: palette.accent }}>
+          Aahvaaan · Rajwada Sandhya
         </p>
         <p className="text-[10px] tracking-wider text-[#F7EEDB]/60">
           Crafted with love & heritage royal traditions

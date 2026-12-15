@@ -8,6 +8,20 @@ export const metadata = {
   alternates: {
     canonical: '/',
   },
+  openGraph: {
+    images: [
+      {
+        url: '/opengraph-image',
+        width: 1200,
+        height: 630,
+        alt: 'Aahvaaan by Vow & Vision – Luxury Digital Wedding Invitations',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['/opengraph-image'],
+  },
 };
 
 export default function HomePage() {

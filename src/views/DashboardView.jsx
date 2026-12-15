@@ -1,12 +1,14 @@
 'use client';
 
-import { useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useTransition, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Plus, Edit3, Eye, Calendar, Clock, Sparkles,
   FileText, CheckCircle2, Archive, Users, BarChart2
 } from 'lucide-react';
 import { createInvitation } from '@/app/actions/invitations';
+import { getPlanConfig, plans } from '@/lib/siteConfig';
+import { resolveTemplateSlug } from '@/lib/templates';
 
 function statusBadge(status) {
   const map = {
@@ -35,15 +37,24 @@ function coupleName(couple_names) {
 
 export default function DashboardView({ invitations, user }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
+  const [selectedTemplate, setSelectedTemplate] = useState(
+    resolveTemplateSlug(searchParams?.get('template'))
+  );
+  const [selectedPlan, setSelectedPlan] = useState(
+    plans[searchParams?.get('plan')] ? searchParams.get('plan') : 'signature'
+  );
 
-  async function handleCreate() {
+  async function handleCreate(tplOverride, planOverride) {
     setCreating(true);
     setCreateError('');
     try {
-      const result = await createInvitation('mor-pankh');
+      const tpl = resolveTemplateSlug(tplOverride || selectedTemplate);
+      const pl = plans[planOverride || selectedPlan] ? (planOverride || selectedPlan) : 'signature';
+      const result = await createInvitation(tpl, pl);
       if (result.error) {
         setCreateError(result.error);
         setCreating(false);
@@ -56,6 +67,14 @@ export default function DashboardView({ invitations, user }) {
     }
   }
 
+  useEffect(() => {
+    const shouldAutoCreate = searchParams?.get('create') === '1';
+    const tpl = searchParams?.get('template');
+    if (shouldAutoCreate && tpl && !creating && invitations.length === 0) {
+      handleCreate(tpl, searchParams?.get('plan'));
+    }
+  }, [searchParams]);
+
   return (
     <main className="min-h-screen bg-[#FAF7F2] py-12 px-4">
       <div className="mx-auto max-w-4xl">
@@ -67,18 +86,39 @@ export default function DashboardView({ invitations, user }) {
             </h1>
             <p className="mt-1 text-sm text-stone-500">{user.email}</p>
           </div>
-          <button
-            onClick={handleCreate}
-            disabled={creating}
-            className="inline-flex items-center gap-2 rounded-none bg-gradient-to-r from-[#6B2D2D] to-[#B69A70] px-5 py-2.5 text-sm font-medium tracking-wide text-white transition hover:opacity-90 disabled:opacity-60"
-          >
-            {creating ? (
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-            ) : (
-              <Plus className="h-4 w-4" />
-            )}
-            Create invitation
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Choose design"
+              value={selectedTemplate}
+              onChange={(e) => setSelectedTemplate(e.target.value)}
+              className="rounded-none border border-stone-300 bg-white px-3 py-2 text-xs text-stone-700"
+            >
+              <option value="mor-pankh">Mor Pankh</option>
+              <option value="rajwada-sandhya">Rajwada Sandhya</option>
+            </select>
+            <select
+              aria-label="Choose plan"
+              value={selectedPlan}
+              onChange={(e) => setSelectedPlan(e.target.value)}
+              className="rounded-none border border-stone-300 bg-white px-3 py-2 text-xs text-stone-700"
+            >
+              <option value="starter">Starter ({plans.starter.priceDisplay})</option>
+              <option value="signature">Signature ({plans.signature.priceDisplay})</option>
+              <option value="luxury">Luxury ({plans.luxury.priceDisplay})</option>
+            </select>
+            <button
+              onClick={() => handleCreate()}
+              disabled={creating}
+              className="inline-flex items-center gap-2 rounded-none bg-gradient-to-r from-[#6B2D2D] to-[#B69A70] px-5 py-2.5 text-sm font-medium tracking-wide text-white transition hover:opacity-90 disabled:opacity-60"
+            >
+              {creating ? (
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              ) : (
+                <Plus className="h-4 w-4" />
+              )}
+              Create invitation
+            </button>
+          </div>
         </div>
 
         {createError && (
@@ -112,9 +152,15 @@ export default function DashboardView({ invitations, user }) {
           {invitations.map((inv) => {
             const title = coupleName(inv.couple_names);
             const isPublished = inv.status === 'published';
-            const updatesLeft = isPublished
-              ? Math.max(0, 5 - (inv.live_updates_used || 0))
-              : null;
+            const planCfg = getPlanConfig(inv.plan);
+            const isUnlimited = planCfg.liveUpdates === 'unlimited';
+            const totalUpdates = isUnlimited
+              ? null
+              : Number(planCfg.liveUpdates) + (inv.extra_live_updates || 0);
+            const updatesLeft =
+              isPublished && totalUpdates !== null
+                ? Math.max(0, totalUpdates - (inv.live_updates_used || 0))
+                : null;
 
             return (
               <article
@@ -139,10 +185,12 @@ export default function DashboardView({ invitations, user }) {
                       })}
                     </span>
                   )}
-                  {isPublished && updatesLeft !== null && (
+                  {isPublished && (isUnlimited || updatesLeft !== null) && (
                     <span className="inline-flex items-center gap-1">
                       <Clock className="h-3 w-3" />
-                      {updatesLeft} update{updatesLeft !== 1 ? 's' : ''} left
+                      {isUnlimited
+                        ? 'Unlimited live updates'
+                        : `${updatesLeft} update${updatesLeft !== 1 ? 's' : ''} left`}
                     </span>
                   )}
                   <span className="inline-flex items-center gap-1 text-stone-400">

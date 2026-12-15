@@ -6,13 +6,55 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Compass, X } from 'lucide-react';
 import { DEFAULT_TEMPLATE_MOTION, type TemplateTheme } from '@/lib/templates';
+import { InviteLanguageProvider, useInviteLanguage } from './InviteLanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
 interface InvitationMotionShellProps {
   theme: TemplateTheme;
   isPreview?: boolean;
+  showLangToggle?: boolean;
   children: React.ReactNode;
+}
+
+function LanguageSwitchPill({ theme }: { theme: TemplateTheme }) {
+  const { lang, setLang } = useInviteLanguage();
+  return (
+    <div
+      role="group"
+      aria-label="Invitation language"
+      className="fixed top-3.5 right-3.5 z-50 inline-flex items-center rounded-full border p-0.5 shadow-lg backdrop-blur-md"
+      style={{
+        backgroundColor: `${theme.colors.textDark}E8`,
+        borderColor: `${theme.colors.accent}99`,
+      }}
+    >
+      <button
+        type="button"
+        onClick={() => setLang('en')}
+        aria-pressed={lang === 'en'}
+        className="min-h-8 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wider transition"
+        style={{
+          backgroundColor: lang === 'en' ? theme.colors.accent : 'transparent',
+          color: lang === 'en' ? theme.colors.textDark : '#FAF5E8',
+        }}
+      >
+        EN
+      </button>
+      <button
+        type="button"
+        onClick={() => setLang('hi')}
+        aria-pressed={lang === 'hi'}
+        className="min-h-8 rounded-full px-2.5 py-1 text-[11px] font-hindi font-semibold transition"
+        style={{
+          backgroundColor: lang === 'hi' ? theme.colors.accent : 'transparent',
+          color: lang === 'hi' ? theme.colors.textDark : '#FAF5E8',
+        }}
+      >
+        हिं
+      </button>
+    </div>
+  );
 }
 
 /**
@@ -25,8 +67,29 @@ interface InvitationMotionShellProps {
 export default function InvitationMotionShell({
   theme,
   isPreview = false,
+  showLangToggle = !isPreview,
   children,
 }: InvitationMotionShellProps) {
+  return (
+    <InviteLanguageProvider persist={!isPreview}>
+      <InvitationMotionShellInner
+        theme={theme}
+        isPreview={isPreview}
+        showLangToggle={showLangToggle}
+      >
+        {children}
+      </InvitationMotionShellInner>
+    </InviteLanguageProvider>
+  );
+}
+
+function InvitationMotionShellInner({
+  theme,
+  isPreview = false,
+  showLangToggle = true,
+  children,
+}: InvitationMotionShellProps) {
+  const { lang } = useInviteLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const progressRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -235,6 +298,9 @@ export default function InvitationMotionShell({
         </div>
       )}
 
+      {/* Compact EN | हिं Toggle on /i, /n, and /demo */}
+      {showLangToggle && <LanguageSwitchPill theme={theme} />}
+
       {/* Subtle Ambient Gold Particle Layer */}
       {!isPreview && !reducedMotion && motionCfg.ambientParticles && (
         <canvas
@@ -244,7 +310,13 @@ export default function InvitationMotionShell({
         />
       )}
 
-      {children}
+      {!isPreview ? (
+        <main id="main-content" tabIndex={-1}>
+          {children}
+        </main>
+      ) : (
+        children
+      )}
 
       {/* Floating Quick-Jump Chapter Navigator (Bottom-Right so Bottom-Left Audio stays clear) */}
       {!isPreview && theme.chapters && theme.chapters.length > 0 && (
@@ -271,7 +343,7 @@ export default function InvitationMotionShell({
                       color: isActive ? theme.colors.textDark : '#FAF5E8',
                     }}
                   >
-                    {ch.label}
+                    {lang === 'hi' && ch.labelHi ? ch.labelHi : ch.label}
                   </button>
                 );
               })}

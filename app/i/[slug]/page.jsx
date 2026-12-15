@@ -43,6 +43,7 @@ export async function generateMetadata({ params }) {
 
   const title = `${coupleName} are getting married`;
   const description = `You are cordially invited to celebrate the wedding of ${coupleName} on ${dateLabel}${cityPart}. Open your interactive invitation for ceremony timings, venue directions, and music.`;
+  const ogImageUrl = `${siteUrl}/i/${slug}/opengraph-image`;
 
   return {
     title,
@@ -60,11 +61,20 @@ export async function generateMetadata({ params }) {
       url: `${siteUrl}/i/${slug}`,
       siteName: 'Aahvaaan by Vow & Vision',
       type: 'website',
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
+      images: [ogImageUrl],
     },
   };
 }

@@ -8,7 +8,7 @@ import templates from '../data/templates';
 import { initiatePayment } from '../utils/razorpay';
 import { useAuth } from '../context/AuthContext';
 import PaymentModal from '../components/payment/PaymentModal';
-import siteConfig from '../../lib/siteConfig';
+import siteConfig, { getPlanConfig } from '../../lib/siteConfig';
 
 export default function BuyTemplate() {
   const { id } = useParams();
@@ -26,6 +26,8 @@ export default function BuyTemplate() {
       ? 'Rose - Watercolor'
       : selectedTemplate.name;
 
+  const planParam = searchParams.get('plan') || 'signature';
+  const planCfg = getPlanConfig(planParam);
   const initialAddon = searchParams.get('addon') || 'none';
   const [guestAddon, setGuestAddon] = useState(initialAddon);
   const [coupon, setCoupon] = useState('');
@@ -34,12 +36,10 @@ export default function BuyTemplate() {
   const [payingOnline, setPayingOnline] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
 
-  // Pricing calculations matching Balcony reference
-  const originalPrice = 3499;
-  const baseDiscountPrice = 1749.5;
+  const basePrice = planCfg.priceInr;
   const addonCost = guestAddon === '50' ? 249 : guestAddon === '500' ? 1499 : 0;
   const couponDiscount = couponApplied ? 150 : 0;
-  const finalTotal = Math.max(0, baseDiscountPrice + addonCost - couponDiscount);
+  const finalTotal = Math.max(0, basePrice + addonCost - couponDiscount);
 
   const handleApplyCoupon = (e) => {
     e.preventDefault();
@@ -88,7 +88,7 @@ export default function BuyTemplate() {
           <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-gray-600">
             <span className="inline-flex items-center gap-1.5">
               <Clock size={15} className="text-[#B69A70]" />
-              <span>Valid 6 months</span>
+              <span>Valid {planCfg.windowMonths} months</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Edit3 size={15} className="text-[#B69A70]" />
@@ -133,16 +133,16 @@ export default function BuyTemplate() {
                 </div>
                 <div className="flex items-start gap-2.5">
                   <span className="text-[#B69A70] font-bold text-base leading-none">✓</span>
-                  <span>{siteConfig.namedLinksIncluded} named links for your closest families</span>
+                  <span>{planCfg.namedLinks} named {planCfg.namedLinks === 1 ? 'link' : 'links'} for your closest families</span>
                 </div>
                 <div className="flex items-start gap-2.5">
                   <span className="text-[#B69A70] font-bold text-base leading-none">✓</span>
-                  <span>{siteConfig.liveUpdatesIncluded} live updates included</span>
+                  <span>{planCfg.liveUpdates === 'unlimited' ? 'Unlimited live updates' : `${planCfg.liveUpdates} live ${planCfg.liveUpdates === 1 ? 'update' : 'updates'} included`}</span>
                 </div>
               </div>
 
               <p className="text-xs text-gray-400 mt-6 pt-5 border-t border-gray-100 leading-relaxed">
-                Live updates valid for {siteConfig.updateWindowMonths} months from publishing — edit and push changes live anytime without resending.
+                Live updates valid for {planCfg.windowMonths} months from publishing — edit and push changes live anytime without resending.
               </p>
             </div>
           </div>
@@ -167,10 +167,10 @@ export default function BuyTemplate() {
                   </div>
                   <div>
                     <h4 className="font-heading text-base font-bold text-gray-900 leading-tight">
-                      {templateDisplayName}
+                      {templateDisplayName} · {planCfg.name}
                     </h4>
                     <p className="text-xs text-gray-400">
-                      Invitation • valid 6 months
+                      Invitation • valid {planCfg.windowMonths} months
                     </p>
                   </div>
                 </div>
@@ -179,14 +179,13 @@ export default function BuyTemplate() {
               {/* Line Items */}
               <div className="space-y-2.5 text-xs">
                 <div className="flex items-center justify-between text-gray-700">
-                  <span>Invitation</span>
+                  <span>{planCfg.name} Plan</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-gray-400 line-through">₹3,499</span>
-                    <span className="font-semibold text-gray-900">₹1,749.50</span>
+                    <span className="font-semibold text-gray-900">{planCfg.priceDisplay}</span>
                   </div>
                 </div>
                 <div className="flex items-center justify-between text-gray-700">
-                  <span>{siteConfig.namedLinksIncluded} named links</span>
+                  <span>{planCfg.namedLinks} named {planCfg.namedLinks === 1 ? 'link' : 'links'}</span>
                   <span className="font-semibold text-emerald-600">Included</span>
                 </div>
                 <div className="flex items-center justify-between text-gray-700">
@@ -233,7 +232,7 @@ export default function BuyTemplate() {
                       <span className="font-semibold text-gray-700">₹0</span>
                     </div>
                     <p className="text-[11px] text-gray-400 pl-5">
-                      Keep the 5 named guests that come with your invitation.
+                      Keep the {planCfg.namedLinks} named {planCfg.namedLinks === 1 ? 'guest link' : 'guest links'} that come with {planCfg.name}.
                     </p>
                   </label>
 
@@ -320,16 +319,10 @@ export default function BuyTemplate() {
                 )}
               </div>
 
-              {/* Total Row */}
               <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-gray-800">TOTAL</span>
-                  <span className="text-[10px] font-bold text-[#512D38] bg-[#512D38]/10 border border-[#512D38]/20 px-2 py-0.5 rounded-full">
-                    50% OFF
-                  </span>
-                </div>
+                <span className="text-xs font-bold text-gray-800">TOTAL</span>
                 <span className="font-heading text-2xl font-bold text-gray-900">
-                  ₹{finalTotal.toFixed(2)}
+                  ₹{finalTotal.toLocaleString('en-IN')}
                 </span>
               </div>
 
@@ -340,7 +333,7 @@ export default function BuyTemplate() {
                 onClick={handleBuyAndEdit}
                 className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#512D38] via-[#6B3D4A] to-[#8C3A50] hover:from-[#3E212A] hover:to-[#732F42] text-white font-semibold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 border border-[#B69A70]/30"
               >
-                <span>Buy & keep editing - ₹{finalTotal.toFixed(2)}</span>
+                <span>Buy &amp; keep editing - ₹{finalTotal.toLocaleString('en-IN')}</span>
               </button>
 
               {/* Razorpay Trust Badge */}
@@ -358,7 +351,7 @@ export default function BuyTemplate() {
         isOpen={showPaymentModal}
         onClose={() => setShowPaymentModal(false)}
         amount={finalTotal}
-        packageId={guestAddon === '500' ? 'luxury' : guestAddon === '50' ? 'signature' : 'starter'}
+        packageId={planCfg.id}
         templateName={templateDisplayName}
         onPaymentSuccess={() => navigate('/dashboard?payment=success')}
       />

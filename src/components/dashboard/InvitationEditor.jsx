@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef, useTransition } from 'react';
 import dynamic from 'next/dynamic';
+import NextImage from 'next/image';
 import {
   ChevronRight, ChevronLeft, Check, Save, AlertCircle, Plus, Trash2,
   Copy, MessageCircle, Music, Image as ImageIcon, Users, Heart, MapPin,
@@ -104,7 +105,7 @@ const STEPS = [
 function cls(...args) { return args.filter(Boolean).join(' '); }
 
 function newEvent() {
-  return { id: crypto.randomUUID(), name: '', date: '', time: '', venue: '', maps_url: '' };
+  return { id: crypto.randomUUID(), name: '', name_hi: '', date: '', time: '', venue: '', maps_url: '' };
 }
 
 function WhatsAppBtn({ href }) {
@@ -133,7 +134,11 @@ function CopyBtn({ text }) {
 // ─── Step components ──────────────────────────────────────────────────────────
 
 function StepCouple({ data, onChange }) {
-  const currentTemplate = data.template_id || 'mor-pankh';
+  const rawTemplate = data.template_id || 'mor-pankh';
+  const currentTemplate = rawTemplate === 'shahi-rajwada' ? 'rajwada-sandhya' : rawTemplate;
+  const hindi = data.hindi || {};
+  const updateHindi = (field, value) =>
+    onChange({ ...data, hindi: { ...hindi, [field]: value } });
 
   return (
     <div className="space-y-6">
@@ -153,7 +158,7 @@ function StepCouple({ data, onChange }) {
             }`}
           >
             <div className="relative w-14 h-14 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
-              <Image
+              <NextImage
                 src="/templates/mor-pankh/cover.webp"
                 alt="Mor Pankh"
                 fill
@@ -174,17 +179,17 @@ function StepCouple({ data, onChange }) {
 
           <button
             type="button"
-            onClick={() => onChange({ ...data, template_id: 'shahi-rajwada' })}
+            onClick={() => onChange({ ...data, template_id: 'rajwada-sandhya' })}
             className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-all ${
-              currentTemplate === 'shahi-rajwada'
+              currentTemplate === 'rajwada-sandhya'
                 ? 'border-[#5A0E24] bg-[#5A0E24]/5 ring-1 ring-[#5A0E24]'
                 : 'border-stone-200 bg-white hover:border-stone-300'
             }`}
           >
             <div className="relative w-14 h-14 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
-              <Image
+              <NextImage
                 src="/templates/shahi-rajwada/hero-mandap.webp"
-                alt="Shahi Rajwada"
+                alt="Rajwada Sandhya"
                 fill
                 sizes="56px"
                 className="object-cover"
@@ -192,8 +197,8 @@ function StepCouple({ data, onChange }) {
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-sm font-semibold text-[#5A0E24]">Shahi Rajwada</span>
-                {currentTemplate === 'shahi-rajwada' && (
+                <span className="text-sm font-semibold text-[#5A0E24]">Rajwada Sandhya</span>
+                {currentTemplate === 'rajwada-sandhya' && (
                   <Check className="w-3.5 h-3.5 text-[#5A0E24]" />
                 )}
               </div>
@@ -236,6 +241,67 @@ function StepCouple({ data, onChange }) {
         />
       </label>
 
+      {/* Optional Hindi Content (EN | हिं toggle on live invite) */}
+      <details className="rounded-sm border border-amber-200/80 bg-amber-50/40 p-4">
+        <summary className="cursor-pointer select-none text-xs font-semibold uppercase tracking-wider text-[#6B2D2D]">
+          Hindi Version — हिन्दी पाठ (Optional, EN | हिं Toggle)
+        </summary>
+        <p className="mt-1.5 text-xs text-stone-500">
+          Guests can switch between EN and हिं on the invitation. Any empty Hindi field falls back to English automatically.
+        </p>
+        <div className="mt-4 space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-stone-600">Bride&apos;s name (हिन्दी)</span>
+              <input
+                type="text" maxLength={80} value={hindi.bride_name || ''}
+                onChange={e => updateHindi('bride_name', e.target.value)}
+                placeholder="अनन्या"
+                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-stone-600">Groom&apos;s name (हिन्दी)</span>
+              <input
+                type="text" maxLength={80} value={hindi.groom_name || ''}
+                onChange={e => updateHindi('groom_name', e.target.value)}
+                placeholder="कबीर"
+                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+              />
+            </label>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-stone-600">Venue name (हिन्दी)</span>
+              <input
+                type="text" maxLength={150} value={hindi.venue_name || ''}
+                onChange={e => updateHindi('venue_name', e.target.value)}
+                placeholder="राजमहल गार्डन्स, जयपुर"
+                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-stone-600">Shloka / blessing (हिन्दी)</span>
+              <input
+                type="text" maxLength={240} value={hindi.shloka || ''}
+                onChange={e => updateHindi('shloka', e.target.value)}
+                placeholder="॥ श्री गणेशाय नमः ॥ वक्रतुण्ड महाकाय..."
+                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+              />
+            </label>
+          </div>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-stone-600">Family welcome note (हिन्दी, max 600 chars)</span>
+            <textarea
+              maxLength={600} rows={3} value={hindi.family_note || ''}
+              onChange={e => updateHindi('family_note', e.target.value)}
+              placeholder="ईश्वर की असीम कृपा और बड़ों के आशीर्वाद से हम आपको सपरिवार इस शुभ विवाह उत्सव में सादर आमंत्रित करते हैं।"
+              className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none resize-none"
+            />
+          </label>
+        </div>
+      </details>
+
       {/* Primary Venue & Rich Family/Travel/Footer Details */}
       <details className="rounded-sm border border-stone-200 bg-stone-50/70 p-4">
         <summary className="cursor-pointer select-none text-xs font-semibold uppercase tracking-wider text-[#0E4D4F]">
@@ -274,15 +340,15 @@ function StepCouple({ data, onChange }) {
 
           <div className="grid gap-3 sm:grid-cols-2">
             {[
-              ['groomFullName', "Groom's full formal name", 'Chi. Aarav Sharma'],
+              ['groomFullName', "Groom's full formal name", 'Chi. Kabir Sharma'],
               ['brideFullName', "Bride's full formal name", 'Sau. Ka. Ananya Mehta'],
               ['groomParents', "Groom's parents", 'Sunita & Rajesh Sharma'],
               ['brideParents', "Bride's parents", 'Kavita & Vikram Mehta'],
               ['groomGrandparents', "Groom's grandparents", 'Smt. Kamala Devi & Shri Harihar Sharma'],
               ['brideGrandparents', "Bride's grandparents", 'Smt. Meenakshi & Shri Devendra Mehta'],
               ['rsvpDeadline', 'RSVP deadline', '30 November 2026'],
-              ['hashtag', 'Couple hashtag', '#AaravWedsAnanya'],
-              ['instagram', 'Instagram handle', '@aaravwedsananya'],
+              ['hashtag', 'Couple hashtag', '#KabirWedsAnanya'],
+              ['instagram', 'Instagram handle', '@kabirwedsananya'],
               ['contactNumber', 'Family contact number', '+91 98290 00108'],
             ].map(([key, label, ph]) => {
               const detailsObj = data.mor_pankh_details || {};
@@ -374,6 +440,13 @@ function StepEvents({ data, onChange }) {
               <input type="text" maxLength={60} value={ev.name}
                 onChange={e => update(idx, 'name', e.target.value)}
                 placeholder="e.g. Pheras & Vivaah"
+                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm focus:border-[#0E4D4F] focus:outline-none" />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-[11px] font-medium text-stone-500">Event name in Hindi (optional)</span>
+              <input type="text" maxLength={80} value={ev.name_hi || ''}
+                onChange={e => update(idx, 'name_hi', e.target.value)}
+                placeholder="उदा. फेरे एवं विवाह"
                 className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm focus:border-[#0E4D4F] focus:outline-none" />
             </label>
             <label className="flex flex-col gap-1">
@@ -592,6 +665,7 @@ function StepGuests({ invitationId, initialGuests, config, extraLinks, onAddonBo
   const [addError, setAddError] = useState('');
   const [buyingPack, setBuyingPack] = useState(false);
   const [deleting, setDeleting] = useState(null);
+  const [waLang, setWaLang] = useState('en');
   const csvRef = useRef(null);
   const [csvError, setCsvError] = useState('');
 
@@ -627,8 +701,8 @@ function StepGuests({ invitationId, initialGuests, config, extraLinks, onAddonBo
     const rows = hasHeader ? lines.slice(1) : lines;
     let added = 0;
     for (const row of rows) {
-      if (guests.length + added >= config.namedLinksIncluded) {
-        setCsvError(`Only ${config.namedLinksIncluded} named links allowed; added first ${added}.`);
+      if (guests.length + added >= totalAllowed) {
+        setCsvError(`Only ${totalAllowed} named links allowed on your plan; added first ${added}.`);
         break;
       }
       const cols = row.split(',').map(c => c.replace(/"/g, '').trim());
@@ -727,13 +801,33 @@ function StepGuests({ invitationId, initialGuests, config, extraLinks, onAddonBo
           No guests added yet.
         </div>
       ) : (
-        <div className="divide-y divide-stone-100 rounded-sm border border-stone-200">
-          {guests.map(guest => {
-            const link = `${domain}/n/${guest.slug}`;
-            const waText = encodeURIComponent(
-              `You're invited! 🎉 Open your personalised wedding invitation from ${link}`
-            );
-            const waHref = `https://wa.me/?text=${waText}`;
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2 rounded-sm border border-stone-200 bg-stone-50/70 px-3 py-2 text-xs text-stone-600">
+            <span>WhatsApp share message language:</span>
+            <div className="inline-flex rounded border border-stone-300 bg-white p-0.5">
+              <button
+                type="button"
+                onClick={() => setWaLang('en')}
+                className={cls('px-2.5 py-0.5 rounded-sm font-medium transition', waLang === 'en' ? 'bg-[#0E4D4F] text-white' : 'text-stone-600 hover:bg-stone-100')}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                onClick={() => setWaLang('hi')}
+                className={cls('px-2.5 py-0.5 rounded-sm font-medium transition', waLang === 'hi' ? 'bg-[#0E4D4F] text-white' : 'text-stone-600 hover:bg-stone-100')}
+              >
+                हिन्दी
+              </button>
+            </div>
+          </div>
+          <div className="divide-y divide-stone-100 rounded-sm border border-stone-200">
+            {guests.map(guest => {
+              const link = `${domain}/n/${guest.slug}`;
+              const message = waLang === 'hi'
+                ? `सप्रेम नमस्ते ${guest.display_name}! हमारे विवाह उत्सव में आप सपरिवार सादर आमंत्रित हैं। अपना व्यक्तिगत निमंत्रण पत्र यहाँ देखें: ${link}`
+                : `Namaste ${guest.display_name}! You are warmly invited to our wedding celebrations. Open your personal invitation here: ${link}`;
+              const waHref = `https://wa.me/?text=${encodeURIComponent(message)}`;
             return (
               <div key={guest.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <div className="flex-1 min-w-0">
@@ -755,6 +849,7 @@ function StepGuests({ invitationId, initialGuests, config, extraLinks, onAddonBo
               </div>
             );
           })}
+          </div>
         </div>
       )}
     </div>
@@ -842,18 +937,20 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
   }
 
   const updatesUsed = publishState.live_updates_used || 0;
-  const totalUpdatesAllowed = config.liveUpdatesIncluded + extraUpdates;
-  const updatesLeft = Math.max(0, totalUpdatesAllowed - updatesUsed);
+  const isUnlimitedUpdates = Boolean(config.isUnlimitedUpdates);
+  const totalUpdatesAllowed = isUnlimitedUpdates ? Infinity : (config.liveUpdatesIncluded + extraUpdates);
+  const updatesLeft = isUnlimitedUpdates ? null : Math.max(0, totalUpdatesAllowed - updatesUsed);
   const windowOpen = !publishState.edit_window_ends_at || new Date(publishState.edit_window_ends_at) > new Date();
-  const canUpdateLive = publishState.status === 'published' && updatesLeft > 0 && windowOpen && !invitation.editing_locked;
+  const canUpdateLive = publishState.status === 'published' && (isUnlimitedUpdates || updatesLeft > 0) && windowOpen && !invitation.editing_locked;
 
   const isPublished = publishState.status === 'published';
 
   // Build preview props from draft data (matches MorPankhInvitation content prop)
   const previewContent = {
     brideName: data.bride_name || 'Ananya',
-    groomName: data.groom_name || 'Aarav',
+    groomName: data.groom_name || 'Kabir',
     familyNote: data.family_note || '',
+    hindi: data.hindi || null,
     weddingDate: data.wedding_date || '2026-12-14',
     venue: data.venue_name || undefined,
     address: data.venue_address || undefined,
@@ -864,7 +961,7 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
     musicChoice: data.music_choice || undefined,
     musicMeta: data.music_meta || undefined,
     morPankhDetails: data.mor_pankh_details || undefined,
-    template_slug: data.template_id || 'mor-pankh',
+    template_slug: data.template_id === 'shahi-rajwada' ? 'rajwada-sandhya' : (data.template_id || 'mor-pankh'),
   };
 
   return (
@@ -999,7 +1096,10 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
                       <Globe className="h-3 w-3" /> View live
                     </a>
                     <span className="text-xs text-stone-500">
-                      {updatesLeft} live update{updatesLeft !== 1 ? 's' : ''} remaining
+                      {config.planName ? `${config.planName} Plan · ` : ''}
+                      {isUnlimitedUpdates
+                        ? 'Unlimited live updates'
+                        : `${updatesLeft} live update${updatesLeft !== 1 ? 's' : ''} remaining`}
                     </span>
                   </div>
                 ) : (
@@ -1028,7 +1128,7 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
                       {updating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                       Update live
                     </button>
-                    {updatesLeft === 0 && (config.updatesPacks || []).map((pack) => (
+                    {!isUnlimitedUpdates && updatesLeft === 0 && (config.updatesPacks || []).map((pack) => (
                       <button
                         key={pack.id}
                         type="button"
@@ -1077,7 +1177,7 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
               <span className="text-xs font-medium text-stone-500">Live preview</span>
             </div>
             <div className="p-2 scale-[0.6] origin-top-left w-[167%] pointer-events-none">
-              {data.template_id === 'shahi-rajwada' ? (
+              {(data.template_id === 'rajwada-sandhya' || data.template_id === 'shahi-rajwada') ? (
                 <ShahiRajwadaTemplate content={previewContent} isPreview />
               ) : (
                 <MorPankhInvitation content={previewContent} isPreview />

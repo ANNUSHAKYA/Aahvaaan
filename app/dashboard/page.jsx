@@ -18,7 +18,7 @@ export default async function DashboardPage() {
   // Fetch all invitations for this user
   const { data: invitations } = await supabase
     .from('invitations')
-    .select('id, slug, status, couple_names, wedding_date, live_updates_used, edit_window_ends_at, published_at, created_at')
+    .select('id, slug, status, plan, extra_live_updates, couple_names, wedding_date, live_updates_used, edit_window_ends_at, published_at, created_at')
     .eq('owner_id', user.id)
     .order('created_at', { ascending: false });
 

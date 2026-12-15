@@ -1,6 +1,6 @@
 import { Link } from '../lib/router-compat';
-import { Instagram, Mail, ArrowUp } from 'lucide-react';
-import siteConfig from '../../lib/siteConfig';
+import { Instagram, Mail, ArrowUp, MessageCircle } from 'lucide-react';
+import siteConfig, { getWhatsAppUrl } from '../../lib/siteConfig';
 import { useAuth } from '../context/AuthContext';
 
 export default function Footer() {
@@ -18,8 +18,11 @@ export default function Footer() {
           {/* Brand & Description (2 cols) */}
           <div className="md:col-span-2 space-y-4">
             <Link to="/" className="inline-block">
-              <span className="font-heading text-3xl font-bold text-white tracking-tight">
+              <span className="font-heading text-3xl font-bold text-white tracking-tight block">
                 Aahvaaan
+              </span>
+              <span className="text-[11px] uppercase tracking-[0.22em] text-gold-light block mt-0.5">
+                by {siteConfig.businessName}
               </span>
             </Link>
 
@@ -27,13 +30,22 @@ export default function Footer() {
               {siteConfig.tagline}
             </p>
 
-            <div className="pt-1">
+            <div className="pt-1 space-y-1.5">
               <a
                 href={`mailto:${siteConfig.email}`}
-                className="inline-flex items-center gap-2 text-xs text-white/70 hover:text-gold transition-colors"
+                className="inline-flex items-center gap-2 text-xs text-white/75 hover:text-gold transition-colors block"
               >
                 <Mail size={14} className="text-gold-light" />
                 <span>{siteConfig.email}</span>
+              </a>
+              <a
+                href={getWhatsAppUrl("Hi, I'd like to know more about Aahvaaan")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-xs text-white/75 hover:text-gold transition-colors block"
+              >
+                <MessageCircle size={14} className="text-emerald-400" />
+                <span>WhatsApp +{siteConfig.whatsappNumber}</span>
               </a>
             </div>
 
@@ -159,7 +171,7 @@ export default function Footer() {
 
         {/* Bottom Bar: Copyright & Back to Top */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
-          <p>© {currentYear} Aahvaaan. All rights reserved.</p>
+          <p>© {currentYear} Aahvaaan · {siteConfig.businessName}. All rights reserved.</p>
 
           <button
             type="button"

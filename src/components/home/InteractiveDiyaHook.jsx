@@ -242,10 +242,10 @@ export default function InteractiveDiyaHook() {
                   </button>
 
                   <Link
-                    to="/templates/mor-pankh"
+                    to="/demo"
                     className="min-h-[44px] inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-wine to-[#8C3A50] hover:brightness-110 text-white text-xs font-semibold shadow-md border border-[#B69A70]/50 transition-all active:scale-95"
                   >
-                    <span>Experience Mor Pankh Live</span>
+                    <span>Open live demo</span>
                     <ArrowRight size={13} />
                   </Link>
                 </div>

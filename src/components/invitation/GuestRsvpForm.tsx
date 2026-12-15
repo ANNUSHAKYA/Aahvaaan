@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Calendar, Check, Heart, Loader2, Lock, AlertCircle } from 'lucide-react';
+import { Calendar, Check, Heart, Loader2, Lock, AlertCircle, Info } from 'lucide-react';
 import type { PublicInvitation } from '@/lib/invitations/public';
+import { useInviteLanguage } from './shared/InviteLanguageContext';
 
 const MEAL_OPTIONS = [
   '',
@@ -19,11 +20,15 @@ export default function GuestRsvpForm({
   invitation,
   variant = 'default',
   rsvpDeadline,
+  demoMode = false,
 }: {
   invitation: PublicInvitation;
   variant?: 'default' | 'mor-pankh';
   rsvpDeadline?: string;
+  demoMode?: boolean;
 }) {
+  const { lang } = useInviteLanguage();
+  const isHindi = lang === 'hi';
   const isNamedGuest = Boolean(invitation.guest);
   const maxParty = invitation.guest?.max_party_size || 10;
   const fallbackEvents = [
@@ -119,6 +124,11 @@ export default function GuestRsvpForm({
       }
     }
 
+    if (demoMode) {
+      setSubmitted({ isUpdate: false });
+      return;
+    }
+
     setSubmitting(true);
     try {
       const res = await fetch('/api/rsvp', {
@@ -152,37 +162,69 @@ export default function GuestRsvpForm({
     }
   }
 
+  const demoIcsHref = `data:text/calendar;charset=utf-8,${encodeURIComponent(
+    [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Aahvaaan//Demo//EN',
+      'BEGIN:VEVENT',
+      'DTSTART;TZID=Asia/Kolkata:20261214T163000',
+      'DTEND;TZID=Asia/Kolkata:20261214T230000',
+      `SUMMARY:${invitation.bride_name} & ${invitation.groom_name} Wedding`,
+      `LOCATION:${invitation.venue_name}`,
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n')
+  )}`;
+  const calendarHref = demoMode
+    ? demoIcsHref
+    : `/api/ics/${encodeURIComponent(invitation.slug)}?event=0`;
+
   if (submitted && variant === 'mor-pankh') {
     return (
       <div className="mx-auto max-w-md text-center py-4">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#0E4D4F] text-[#E3D3AE] shadow-md">
           <Check size={22} />
         </div>
-        <h3 className="font-serif text-3xl font-semibold text-[#0E4D4F]">
-          {submitted.isUpdate ? 'Your RSVP is updated' : 'Thank You for Replying'}
+        <h3 className={`text-3xl font-semibold text-[#0E4D4F] ${isHindi ? 'font-hindi' : 'font-serif'}`}>
+          {demoMode
+            ? isHindi
+              ? 'यह एक लाइव डेमो है'
+              : 'This is a demo'
+            : submitted.isUpdate
+              ? isHindi
+                ? 'आपका उत्तर अपडेट हो गया है'
+                : 'Your RSVP is updated'
+              : isHindi
+                ? 'उत्तर देने के लिए धन्यवाद'
+                : 'Thank You for Replying'}
         </h3>
         <p className="mt-2 font-body text-[15px] leading-relaxed text-[#4E4239]">
-          {attending
-            ? `We look forward to celebrating with you${partySize > 1 ? ` (party of ${partySize})` : ''}.`
-            : 'Thank you for letting us know. Your blessings mean the world to us.'}
+          {demoMode
+            ? isHindi
+              ? 'यह एक डेमो निमंत्रण है — कोई भी उत्तर सहेजा नहीं गया।'
+              : 'This is a demo — no RSVP was saved to the database.'
+            : attending
+              ? `We look forward to celebrating with you${partySize > 1 ? ` (party of ${partySize})` : ''}.`
+              : 'Thank you for letting us know. Your blessings mean the world to us.'}
         </p>
 
         <div className="mt-6 flex flex-col gap-3">
           <a
-            href={`/api/ics/${encodeURIComponent(invitation.slug)}?event=0`}
-            download
+            href={calendarHref}
+            download={demoMode ? 'ananya-kabir-demo.ics' : true}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0E4D4F] px-6 py-2.5 text-xs font-semibold uppercase tracking-widest text-[#FAF7F2] transition hover:bg-[#093839] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B69A70]"
           >
             <Calendar size={15} />
-            Add to calendar
+            {isHindi ? 'कैलेंडर में जोड़ें' : 'Add to calendar'}
           </a>
-          {isNamedGuest && (
+          {(isNamedGuest || demoMode) && (
             <button
               type="button"
               onClick={() => setSubmitted(null)}
               className="text-xs font-medium text-[#0E4D4F] underline underline-offset-4 hover:opacity-80"
             >
-              Update my reply
+              {demoMode ? 'Reset demo form' : 'Update my reply'}
             </button>
           )}
         </div>
@@ -193,6 +235,14 @@ export default function GuestRsvpForm({
   if (variant === 'mor-pankh') {
     return (
       <form onSubmit={handleSubmit} className="mx-auto max-w-md space-y-4 text-left">
+        {demoMode && (
+          <div className="flex items-start gap-2 rounded-xl border border-[#C8A253]/70 bg-[#FAF7F2] px-3 py-2 text-xs text-[#0E4D4F]">
+            <Info size={15} className="mt-0.5 shrink-0 text-[#8E6F3E]" />
+            <span>
+              <strong>Demo Mode:</strong> Try filling this out — submits nothing to the server.
+            </span>
+          </div>
+        )}
         {/* Honeypot field */}
         <div className="hidden" aria-hidden="true">
           <label>
@@ -363,32 +413,42 @@ export default function GuestRsvpForm({
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#0E4D4F] text-[#B69A70]">
           <Check size={24} />
         </div>
-        <h3 className="font-serif text-2xl font-semibold text-[#0E4D4F]">
-          {submitted.isUpdate ? 'Your RSVP is updated' : 'Thank you for replying'}
+        <h3 className={`text-2xl font-semibold text-[#0E4D4F] ${isHindi ? 'font-hindi' : 'font-serif'}`}>
+          {demoMode
+            ? isHindi
+              ? 'यह एक लाइव डेमो है'
+              : 'This is a demo'
+            : submitted.isUpdate
+              ? 'Your RSVP is updated'
+              : 'Thank you for replying'}
         </h3>
         <p className="mt-2 text-[15px] leading-relaxed text-stone-600">
-          {attending
-            ? `We look forward to celebrating with you${partySize > 1 ? ` (party of ${partySize})` : ''}.`
-            : 'Thank you for letting us know. You will be missed at the celebrations.'}
+          {demoMode
+            ? isHindi
+              ? 'यह एक डेमो निमंत्रण है — कोई भी उत्तर सहेजा नहीं गया।'
+              : 'This is a demo — no RSVP was saved to the database.'
+            : attending
+              ? `We look forward to celebrating with you${partySize > 1 ? ` (party of ${partySize})` : ''}.`
+              : 'Thank you for letting us know. You will be missed at the celebrations.'}
         </p>
 
         <div className="mt-6 flex flex-col gap-3">
           <a
-            href={`/api/ics/${encodeURIComponent(invitation.slug)}?event=0`}
-            download
+            href={calendarHref}
+            download={demoMode ? 'ananya-kabir-demo.ics' : true}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0E4D4F] px-6 py-2.5 text-xs font-semibold uppercase tracking-widest text-[#FAF7F2] transition hover:bg-[#093839] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B69A70]"
           >
             <Calendar size={15} />
-            Add to calendar
+            {isHindi ? 'कैलेंडर में जोड़ें' : 'Add to calendar'}
           </a>
 
-          {isNamedGuest && (
+          {(isNamedGuest || demoMode) && (
             <button
               type="button"
               onClick={() => setSubmitted(null)}
               className="text-xs font-medium text-[#0E4D4F] underline underline-offset-4 hover:opacity-80"
             >
-              Update my reply
+              {demoMode ? 'Reset demo form' : 'Update my reply'}
             </button>
           )}
         </div>
@@ -402,11 +462,13 @@ export default function GuestRsvpForm({
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#96752d]">
           RSVP
         </p>
-        <h2 className="mt-1 font-serif text-3xl text-[#0E4D4F]">
-          Kindly Reply
+        <h2 className={`mt-1 text-3xl text-[#0E4D4F] ${isHindi ? 'font-hindi' : 'font-serif'}`}>
+          {isHindi ? 'कृपया उत्तर दें' : 'Kindly Reply'}
         </h2>
         <p className="mt-1.5 text-[15px] text-stone-600">
-          Let {invitation.bride_name} &amp; {invitation.groom_name} know if you can join.
+          {demoMode
+            ? 'This is a demo RSVP — submitting shows confirmation without saving to any database.'
+            : `Let ${invitation.bride_name} & ${invitation.groom_name} know if you can join.`}
         </p>
       </div>
 

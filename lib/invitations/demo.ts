@@ -1,0 +1,108 @@
+import type { PublicInvitation } from './public';
+import { resolveTemplateSlug } from '@/lib/templates';
+
+export const DEMO_GALLERY_IMAGES = [
+  '/hero-couple.webp',
+  '/invitation-frame.webp',
+  '/templates/shahi-rajwada/hero-mandap.webp',
+  '/templates/shahi-rajwada/courtyard.webp',
+  '/templates/shahi-rajwada/card-haldi.webp',
+  '/templates/shahi-rajwada/card-sangeet.webp',
+];
+
+export function buildDemoInvitation(templateSlug?: string | null): PublicInvitation & { is_demo: true } {
+  const canonicalSlug = resolveTemplateSlug(templateSlug);
+
+  return {
+    id: `demo-${canonicalSlug}`,
+    slug: 'demo',
+    status: 'published',
+    bride_name: 'Ananya',
+    groom_name: 'Kabir',
+    wedding_date: '2026-12-14',
+    events: [
+      {
+        id: 'demo-haldi',
+        name: 'Haldi',
+        name_hi: 'हल्दी समारोह',
+        date: '2026-12-12',
+        fullDate: 'Saturday, 12 December 2026',
+        time: '10:30 AM IST',
+        venue: 'Courtyard Lawns, Rajmahal Gardens, Jaipur (sample)',
+        maps_url: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
+        note: 'A Splash of Love · Golden turmeric blessings & flower showers',
+        attire: 'Marigold Yellow & Ivory',
+        icon: '✨',
+      },
+      {
+        id: 'demo-sangeet',
+        name: 'Sangeet',
+        name_hi: 'संगीत संध्या',
+        date: '2026-12-13',
+        fullDate: 'Sunday, 13 December 2026',
+        time: '7:00 PM IST',
+        venue: 'Diwan Pavilion, Rajmahal Gardens, Jaipur (sample)',
+        maps_url: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
+        note: 'Music Brings Us Closer · Family dances & shehnai melodies',
+        attire: 'Jewel-Toned Indo-Western',
+        icon: '🎶',
+      },
+      {
+        id: 'demo-vivaah',
+        name: 'Vivaah / Phere',
+        name_hi: 'शुभ विवाह एवं फेरे',
+        date: '2026-12-14',
+        fullDate: 'Monday, 14 December 2026',
+        time: '4:30 PM (Baraat) · 7:15 PM (Phere)',
+        venue: 'Surya Mandap, Rajmahal Gardens, Jaipur (sample)',
+        maps_url: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
+        note: 'Two Souls · Seven Promises · A Lifetime Together',
+        attire: 'Traditional Royal Heritage Attire',
+        icon: '🔥',
+      },
+    ],
+    venue_name: 'Rajmahal Gardens, Jaipur (sample)',
+    venue_address: 'Bhawani Singh Road, Jaipur, Rajasthan 302005 (sample)',
+    maps_url: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
+    photos: DEMO_GALLERY_IMAGES,
+    music_choice: 'shehnai-royal',
+    music_meta: {
+      source: 'library',
+      track_id: 'shehnai-royal',
+      title: 'Royal Shehnai & Sitar',
+      artist: 'Aahvaaan Ensemble',
+      audio_url: '/templates/mor-pankh/media/music.mp3',
+    },
+    family_note:
+      'With joyous hearts and the blessings of our elders, we invite you to celebrate the wedding of Ananya & Kabir.',
+    hindi: {
+      bride_name: 'अनन्या',
+      groom_name: 'कबीर',
+      shloka: '॥ वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ॥',
+      family_note:
+        'बड़ों के आशीर्वाद और स्नेहपूर्ण हृदयों के साथ, हम आपको अनन्या और कबीर के शुभ विवाह समारोह में सपरिवार सादर आमंत्रित करते हैं।',
+      venue_name: 'राजमहल गार्डन्स, जयपुर (नमूना)',
+    },
+    published_at: null,
+    guest: {
+      id: 'demo-sharma-family',
+      display_name: 'Sharma Family',
+      slug: 'sharma-family-demo',
+      max_party_size: 6,
+    },
+    template_slug: canonicalSlug,
+    mor_pankh_details: {
+      groomFullName: 'Chi. Kabir Sharma',
+      brideFullName: 'Sau. Ka. Ananya Mehta',
+      groomParents: 'Mrs. Sunita & Mr. Rajesh Sharma',
+      brideParents: 'Mrs. Kavita & Mr. Vikram Mehta',
+      hashtag: '#AnanyaWedsKabir',
+      instagram: '@ananyawedskabir',
+      contactNumber: '+91 98290 00108',
+      hostedBy: 'Sharma & Mehta families',
+      rsvpDeadline: '30 November 2026',
+    },
+    is_sample: true,
+    is_demo: true,
+  };
+}
