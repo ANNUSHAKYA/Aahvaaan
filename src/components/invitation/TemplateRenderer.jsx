@@ -1,6 +1,7 @@
 import React from 'react';
 import MorPankhInvitation from './templates/MorPankhInvitation';
 import ShahiRajwadaTemplate from '../templates/shahi-rajwada/ShahiRajwadaTemplate';
+import GulbahaarInvitation from './templates/gulbahaar/GulbahaarInvitation';
 import InvitationMotionShell from './shared/InvitationMotionShell';
 import { TEMPLATES, getTemplateTheme, resolveTemplateSlug } from '@/lib/templates';
 
@@ -66,6 +67,14 @@ export default function TemplateRenderer({
   const normalizedSlug = resolveTemplateSlug(templateSlug);
   const baseTheme = getTemplateTheme(normalizedSlug);
   const theme = template?.colors ? { ...baseTheme, colors: template.colors } : baseTheme;
+
+  if (normalizedSlug === 'gulbahaar') {
+    return (
+      <InvitationMotionShell theme={theme} isPreview={isPreview} showLangToggle={false}>
+        <GulbahaarInvitation content={content} guestName={guestName} isPreview={isPreview} />
+      </InvitationMotionShell>
+    );
+  }
 
   if (normalizedSlug === 'rajwada-sandhya') {
     return (

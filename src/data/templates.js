@@ -246,6 +246,64 @@ const templates = [
       ],
     },
   },
+  {
+    id: 'gulbahaar',
+    alias: 'gulbahaar',
+    aliases: ['gulbahaar'],
+    name: 'Gulbahaar',
+    subtitle: 'A palace rose garden invitation',
+    collection: 'The Royal Collection',
+    number: '№ 03',
+    category: 'Floral Palace',
+    styleTags: ['Floral', 'Royal'],
+    badge: 'New',
+    startingPrice,
+    priceDisplay: startingPriceLabel,
+    shortDescription: 'Carved doors open onto a palace rose garden at sunset.',
+    description:
+      'Your guest opens carved palace doors and walks into a rose garden at sunset. A silk scroll unrolls, elephants arrive with the date, a coin in the fountain brings a wish, and carved windows open onto each celebration.',
+    designDirection:
+      'Rani pink (#D11A66), deep wine (#6B0F3C), sunset gold (#F3CF83) and warm cream (#FFF8F0), with realistic palace, lake and garden scenes, bougainvillea and Hindi blessings.',
+    image: '/templates/gulbahaar/cover-landscape.webp',
+    portraitCover: '/templates/gulbahaar/cover.webp',
+    featured: true,
+    colorVariants: TEMPLATES.gulbahaar.colorVariants,
+    colors: [
+      { name: 'Rani Pink', hex: '#D11A66' },
+      { name: 'Deep Wine', hex: '#6B0F3C' },
+      { name: 'Sunset Gold', hex: '#F3CF83' },
+      { name: 'Warm Cream', hex: '#FFF8F0' },
+    ],
+    themeColors: TEMPLATES.gulbahaar.colors,
+    fonts: TEMPLATES.gulbahaar.fonts,
+    assets: TEMPLATES.gulbahaar.assets,
+    palette: {
+      raniPink: '#D11A66',
+      deepWine: '#6B0F3C',
+      sunsetGold: '#F3CF83',
+      warmCream: '#FFF8F0',
+    },
+    features: [
+      'Carved Palace Doors that Open onto a Rose Garden',
+      'Bilingual English & Hindi Switch',
+      'Silk Scroll with Both Families',
+      'Rolling Date Reveal with Elephants & Countdown',
+      'Coin-Toss Fountain with a Wish for the Couple',
+      'A Carved Window for Every Celebration',
+      'Seven Lamps, Seven Vows & a Flower Swing',
+      'Per-Event RSVP, Google Maps & Calendar (.ics)',
+    ],
+    get sampleData() {
+      return this.defaultData;
+    },
+    // The template brings its own sample events, photos, venue and music.
+    defaultData: {
+      bride: 'Ananya',
+      groom: 'Kabir',
+      weddingDate: '2027-02-28',
+      gallery: [],
+    },
+  },
 ];
 
 export { TEMPLATES, TEMPLATE_ALIASES, resolveTemplateSlug } from '@/lib/templates';
