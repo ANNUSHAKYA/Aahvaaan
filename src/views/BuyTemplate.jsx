@@ -5,7 +5,6 @@ import {
   ArrowLeft, Clock, Edit3, ShieldCheck, Check, Lock
 } from 'lucide-react';
 import templates from '../data/templates';
-import { initiatePayment } from '../utils/razorpay';
 import { useAuth } from '../context/AuthContext';
 import PaymentModal from '../components/payment/PaymentModal';
 import siteConfig, { getPlanConfig } from '../../lib/siteConfig';
@@ -26,7 +25,7 @@ export default function BuyTemplate() {
       ? 'Rose - Watercolor'
       : selectedTemplate.name;
 
-  const planParam = searchParams.get('plan') || 'signature';
+  const planParam = searchParams.get('plan') || searchParams.get('package') || 'signature';
   const planCfg = getPlanConfig(planParam);
   const initialAddon = searchParams.get('addon') || 'none';
   const [guestAddon, setGuestAddon] = useState(initialAddon);
@@ -53,6 +52,11 @@ export default function BuyTemplate() {
   };
 
   const handleBuyAndEdit = () => {
+    if (!user) {
+      const returnTo = `/buy/${selectedTemplate.id}?plan=${planCfg.id}`;
+      navigate(`/login?from=${encodeURIComponent(returnTo)}`);
+      return;
+    }
     setShowPaymentModal(true);
   };
 
@@ -339,21 +343,31 @@ export default function BuyTemplate() {
               {/* Razorpay Trust Badge */}
               <div className="flex items-center justify-center gap-1.5 text-[11px] text-gray-400 pt-1">
                 <Lock size={12} />
-                <span>Secure checkout - payments handled by PhonePe & Razorpay</span>
+                <span>Secure checkout powered by Razorpay · UPI, Cards &amp; NetBanking</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Modern Payment Options Modal (Matches Screenshot 1 & 2) */}
       <PaymentModal
         isOpen={showPaymentModal}
         onClose={() => setShowPaymentModal(false)}
         amount={finalTotal}
+        templateId={selectedTemplate.id}
         packageId={planCfg.id}
+        guestAddon={guestAddon}
+        couponCode={couponApplied ? coupon.trim().toUpperCase() : ''}
+        windowMonths={planCfg.windowMonths}
+        userEmail={user?.email || ''}
         templateName={templateDisplayName}
-        onPaymentSuccess={() => navigate('/dashboard?payment=success')}
+        onPaymentSuccess={(res) => {
+          if (res?.invitationId) {
+            navigate(`/dashboard/invitations/${res.invitationId}/edit?payment=success`);
+          } else {
+            navigate('/dashboard?payment=success');
+          }
+        }}
       />
     </div>
   );

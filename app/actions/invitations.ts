@@ -237,12 +237,13 @@ export async function publishInvitation(invitationId: string) {
   // Payment gate
   const paymentsEnabled = process.env.PAYMENTS_ENABLED === 'true';
   if (paymentsEnabled) {
-    // Check for a paid order
+    // Check for at least one paid order on this invitation
     const { data: order } = await supabase
       .from('orders')
       .select('status')
       .eq('invitation_id', invitationId)
       .eq('status', 'paid')
+      .limit(1)
       .maybeSingle();
     if (!order) return { error: 'Payment required before publishing.' };
   }

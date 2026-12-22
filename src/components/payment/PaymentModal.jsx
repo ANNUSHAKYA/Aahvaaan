@@ -1,42 +1,49 @@
+'use client';
+
 import { useState } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  X, Wallet, ChevronRight, AlertCircle, Plus, Copy,
-  Check, ArrowLeft, ShieldCheck, CreditCard, MessageCircle,
-  ExternalLink, Sparkles
+  X, ChevronRight, AlertCircle, Copy, Check, ArrowLeft,
+  ShieldCheck, CreditCard, MessageCircle, ExternalLink, Sparkles, Loader2
 } from 'lucide-react';
 import siteConfig, { getWhatsAppUrl } from '../../config/site.config';
-import { initiatePayment } from '../../utils/razorpay';
+import { launchRazorpayCheckout } from '@/lib/payments/razorpayClient';
 import supabase, { isSupabaseConfigured } from '../../lib/supabase';
 
 export default function PaymentModal({
   isOpen,
   onClose,
-  amount = 1749.50,
+  amount = 1749,
   invoiceId = null,
   invitationId = null,
+  templateId = 'mor-pankh',
   packageId = 'signature',
+  guestAddon = 'none',
+  couponCode = '',
+  windowMonths = 9,
+  userEmail = '',
   templateName = 'Mor Pankh',
   onPaymentSuccess = null,
 }) {
-  const [view, setView] = useState('options'); // 'options' | 'phonepe' | 'wallet_topup' | 'success'
+  const [view, setView] = useState('options'); // 'options' | 'phonepe' | 'success'
   const [copiedUpi, setCopiedUpi] = useState(false);
   const [utrNumber, setUtrNumber] = useState('');
   const [submittingUtr, setSubmittingUtr] = useState(false);
   const [utrError, setUtrError] = useState('');
   const [payingOnline, setPayingOnline] = useState(false);
+  const [rzpError, setRzpError] = useState('');
+  const [paidResult, setPaidResult] = useState(null);
 
-  // Generate clean invoice reference if not passed
-  const displayInvoiceId = invoiceId || `INV-${String(Math.abs(hashString(invitationId || templateName)) % 900000 + 100000)}`;
+  const displayInvoiceId =
+    invoiceId ||
+    `INV-${String((Math.abs(hashString(invitationId || templateName)) % 900000) + 100000)}`;
 
   if (!isOpen) return null;
 
   const formattedAmount = Number(amount).toFixed(2);
   const upiId = siteConfig.upiId || 'annushakya94526@ybl';
   const payeeName = siteConfig.payeeName || 'ANNU SHAKYA DO RAJVEER SINGH';
-
-  // Deep link for mobile users
   const upiIntentUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${formattedAmount}&cu=INR&tn=${encodeURIComponent(`Aahvaaan Invite ${displayInvoiceId}`)}`;
 
   const handleCopyUpi = () => {
@@ -45,36 +52,44 @@ export default function PaymentModal({
     setTimeout(() => setCopiedUpi(false), 2500);
   };
 
-  // Launch Razorpay
+  // Launch verified Razorpay checkout via /api/payments/create-order & /api/payments/verify
   const handlePayViaRazorpay = async () => {
+    if (payingOnline) return;
     setPayingOnline(true);
+    setRzpError('');
     try {
-      await initiatePayment({
+      const result = await launchRazorpayCheckout({
         invitationId,
-        packageId,
-        type: 'package',
-        userEmail: '',
-        userName: '',
-        onSuccess: async () => {
-          setPayingOnline(false);
-          setView('success');
-          if (onPaymentSuccess) onPaymentSuccess({ method: 'razorpay', invoiceId: displayInvoiceId });
-        },
-        onError: () => {
-          setPayingOnline(false);
-          // If in development/sandbox mode, confirm and advance
-          setView('success');
-          if (onPaymentSuccess) onPaymentSuccess({ method: 'razorpay_simulated', invoiceId: displayInvoiceId });
-        },
+        templateId,
+        planId: packageId,
+        guestAddon,
+        couponCode,
+        description: `${templateName} · ${packageId.toUpperCase()} Plan`,
+        prefill: { email: userEmail },
       });
-    } catch {
+      setPaidResult(result);
       setPayingOnline(false);
       setView('success');
-      if (onPaymentSuccess) onPaymentSuccess({ method: 'razorpay_fallback', invoiceId: displayInvoiceId });
+      if (onPaymentSuccess) {
+        onPaymentSuccess({
+          method: result.testMode ? 'razorpay_test_mode' : 'razorpay',
+          invoiceId: displayInvoiceId,
+          invitationId: result.invitationId,
+          orderId: result.orderId,
+          razorpayPaymentId: result.razorpayPaymentId,
+        });
+      }
+    } catch (err) {
+      setPayingOnline(false);
+      if (err?.message === 'AUTH_REQUIRED') {
+        setRzpError('Please sign in first to complete your purchase.');
+      } else {
+        setRzpError(err?.message || 'Razorpay payment failed or was cancelled.');
+      }
     }
   };
 
-  // Submit UTR Number for PhonePe
+  // Optional PhonePe / manual UPI fallback with UTR capture
   const handleConfirmUtr = async (e) => {
     e.preventDefault();
     setUtrError('');
@@ -89,7 +104,6 @@ export default function PaymentModal({
 
     try {
       if (isSupabaseConfigured) {
-        // 1. Try RPC submit_phonepe_payment
         const { error: rpcErr } = await supabase.rpc('submit_phonepe_payment', {
           p_invitation_id: invitationId || null,
           p_invoice_id: displayInvoiceId,
@@ -99,53 +113,25 @@ export default function PaymentModal({
         });
 
         if (rpcErr) {
-          console.warn('RPC submit_phonepe_payment fallback to direct insert:', rpcErr);
-          // 2. Direct insert into orders
-          const { data: { user } } = await supabase.auth.getUser();
-          await supabase.from('orders').insert({
-            user_id: user?.id || null,
-            invitation_id: invitationId || null,
-            amount_inr: Number(formattedAmount),
-            type: 'package',
-            package_id: packageId,
-            payment_method: 'phonepe_qr',
-            invoice_id: displayInvoiceId,
-            utr_number: cleanUtr,
-            status: 'paid',
-          });
-
-          if (invitationId) {
-            await supabase
-              .from('invitations')
-              .update({
-                status: 'published',
-                published_at: new Date().toISOString(),
-                edit_expires_at: new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString(),
-                package: packageId,
-              })
-              .eq('id', invitationId);
-          }
+          throw new Error(rpcErr.message || 'Could not record UPI payment reference.');
         }
       }
 
       setView('success');
       if (onPaymentSuccess) {
-        onPaymentSuccess({ method: 'phonepe_qr', utr: cleanUtr, invoiceId: displayInvoiceId });
+        onPaymentSuccess({ method: 'phonepe_qr', utr: cleanUtr, invoiceId: displayInvoiceId, invitationId });
       }
     } catch (err) {
-      console.error('Payment submit error:', err);
-      // Fallback: still treat as submitted
-      setView('success');
-      if (onPaymentSuccess) {
-        onPaymentSuccess({ method: 'phonepe_qr', utr: cleanUtr, invoiceId: displayInvoiceId });
-      }
+      setUtrError(err?.message || 'Could not submit UTR right now. Please try Razorpay or WhatsApp.');
     } finally {
       setSubmittingUtr(false);
     }
   };
 
-  // WhatsApp Concierge message
   const whatsappMsg = `Namaste Aahvaaan Team,\n\nI want to confirm payment for Invoice ${displayInvoiceId}.\nTemplate: ${templateName}\nPackage: ${packageId.toUpperCase()}\nAmount: ₹${formattedAmount}\n\nPlease help me complete/verify my activation.`;
+  const targetDashboardUrl = paidResult?.invitationId
+    ? `/dashboard/invitations/${paidResult.invitationId}/edit?payment=success`
+    : '/dashboard?payment=success';
 
   return (
     <AnimatePresence>
@@ -157,75 +143,63 @@ export default function PaymentModal({
           transition={{ duration: 0.2 }}
           className="bg-white rounded-[28px] max-w-md w-full shadow-2xl border border-gray-100 overflow-hidden text-left relative my-6"
         >
-          {/* ═══════════════════════════════════════════════════════
-              SCREEN 1: PAYMENT OPTIONS LIST (MATCHES SCREENSHOT 1)
-             ═══════════════════════════════════════════════════════ */}
+          {/* SCREEN 1: PAYMENT OPTIONS */}
           {view === 'options' && (
             <div className="p-6 sm:p-7 space-y-4 font-body">
-              {/* Header */}
               <div className="flex items-start justify-between pb-1">
                 <div>
                   <h3 className="font-heading text-lg sm:text-xl font-bold text-gray-900 leading-tight">
-                    Pay {displayInvoiceId}
+                    Complete Checkout
                   </h3>
                   <p className="text-xs sm:text-sm font-semibold text-wine mt-0.5">
-                    Rs{formattedAmount}
+                    ₹{Number(amount).toLocaleString('en-IN')} · {templateName} ({packageId})
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={onClose}
+                  aria-label="Close payment modal"
                   className="p-1.5 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
                 >
                   <X size={18} />
                 </button>
               </div>
 
-              {/* 1. Pay with Wallet Balance */}
-              <div className="bg-[#FAF7F2] border border-champagne/80 rounded-2xl p-4 sm:p-4.5 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-champagne/50 text-wine flex items-center justify-center shrink-0">
-                      <Wallet size={18} />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-xs sm:text-sm text-gray-900 leading-tight">
-                        Pay with Wallet Balance
-                      </h4>
-                      <p className="text-[11px] text-gray-500 mt-0.5">
-                        Available: <span className="font-semibold text-rose-500">Rs0.00</span>
-                      </p>
-                    </div>
+              {rzpError && (
+                <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+                  <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                  <span>{rzpError}</span>
+                </div>
+              )}
+
+              {/* Primary: Pay via Razorpay */}
+              <button
+                type="button"
+                disabled={payingOnline}
+                onClick={handlePayViaRazorpay}
+                className="w-full p-4 rounded-2xl border-2 border-[#512D38] bg-[#FAF7F2] hover:bg-[#FAF1E5] text-left cursor-pointer transition-all flex items-center justify-between group shadow-xs disabled:opacity-60"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#0C2340] text-[#00BAF2] flex items-center justify-center font-bold text-base shadow-xs shrink-0">
+                    {payingOnline ? <Loader2 size={18} className="animate-spin" /> : <CreditCard size={18} />}
                   </div>
-                  <span className="text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-200/60 px-2 py-0.5 rounded-md">
-                    Short by Rs{formattedAmount}
-                  </span>
+                  <div>
+                    <h4 className="font-bold text-xs sm:text-sm text-gray-900 leading-tight group-hover:text-wine transition-colors">
+                      {payingOnline ? 'Opening Razorpay…' : 'Pay via Razorpay'}
+                    </h4>
+                    <p className="text-[11px] text-gray-500 mt-0.5">
+                      UPI (GPay / PhonePe), Cards, NetBanking · Instant activation
+                    </p>
+                  </div>
                 </div>
+                <ChevronRight size={18} className="text-wine group-hover:translate-x-0.5 transition-all" />
+              </button>
 
-                <div className="flex items-center gap-2 pt-1">
-                  <button
-                    type="button"
-                    disabled
-                    className="flex-1 py-2 px-3 rounded-xl border border-gray-200 bg-white text-gray-400 text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-not-allowed opacity-80"
-                  >
-                    <AlertCircle size={13} className="text-rose-400" />
-                    <span>Insufficient Balance</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setView('phonepe')}
-                    className="py-2 px-4 rounded-xl bg-wine hover:bg-wine-light text-white text-[11px] font-semibold flex items-center justify-center gap-1 shadow-xs transition-colors"
-                  >
-                    <Plus size={13} />
-                    <span>Add Funds</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* 2. Pay with PhonePe */}
-              <div
+              {/* Secondary: Direct PhonePe QR */}
+              <button
+                type="button"
                 onClick={() => setView('phonepe')}
-                className="p-4 rounded-2xl border border-gray-200 hover:border-wine/40 hover:bg-[#FAF7F2]/60 cursor-pointer transition-all flex items-center justify-between group shadow-2xs"
+                className="w-full p-4 rounded-2xl border border-gray-200 hover:border-wine/40 hover:bg-[#FAF7F2]/60 text-left cursor-pointer transition-all flex items-center justify-between group shadow-2xs"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-[#512D38] text-[#B69A70] flex items-center justify-center font-bold text-base shadow-xs shrink-0 border border-[#B69A70]/30">
@@ -233,38 +207,17 @@ export default function PaymentModal({
                   </div>
                   <div>
                     <h4 className="font-bold text-xs sm:text-sm text-gray-900 leading-tight group-hover:text-wine transition-colors">
-                      Pay with PhonePe
+                      Pay with PhonePe QR / UPI ID
                     </h4>
                     <p className="text-[11px] text-gray-500 mt-0.5">
-                      UPI via PhonePe QR / App Intent
+                      Scan QR and submit 12-digit UTR reference
                     </p>
                   </div>
                 </div>
                 <ChevronRight size={18} className="text-gray-400 group-hover:text-wine group-hover:translate-x-0.5 transition-all" />
-              </div>
+              </button>
 
-              {/* 3. Pay via Razorpay (Automated Card / NetBanking / UPI) */}
-              <div
-                onClick={handlePayViaRazorpay}
-                className="p-4 rounded-2xl border border-gray-200 hover:border-wine/40 hover:bg-[#FAF7F2]/60 cursor-pointer transition-all flex items-center justify-between group shadow-2xs"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#0C2340] text-[#00BAF2] flex items-center justify-center font-bold text-base shadow-xs shrink-0">
-                    <CreditCard size={18} />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-xs sm:text-sm text-gray-900 leading-tight group-hover:text-wine transition-colors">
-                      Pay via Razorpay
-                    </h4>
-                    <p className="text-[11px] text-gray-500 mt-0.5">
-                      Cards, NetBanking, UPI · Instant Activation
-                    </p>
-                  </div>
-                </div>
-                <ChevronRight size={18} className="text-gray-400 group-hover:text-wine group-hover:translate-x-0.5 transition-all" />
-              </div>
-
-              {/* 4. WhatsApp Direct Concierge */}
+              {/* WhatsApp Direct Concierge */}
               <a
                 href={getWhatsAppUrl(whatsappMsg)}
                 target="_blank"
@@ -280,29 +233,25 @@ export default function PaymentModal({
                       Order via WhatsApp Concierge
                     </h4>
                     <p className="text-[11px] text-emerald-700 mt-0.5">
-                      Need custom changes? Talk to our wedding team
+                      Need setup help? Chat with our team
                     </p>
                   </div>
                 </div>
                 <ExternalLink size={16} className="text-emerald-500 group-hover:translate-x-0.5 transition-all" />
               </a>
 
-              {/* Security Footer */}
               <div className="pt-2 text-center">
                 <span className="text-[11px] text-gray-400 inline-flex items-center gap-1.5">
                   <ShieldCheck size={13} className="text-emerald-600" />
-                  <span>256-Bit SSL Encrypted & Verified Payment</span>
+                  <span>256-Bit SSL Encrypted &amp; Verified by Razorpay</span>
                 </span>
               </div>
             </div>
           )}
 
-          {/* ═══════════════════════════════════════════════════════
-              SCREEN 2: PHONEPE QR & UPI INTENT (MATCHES SCREENSHOT 2)
-             ═══════════════════════════════════════════════════════ */}
+          {/* SCREEN 2: PHONEPE QR & UPI INTENT */}
           {view === 'phonepe' && (
             <div className="p-6 sm:p-7 space-y-4 font-body max-h-[88vh] overflow-y-auto">
-              {/* Back navigation & close */}
               <div className="flex items-center justify-between pb-1 border-b border-gray-100">
                 <button
                   type="button"
@@ -315,13 +264,13 @@ export default function PaymentModal({
                 <button
                   type="button"
                   onClick={onClose}
+                  aria-label="Close payment modal"
                   className="p-1 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
                 >
                   <X size={17} />
                 </button>
               </div>
 
-              {/* PhonePe Brand Header Banner */}
               <div className="bg-black text-white p-4 rounded-2xl text-center space-y-3 relative overflow-hidden shadow-lg border border-gray-900">
                 <div className="flex items-center justify-center gap-2">
                   <div className="w-8 h-8 rounded-full bg-[#512D38] flex items-center justify-center text-[#B69A70] font-bold text-sm border border-[#B69A70]/30">
@@ -334,12 +283,9 @@ export default function PaymentModal({
                   <span className="text-[10px] uppercase tracking-widest text-[#B69A70] font-bold block">
                     ACCEPTED HERE
                   </span>
-                  <p className="text-xs text-gray-300">
-                    Scan & Pay Using PhonePe App
-                  </p>
+                  <p className="text-xs text-gray-300">Scan &amp; Pay Using Any UPI App</p>
                 </div>
 
-                {/* The QR Code Image */}
                 <div className="bg-white p-3 rounded-2xl inline-block shadow-md mx-auto max-w-[220px]">
                   <Image
                     src={siteConfig.phonePeQrImage || '/payment/phonepe-qr.jpg'}
@@ -350,34 +296,23 @@ export default function PaymentModal({
                   />
                 </div>
 
-                {/* Payee Name */}
                 <div className="pt-1">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-gray-200">
-                    {payeeName}
-                  </p>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-gray-200">{payeeName}</p>
                   <p className="text-[10px] text-gray-400 mt-0.5">
                     Invoice: <span className="text-white font-mono">{displayInvoiceId}</span>
                   </p>
                 </div>
               </div>
 
-              {/* UPI ID & Amount summary */}
               <div className="bg-[#FAF7F2] border border-champagne/70 rounded-2xl p-3.5 space-y-2 text-xs">
                 <div className="flex items-center justify-between text-gray-700">
                   <span className="text-gray-500">Payable Amount:</span>
-                  <span className="font-heading text-base font-bold text-gray-900">
-                    ₹{formattedAmount}
-                  </span>
+                  <span className="font-heading text-base font-bold text-gray-900">₹{formattedAmount}</span>
                 </div>
-
                 <div className="flex items-center justify-between pt-2 border-t border-champagne/50">
                   <div>
-                    <span className="text-[10px] text-gray-400 block uppercase tracking-wider">
-                      UPI ID
-                    </span>
-                    <span className="font-mono font-semibold text-gray-800 text-xs">
-                      {upiId}
-                    </span>
+                    <span className="text-[10px] text-gray-400 block uppercase tracking-wider">UPI ID</span>
+                    <span className="font-mono font-semibold text-gray-800 text-xs">{upiId}</span>
                   </div>
                   <button
                     type="button"
@@ -399,15 +334,13 @@ export default function PaymentModal({
                 </div>
               </div>
 
-              {/* Mobile Direct Pay Deep Link */}
               <a
                 href={upiIntentUrl}
-                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#512D38] via-[#6B3D4A] to-[#8C3A50] hover:from-[#3E212A] hover:to-[#732F42] text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition-all sm:hidden border border-[#B69A70]/30"
+                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#512D38] via-[#6B3D4A] to-[#8C3A50] text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition-all sm:hidden border border-[#B69A70]/30"
               >
-                <span>⚡ Open PhonePe / UPI App</span>
+                <span>Open PhonePe / UPI App</span>
               </a>
 
-              {/* 12-Digit UTR Submission Form */}
               <form onSubmit={handleConfirmUtr} className="pt-2 border-t border-gray-100 space-y-2.5">
                 <div>
                   <label className="block text-xs font-semibold text-gray-800 mb-1">
@@ -421,17 +354,10 @@ export default function PaymentModal({
                       setUtrNumber(e.target.value);
                       setUtrError('');
                     }}
-                    placeholder="e.g. 432109876543 (from PhonePe receipt)"
+                    placeholder="e.g. 432109876543"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs font-mono font-semibold focus:outline-none focus:border-wine transition-colors"
                   />
-                  {utrError && (
-                    <p className="text-[11px] text-rose-500 mt-1 pl-1">
-                      {utrError}
-                    </p>
-                  )}
-                  <p className="text-[10px] text-gray-400 mt-1">
-                    You can find the 12-digit UTR in your PhonePe / GPay transaction details under "UPI Ref No".
-                  </p>
+                  {utrError && <p className="text-[11px] text-rose-500 mt-1 pl-1">{utrError}</p>}
                 </div>
 
                 <button
@@ -440,28 +366,13 @@ export default function PaymentModal({
                   className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-semibold shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   <Check size={15} />
-                  <span>{submittingUtr ? 'Verifying & Activating...' : 'Confirm Payment & Activate'}</span>
+                  <span>{submittingUtr ? 'Submitting Reference…' : 'Confirm Payment & Continue'}</span>
                 </button>
               </form>
-
-              {/* WhatsApp Screenshot Fallback */}
-              <div className="pt-1 text-center">
-                <a
-                  href={getWhatsAppUrl(`Hello team, I paid ₹${formattedAmount} via PhonePe QR for Invoice ${displayInvoiceId}. Here is my confirmation screenshot.`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[11px] text-emerald-700 hover:text-emerald-800 font-semibold inline-flex items-center gap-1 hover:underline"
-                >
-                  <MessageCircle size={13} />
-                  <span>Send payment screenshot on WhatsApp instead</span>
-                </a>
-              </div>
             </div>
           )}
 
-          {/* ═══════════════════════════════════════════════════════
-              SCREEN 3: SUCCESS CONFIRMATION RECEIPT
-             ═══════════════════════════════════════════════════════ */}
+          {/* SCREEN 3: SUCCESS CONFIRMATION RECEIPT */}
           {view === 'success' && (
             <div className="p-7 text-center space-y-4 font-body">
               <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-xs">
@@ -470,20 +381,22 @@ export default function PaymentModal({
 
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 block mb-1">
-                  PAYMENT RECORDED
+                  PAYMENT CONFIRMED
                 </span>
                 <h3 className="font-heading text-2xl font-bold text-gray-900">
-                  Welcome to Aahvaaan Live!
+                  Your Invitation Plan Is Unlocked
                 </h3>
                 <p className="text-xs text-gray-500 mt-1">
-                  Your luxury invitation is activated for 6 months with real-time RSVPs and guest tracking.
+                  Fill in your couple details, events, and photos — then publish live anytime within {windowMonths} months.
                 </p>
               </div>
 
               <div className="bg-gray-50 border border-gray-100 rounded-2xl p-4 text-xs space-y-2 text-left">
                 <div className="flex justify-between">
-                  <span className="text-gray-500">Invoice:</span>
-                  <span className="font-mono font-bold text-gray-900">{displayInvoiceId}</span>
+                  <span className="text-gray-500">Order Reference:</span>
+                  <span className="font-mono font-bold text-gray-900">
+                    {paidResult?.razorpayPaymentId || displayInvoiceId}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-500">Amount Paid:</span>
@@ -494,8 +407,8 @@ export default function PaymentModal({
                   <span className="font-semibold text-gray-800 uppercase">{packageId}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-500">Validity:</span>
-                  <span className="font-semibold text-gray-800">6 Months Active</span>
+                  <span className="text-gray-500">Edit Window:</span>
+                  <span className="font-semibold text-gray-800">{windowMonths} Months</span>
                 </div>
               </div>
 
@@ -503,11 +416,11 @@ export default function PaymentModal({
                 type="button"
                 onClick={() => {
                   onClose();
-                  window.location.href = '/dashboard?payment=success';
+                  window.location.href = targetDashboardUrl;
                 }}
                 className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#512D38] via-[#6B3D4A] to-[#8C3A50] hover:from-[#3E212A] hover:to-[#732F42] text-white font-semibold text-xs shadow-md transition-all border border-[#C9A24B]/30"
               >
-                Go to Host Dashboard
+                Open Invitation Editor
               </button>
             </div>
           )}
@@ -517,7 +430,6 @@ export default function PaymentModal({
   );
 }
 
-// Simple deterministic hash helper for invoice IDs
 function hashString(str) {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {

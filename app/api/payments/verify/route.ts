@@ -59,5 +59,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: fulfilled.error || 'Fulfillment failed' }, { status: 500 });
   }
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({
+    ok: true,
+    invitationId: fulfilled.invitationId || null,
+  });
 }

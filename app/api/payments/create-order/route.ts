@@ -1,17 +1,36 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
-import siteConfig from '@/lib/siteConfig';
+import siteConfig, { getPlanConfig, type PlanId } from '@/lib/siteConfig';
+import { resolveTemplateSlug } from '@/lib/templates';
 import { fulfillPaidOrder } from '@/lib/payments/addons';
 
 const CreateOrderSchema = z.object({
-  invitationId: z.string().uuid(),
-  packId: z.string().min(1),
+  invitationId: z.string().uuid().optional(),
+  templateId: z.string().trim().max(80).optional(),
+  planId: z.enum(['starter', 'signature', 'luxury']).optional(),
+  packId: z.string().trim().max(40).optional(),
+  guestAddon: z.enum(['none', '50', '500']).optional().default('none'),
+  couponCode: z.string().trim().max(30).optional(),
 });
+
+const VALID_COUPONS: Record<string, number> = {
+  SPECIAL50: 150,
+  VOW2026: 150,
+};
+
+const CHECKOUT_ADDON_MAP: Record<'none' | '50' | '500', { priceInr: number; quantity: number }> = {
+  none: { priceInr: 0, quantity: 0 },
+  '50': { priceInr: 249, quantity: 50 },
+  '500': { priceInr: 1499, quantity: 500 },
+};
 
 export async function POST(req: NextRequest) {
   const supabase = createClient();
-  const { data: { user }, error: authErr } = await supabase.auth.getUser();
+  const {
+    data: { user },
+    error: authErr,
+  } = await supabase.auth.getUser();
   if (authErr || !user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -22,32 +41,110 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid order request' }, { status: 400 });
   }
 
-  const { invitationId, packId } = parsed.data;
-  const allPacks = [...siteConfig.addons.linksPacks, ...siteConfig.addons.updatesPacks];
-  const pack = allPacks.find((p) => p.id === packId);
-  if (!pack) {
-    return NextResponse.json({ error: 'Unknown add-on pack' }, { status: 400 });
+  const { invitationId: requestedInvId, templateId, planId, packId, guestAddon, couponCode } = parsed.data;
+
+  if (!packId && !planId) {
+    return NextResponse.json({ error: 'Specify a plan or add-on pack' }, { status: 400 });
   }
 
-  // Verify ownership
-  const { data: inv, error: invErr } = await supabase
-    .from('invitations')
-    .select('id, owner_id')
-    .eq('id', invitationId)
-    .eq('owner_id', user.id)
-    .single();
+  let targetInvitationId = requestedInvId || null;
+  let amountInr = 0;
+  let orderType: 'invitation' | 'addon_links' | 'addon_updates' = 'invitation';
+  let addonQuantity = 0;
+  let orderPlan: PlanId = 'signature';
 
-  if (invErr || !inv) {
-    return NextResponse.json({ error: 'Invitation not found' }, { status: 403 });
+  if (packId) {
+    if (!targetInvitationId) {
+      return NextResponse.json({ error: 'Invitation ID required for add-on packs' }, { status: 400 });
+    }
+    const allPacks = [...siteConfig.addons.linksPacks, ...siteConfig.addons.updatesPacks];
+    const pack = allPacks.find((p) => p.id === packId);
+    if (!pack) {
+      return NextResponse.json({ error: 'Unknown add-on pack' }, { status: 400 });
+    }
+
+    const { data: inv, error: invErr } = await supabase
+      .from('invitations')
+      .select('id, owner_id, plan')
+      .eq('id', targetInvitationId)
+      .eq('owner_id', user.id)
+      .single();
+
+    if (invErr || !inv) {
+      return NextResponse.json({ error: 'Invitation not found' }, { status: 403 });
+    }
+
+    amountInr = pack.priceInr;
+    orderType = pack.orderType;
+    addonQuantity = pack.quantity;
+    orderPlan = getPlanConfig(inv.plan).id;
+  } else {
+    const planCfg = getPlanConfig(planId);
+    orderPlan = planCfg.id;
+    orderType = 'invitation';
+
+    const addonInfo = CHECKOUT_ADDON_MAP[guestAddon || 'none'];
+    addonQuantity = addonInfo.quantity;
+    const normalizedCoupon = (couponCode || '').trim().toUpperCase();
+    const discount = normalizedCoupon && VALID_COUPONS[normalizedCoupon] ? VALID_COUPONS[normalizedCoupon] : 0;
+    amountInr = Math.max(1, planCfg.priceInr + addonInfo.priceInr - discount);
+
+    if (targetInvitationId) {
+      const { data: inv, error: invErr } = await supabase
+        .from('invitations')
+        .select('id, owner_id')
+        .eq('id', targetInvitationId)
+        .eq('owner_id', user.id)
+        .single();
+
+      if (invErr || !inv) {
+        return NextResponse.json({ error: 'Invitation not found' }, { status: 403 });
+      }
+    } else {
+      const safeTemplate = resolveTemplateSlug(templateId);
+      const { data: createdInv, error: createErr } = await supabase
+        .from('invitations')
+        .insert({
+          owner_id: user.id,
+          template_id: safeTemplate,
+          plan: orderPlan,
+          status: 'draft',
+          couple_names: { bride: '', groom: '' },
+          events: [],
+          photos: [],
+        })
+        .select('id')
+        .single();
+
+      if (createErr || !createdInv) {
+        return NextResponse.json(
+          { error: createErr?.message || 'Failed to create draft invitation for checkout' },
+          { status: 500 }
+        );
+      }
+
+      targetInvitationId = createdInv.id;
+      await supabase.from('invitation_drafts').insert({
+        invitation_id: targetInvitationId,
+        data: { template_id: safeTemplate },
+      });
+    }
   }
 
   const paymentsEnabled = process.env.PAYMENTS_ENABLED === 'true';
-  const rzpKeyId = process.env.RAZORPAY_KEY_ID;
-  const rzpKeySecret = process.env.RAZORPAY_KEY_SECRET;
+  const rzpKeyId = process.env.RAZORPAY_KEY_ID?.trim();
+  const rzpKeySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
 
-  let razorpayOrderId: string | null = null;
+  let razorpayOrderId: string;
 
-  if (paymentsEnabled && rzpKeyId && rzpKeySecret) {
+  if (paymentsEnabled) {
+    if (!rzpKeyId || !rzpKeySecret) {
+      return NextResponse.json(
+        { error: 'Razorpay credentials (RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET) are not configured on the server.' },
+        { status: 500 }
+      );
+    }
+
     const authHeader = Buffer.from(`${rzpKeyId}:${rzpKeySecret}`).toString('base64');
     const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
       method: 'POST',
@@ -56,13 +153,15 @@ export async function POST(req: NextRequest) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        amount: pack.priceInr * 100,
+        amount: amountInr * 100,
         currency: 'INR',
-        receipt: `${pack.orderType}_${invitationId.slice(0, 8)}_${Date.now()}`,
+        receipt: `${orderType}_${(targetInvitationId || user.id).slice(0, 8)}_${Date.now()}`,
         notes: {
-          invitation_id: invitationId,
-          order_type: pack.orderType,
-          addon_quantity: String(pack.quantity),
+          invitation_id: targetInvitationId || '',
+          order_type: orderType,
+          plan: orderPlan,
+          addon_quantity: String(addonQuantity),
+          owner_id: user.id,
         },
       }),
     });
@@ -83,25 +182,27 @@ export async function POST(req: NextRequest) {
     .from('orders')
     .insert({
       owner_id: user.id,
-      invitation_id: invitationId,
-      amount_inr: pack.priceInr,
+      invitation_id: targetInvitationId,
+      amount_inr: amountInr,
       status: 'created',
-      order_type: pack.orderType,
-      addon_quantity: pack.quantity,
+      order_type: orderType,
+      addon_quantity: addonQuantity,
+      plan: orderPlan,
       razorpay_order_id: razorpayOrderId,
     })
-    .select('id, razorpay_order_id, amount_inr, order_type, addon_quantity')
+    .select('id, invitation_id, razorpay_order_id, amount_inr, order_type, addon_quantity, plan')
     .single();
 
   if (orderErr || !order) {
-    return NextResponse.json({ error: orderErr?.message || 'Failed to record order' }, { status: 500 });
+    return NextResponse.json(
+      { error: orderErr?.message || 'Failed to record order' },
+      { status: 500 }
+    );
   }
 
-  // Test mode auto-fulfill when PAYMENTS_ENABLED !== 'true'
   if (!paymentsEnabled) {
     const fulfilled = await fulfillPaidOrder(order.id, `pay_test_${Date.now()}`);
-    if (!fulfilled.ok) {
-      // Fallback if SUPABASE_SERVICE_ROLE_KEY isn't set locally: update via owner RLS
+    if (!fulfilled.ok && targetInvitationId) {
       await supabase
         .from('orders')
         .update({ status: 'paid', razorpay_payment_id: `pay_test_${Date.now()}` })
@@ -111,22 +212,32 @@ export async function POST(req: NextRequest) {
       const { data: curInv } = await supabase
         .from('invitations')
         .select('extra_named_links, extra_live_updates')
-        .eq('id', invitationId)
+        .eq('id', targetInvitationId)
         .eq('owner_id', user.id)
         .single();
 
       if (curInv) {
-        if (pack.orderType === 'addon_links') {
+        if (orderType === 'addon_links' && addonQuantity > 0) {
           await supabase
             .from('invitations')
-            .update({ extra_named_links: (curInv.extra_named_links || 0) + pack.quantity })
-            .eq('id', invitationId)
+            .update({ extra_named_links: (curInv.extra_named_links || 0) + addonQuantity })
+            .eq('id', targetInvitationId)
             .eq('owner_id', user.id);
-        } else {
+        } else if (orderType === 'addon_updates' && addonQuantity > 0) {
           await supabase
             .from('invitations')
-            .update({ extra_live_updates: (curInv.extra_live_updates || 0) + pack.quantity })
-            .eq('id', invitationId)
+            .update({ extra_live_updates: (curInv.extra_live_updates || 0) + addonQuantity })
+            .eq('id', targetInvitationId)
+            .eq('owner_id', user.id);
+        } else if (orderType === 'invitation') {
+          const patch: Record<string, unknown> = { plan: orderPlan };
+          if (addonQuantity > 0) {
+            patch.extra_named_links = (curInv.extra_named_links || 0) + addonQuantity;
+          }
+          await supabase
+            .from('invitations')
+            .update(patch)
+            .eq('id', targetInvitationId)
             .eq('owner_id', user.id);
         }
       }
@@ -135,6 +246,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       testMode: true,
+      invitationId: targetInvitationId,
       order,
     });
   }
@@ -143,6 +255,7 @@ export async function POST(req: NextRequest) {
     ok: true,
     testMode: false,
     keyId: rzpKeyId,
+    invitationId: targetInvitationId,
     order,
   });
 }

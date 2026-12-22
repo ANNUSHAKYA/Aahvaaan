@@ -33,12 +33,21 @@ export default async function EditInvitationPage({ params }) {
     .eq('invitation_id', id)
     .maybeSingle();
 
-  // Fetch guests
-  const { data: guests } = await supabase
-    .from('guests')
-    .select('id, slug, display_name, max_party_size, created_at')
-    .eq('invitation_id', id)
-    .order('created_at', { ascending: true });
+  // Fetch guests and paid order status in parallel
+  const [{ data: guests }, { data: paidOrder }] = await Promise.all([
+    supabase
+      .from('guests')
+      .select('id, slug, display_name, max_party_size, created_at')
+      .eq('invitation_id', id)
+      .order('created_at', { ascending: true }),
+    supabase
+      .from('orders')
+      .select('id')
+      .eq('invitation_id', id)
+      .eq('status', 'paid')
+      .limit(1)
+      .maybeSingle(),
+  ]);
 
   const draftData = (draft?.data) || {};
   const planCfg = getPlanConfig(inv.plan);
@@ -52,6 +61,8 @@ export default async function EditInvitationPage({ params }) {
       config={{
         plan: planCfg.id,
         planName: planCfg.name,
+        planPrice: planCfg.priceInr,
+        isPaid: Boolean(paidOrder),
         windowMonths: planCfg.windowMonths,
         isUnlimitedUpdates,
         namedLinksIncluded: planCfg.namedLinks + (inv.extra_named_links || 0),

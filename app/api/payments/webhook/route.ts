@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { fulfillPaidOrder, getAdminSupabase } from '@/lib/payments/addons';
 
 export async function POST(req: NextRequest) {
-  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim();
   if (!webhookSecret) {
     return NextResponse.json({ error: 'Webhook secret not configured' }, { status: 500 });
   }
@@ -22,25 +22,38 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid webhook signature' }, { status: 400 });
   }
 
-  const event = JSON.parse(rawBody);
-  if (event?.event === 'payment.captured' || event?.event === 'order.paid') {
-    const payment = event?.payload?.payment?.entity;
-    const rzpOrderId = payment?.order_id || event?.payload?.order?.entity?.id;
-    const rzpPaymentId = payment?.id;
+  let event: Record<string, any> = {};
+  try {
+    event = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
 
-    if (rzpOrderId) {
-      const admin = getAdminSupabase();
-      if (admin) {
-        const { data: order } = await admin
-          .from('orders')
-          .select('id')
-          .eq('razorpay_order_id', rzpOrderId)
-          .maybeSingle();
+  const admin = getAdminSupabase();
+  const payment = event?.payload?.payment?.entity;
+  const rzpOrderId = payment?.order_id || event?.payload?.order?.entity?.id;
+  const rzpPaymentId = payment?.id;
 
-        if (order) {
-          await fulfillPaidOrder(order.id, rzpPaymentId);
-        }
+  if (rzpOrderId && admin) {
+    if (event?.event === 'payment.captured' || event?.event === 'order.paid') {
+      const { data: order } = await admin
+        .from('orders')
+        .select('id')
+        .eq('razorpay_order_id', rzpOrderId)
+        .maybeSingle();
+
+      if (order) {
+        await fulfillPaidOrder(order.id, rzpPaymentId);
       }
+    } else if (event?.event === 'payment.failed') {
+      await admin
+        .from('orders')
+        .update({
+          status: 'failed',
+          razorpay_payment_id: rzpPaymentId || null,
+        })
+        .eq('razorpay_order_id', rzpOrderId)
+        .eq('status', 'created');
     }
   }
 

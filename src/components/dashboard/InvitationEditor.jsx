@@ -11,66 +11,19 @@ import {
 import {
   saveDraft, publishInvitation, updateLive, createGuest, deleteGuest, archiveInvitation
 } from '@/app/actions/invitations';
+import { launchRazorpayCheckout } from '@/lib/payments/razorpayClient';
 import MusicLibraryStep from '@/src/components/dashboard/MusicLibraryStep';
 
 async function purchaseAddonPack(invitationId, packId, onSuccess, onError) {
   try {
-    const res = await fetch('/api/payments/create-order', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ invitationId, packId }),
+    const res = await launchRazorpayCheckout({
+      invitationId,
+      packId,
+      description: 'Aahvaaan Invitation Add-on Pack',
     });
-    const json = await res.json();
-    if (!res.ok || json.error) {
-      onError(json.error || 'Could not start add-on checkout.');
-      return;
-    }
-
-    if (json.testMode) {
-      onSuccess(json.order?.addon_quantity || 0);
-      return;
-    }
-
-    // Load Razorpay Checkout script
-    if (!window.Razorpay) {
-      await new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-        s.onload = resolve;
-        s.onerror = reject;
-        document.body.appendChild(s);
-      });
-    }
-
-    const rzp = new window.Razorpay({
-      key: json.keyId,
-      amount: json.order.amount_inr * 100,
-      currency: 'INR',
-      name: 'Aahvaaan',
-      description: `Add-on pack (${json.order.addon_quantity})`,
-      order_id: json.order.razorpay_order_id,
-      handler: async (resp) => {
-        const verifyRes = await fetch('/api/payments/verify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            orderId: json.order.id,
-            razorpay_order_id: resp.razorpay_order_id,
-            razorpay_payment_id: resp.razorpay_payment_id,
-            razorpay_signature: resp.razorpay_signature,
-          }),
-        });
-        const vJson = await verifyRes.json();
-        if (!verifyRes.ok || vJson.error) {
-          onError(vJson.error || 'Payment verification failed.');
-          return;
-        }
-        onSuccess(json.order.addon_quantity || 0);
-      },
-    });
-    rzp.open();
-  } catch {
-    onError('Checkout error. Please try again.');
+    onSuccess(res.addonQuantity || 0);
+  } catch (err) {
+    onError(err?.message === 'AUTH_REQUIRED' ? 'Please sign in again to continue.' : (err?.message || 'Checkout error. Please try again.'));
   }
 }
 
@@ -916,6 +869,7 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
   });
   const [extraLinks, setExtraLinks] = useState(0);
   const [extraUpdates, setExtraUpdates] = useState(0);
+  const [isPaid, setIsPaid] = useState(Boolean(config.isPaid));
   const [archiving, setArchiving] = useState(false);
   const [publishError, setPublishError] = useState('');
   const [publishing, setPublishing] = useState(false);
@@ -946,12 +900,32 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
     return () => { if (saveTimerRef.current) clearTimeout(saveTimerRef.current); };
   }, []);
 
-  // ── Publish ──
+  // ── Publish (with Razorpay gate when PAYMENTS_ENABLED=true and unpaid) ──
   async function handlePublish() {
     setPublishing(true); setPublishError('');
     // Force-save first
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     await saveDraft(invitation.id, data);
+
+    if (config.paymentsEnabled && !isPaid) {
+      try {
+        await launchRazorpayCheckout({
+          invitationId: invitation.id,
+          planId: config.plan || 'signature',
+          templateId: data.template_id || invitation.template_id,
+          description: `${config.planName || 'Signature'} Wedding Invitation Plan`,
+        });
+        setIsPaid(true);
+      } catch (err) {
+        setPublishError(
+          err?.message === 'AUTH_REQUIRED'
+            ? 'Please sign in again to complete payment.'
+            : (err?.message || 'Payment failed or cancelled.')
+        );
+        setPublishing(false);
+        return;
+      }
+    }
 
     const res = await publishInvitation(invitation.id);
     if (res.error) { setPublishError(res.error); setPublishing(false); return; }
@@ -1138,7 +1112,11 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
                   </div>
                 ) : (
                   <p className="mt-0.5 text-xs text-stone-400">
-                    {config.paymentsEnabled ? 'Payment required to publish.' : 'Test mode — publish is free.'}
+                    {config.paymentsEnabled
+                      ? isPaid
+                        ? `${config.planName || 'Plan'} paid · Ready to go live.`
+                        : `${config.planName || 'Signature'} Plan (₹${config.planPrice || 1749}) · Pay via Razorpay to publish.`
+                      : 'Test mode — publish is free.'}
                   </p>
                 )}
               </div>
@@ -1149,7 +1127,11 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
                     className="inline-flex items-center gap-2 bg-gradient-to-r from-[#6B2D2D] to-[#B69A70] px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60 transition hover:opacity-90"
                   >
                     {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-                    {config.paymentsEnabled ? 'Publish' : 'Publish (Test Mode)'}
+                    {config.paymentsEnabled
+                      ? isPaid
+                        ? 'Publish'
+                        : `Pay ₹${config.planPrice || 1749} & Publish`
+                      : 'Publish (Test Mode)'}
                   </button>
                 )}
                 {isPublished && (
