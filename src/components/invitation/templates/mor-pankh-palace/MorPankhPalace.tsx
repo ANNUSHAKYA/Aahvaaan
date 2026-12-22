@@ -53,10 +53,11 @@ function Heading({ over, children, rule = true }: { over: ReactNode; children: R
   );
 }
 
+/** Two halves of one feather arch: joined at the top on phones, one in each corner on wide screens. */
 const Corners = () => (
   <>
-    <img className="mp-o mp-co mp-l" src={`${ART}/cl.webp`} alt="" />
-    <img className="mp-o mp-co mp-r" src={`${ART}/cr.webp`} alt="" />
+    <img className="mp-o mp-co mp-l" src={`${ART}/arch.webp`} alt="" />
+    <img className="mp-o mp-co mp-r" src={`${ART}/arch.webp`} alt="" />
   </>
 );
 
