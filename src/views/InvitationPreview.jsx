@@ -15,24 +15,25 @@ import siteConfig from '../../lib/siteConfig';
 import { TEMPLATES } from '@/lib/templates';
 
 const MOR_PANKH_CHAPTERS = [
-  { num: '01', title: 'Cover Screen', subtitle: 'Ganesha Crest & Palace', thumb: '/templates/mor-pankh/thumb-01.webp', accent: '#0E4D4F', anchor: 'live-invite-stage' },
-  { num: '02', title: 'Invitation', subtitle: 'Hindi & English Arch', thumb: '/templates/mor-pankh/thumb-02.webp', accent: '#B69A70', anchor: 'section-invitation' },
-  { num: '03', title: "Groom's Family", subtitle: 'Groom Portrait Medallion', thumb: '/templates/mor-pankh/thumb-03.webp', accent: '#0E4D4F', anchor: 'section-groom-family' },
-  { num: '04', title: "Bride's Family", subtitle: 'Bride Portrait Medallion', thumb: '/templates/mor-pankh/thumb-04.webp', accent: '#9E2A5B', anchor: 'section-bride-family' },
-  { num: '05', title: 'Our Story', subtitle: 'Peacock-Feather Gallery', thumb: '/templates/mor-pankh/thumb-05.webp', accent: '#0E4D4F', anchor: 'section-gallery' },
-  { num: '06', title: 'Haldi & Sangeet', subtitle: 'Day & Musical Evenings', thumb: '/templates/mor-pankh/thumb-06.webp', accent: '#B69A70', anchor: 'section-haldi-sangeet' },
-  { num: '07', title: 'Vivaah & Reception', subtitle: 'Phere & Grand Dinner', thumb: '/templates/mor-pankh/thumb-07.webp', accent: '#0E4D4F', anchor: 'section-vivaah-reception' },
-  { num: '08', title: 'Venue & Journey', subtitle: 'Maps, Travel & Stays', thumb: '/templates/mor-pankh/thumb-08.webp', accent: '#B69A70', anchor: 'section-venue' },
-  { num: '09', title: 'Compliments', subtitle: 'Four Family Blocks', thumb: '/templates/mor-pankh/thumb-09.webp', accent: '#0E4D4F', anchor: 'section-compliments' },
-  { num: '10', title: 'Note From Us', subtitle: 'Personal Couple Letter', thumb: '/templates/mor-pankh/thumb-10.webp', accent: '#9E2A5B', anchor: 'section-note' },
-  { num: '11', title: 'RSVP Card', subtitle: 'Per-Event Guest Reply', thumb: '/templates/mor-pankh/thumb-11.webp', accent: '#0E4D4F', anchor: 'section-rsvp' },
-  { num: '12', title: 'Final Greeting', subtitle: 'Hashtag & Calendar', thumb: '/templates/mor-pankh/thumb-12.webp', accent: '#9E2A5B', anchor: 'section-final-greeting' },
+  { num: '01', title: 'Cover Screen', subtitle: 'Light the Palace', thumb: '/templates/mor-pankh/palace/thumb-01.webp', accent: '#0E4D4F', anchor: 'section-cover' },
+  { num: '02', title: 'Invitation', subtitle: 'Hindi & English', thumb: '/templates/mor-pankh/palace/thumb-02.webp', accent: '#B69A70', anchor: 'section-invitation' },
+  { num: '03', title: 'Save the Date', subtitle: 'Scratch to Reveal', thumb: '/templates/mor-pankh/palace/thumb-03.webp', accent: '#0E4D4F', anchor: 'section-date' },
+  { num: '04', title: 'Groom & Bride', subtitle: 'Family Portraits', thumb: '/templates/mor-pankh/palace/thumb-04.webp', accent: '#9E2A5B', anchor: 'section-couple' },
+  { num: '05', title: 'Our Story', subtitle: 'Turning Photo Ring', thumb: '/templates/mor-pankh/palace/thumb-05.webp', accent: '#0E4D4F', anchor: 'section-gallery' },
+  { num: '06', title: 'Haldi & Sangeet', subtitle: 'Turmeric & Dhol Scenes', thumb: '/templates/mor-pankh/palace/thumb-06.webp', accent: '#B69A70', anchor: 'section-haldi-sangeet' },
+  { num: '07', title: 'Vivaah & Reception', subtitle: 'Sacred Fire & Fireworks', thumb: '/templates/mor-pankh/palace/thumb-07.webp', accent: '#0E4D4F', anchor: 'section-vivaah-reception' },
+  { num: '08', title: 'Venue & Journey', subtitle: 'Maps, Travel & Stays', thumb: '/templates/mor-pankh/palace/thumb-08.webp', accent: '#B69A70', anchor: 'section-venue' },
+  { num: '09', title: 'Compliments', subtitle: 'Four Family Blocks', thumb: '/templates/mor-pankh/palace/thumb-09.webp', accent: '#0E4D4F', anchor: 'section-compliments' },
+  { num: '10', title: 'Note From Us', subtitle: 'Personal Couple Letter', thumb: '/templates/mor-pankh/palace/thumb-10.webp', accent: '#9E2A5B', anchor: 'section-note' },
+  { num: '11', title: 'RSVP Card', subtitle: 'Per-Event Guest Reply', thumb: '/templates/mor-pankh/palace/thumb-11.webp', accent: '#0E4D4F', anchor: 'section-rsvp' },
+  { num: '12', title: 'Final Greeting', subtitle: 'Release a Lantern', thumb: '/templates/mor-pankh/palace/thumb-12.webp', accent: '#9E2A5B', anchor: 'section-final-greeting' },
 ];
 
 export default function InvitationPreview() {
   const { id } = useParams();
   const navigate = useNavigate();
   const liveStageRef = useRef(null);
+  const previewRef = useRef(null);
 
   const template = getTemplateById(id);
   const canonicalTheme = TEMPLATES[template.id] || TEMPLATES['mor-pankh'];
@@ -68,7 +69,9 @@ export default function InvitationPreview() {
   const [guestAddon, setGuestAddon] = useState('none');
 
   const scrollToLiveSection = (anchorId = 'live-invite-stage') => {
-    const el = document.getElementById(anchorId) || liveStageRef.current;
+    // The Mor Pankh preview runs in its own frame and scrolls itself.
+    window.dispatchEvent(new CustomEvent('mor-pankh:goto', { detail: anchorId }));
+    const el = document.getElementById(anchorId) || previewRef.current || liveStageRef.current;
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -464,7 +467,7 @@ export default function InvitationPreview() {
       </div>
 
       {/* Main Preview Container */}
-      <div className={`w-full relative z-10 transition-all ${previewDevice === 'mobile' ? 'bg-stone-900 py-8 px-3' : ''}`}>
+      <div ref={previewRef} className={`w-full relative z-10 scroll-mt-[60px] transition-all ${previewDevice === 'mobile' ? 'bg-stone-900 py-8 px-3' : ''}`}>
         <div
           className={
             previewDevice === 'mobile'

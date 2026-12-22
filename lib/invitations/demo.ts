@@ -1,5 +1,6 @@
 import type { PublicInvitation } from './public';
 import { resolveTemplateSlug } from '@/lib/templates';
+import { SAMPLE_PHOTOS } from '@/src/components/invitation/templates/mor-pankh-palace/content';
 
 export const DEMO_GALLERY_IMAGES = [
   '/hero-couple.webp',
@@ -19,14 +20,14 @@ export function buildDemoInvitation(templateSlug?: string | null): PublicInvitat
     status: 'published',
     bride_name: 'Ananya',
     groom_name: 'Kabir',
-    wedding_date: '2026-12-14',
+    wedding_date: '2027-02-14',
     events: [
       {
         id: 'demo-haldi',
         name: 'Haldi',
         name_hi: 'हल्दी समारोह',
-        date: '2026-12-12',
-        fullDate: 'Saturday, 12 December 2026',
+        date: '2027-02-12',
+        fullDate: 'Friday, 12 February 2027',
         time: '10:30 AM IST',
         venue: 'Courtyard Lawns, Rajmahal Gardens, Jaipur (sample)',
         maps_url: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
@@ -38,8 +39,8 @@ export function buildDemoInvitation(templateSlug?: string | null): PublicInvitat
         id: 'demo-sangeet',
         name: 'Sangeet',
         name_hi: 'संगीत संध्या',
-        date: '2026-12-13',
-        fullDate: 'Sunday, 13 December 2026',
+        date: '2027-02-13',
+        fullDate: 'Saturday, 13 February 2027',
         time: '7:00 PM IST',
         venue: 'Diwan Pavilion, Rajmahal Gardens, Jaipur (sample)',
         maps_url: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
@@ -51,8 +52,8 @@ export function buildDemoInvitation(templateSlug?: string | null): PublicInvitat
         id: 'demo-vivaah',
         name: 'Vivaah / Phere',
         name_hi: 'शुभ विवाह एवं फेरे',
-        date: '2026-12-14',
-        fullDate: 'Monday, 14 December 2026',
+        date: '2027-02-14',
+        fullDate: 'Sunday, 14 February 2027',
         time: '4:30 PM (Baraat) · 7:15 PM (Phere)',
         venue: 'Surya Mandap, Rajmahal Gardens, Jaipur (sample)',
         maps_url: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
@@ -64,7 +65,7 @@ export function buildDemoInvitation(templateSlug?: string | null): PublicInvitat
     venue_name: 'Rajmahal Gardens, Jaipur (sample)',
     venue_address: 'Bhawani Singh Road, Jaipur, Rajasthan 302005 (sample)',
     maps_url: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
-    photos: DEMO_GALLERY_IMAGES,
+    photos: canonicalSlug === 'mor-pankh' ? SAMPLE_PHOTOS : DEMO_GALLERY_IMAGES,
     music_choice: 'shehnai-royal',
     music_meta: {
       source: 'library',
@@ -100,7 +101,7 @@ export function buildDemoInvitation(templateSlug?: string | null): PublicInvitat
       instagram: '@ananyawedskabir',
       contactNumber: '+91 98290 00108',
       hostedBy: 'Sharma & Mehta families',
-      rsvpDeadline: '30 November 2026',
+      rsvpDeadline: '31 January 2027',
     },
     is_sample: true,
     is_demo: true,

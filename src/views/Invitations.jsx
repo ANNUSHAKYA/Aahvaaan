@@ -88,7 +88,7 @@ export default function Invitations() {
               <div>
                 <Link to={`/templates/${template.id}`} className="block relative aspect-[16/10] bg-[#082D2E] overflow-hidden">
                   <Image
-                    src={template.image || '/templates/mor-pankh/cover-landscape.webp'}
+                    src={template.image || '/templates/mor-pankh/palace/cover-landscape.webp'}
                     alt={`${template.name} digital wedding invitation`}
                     width={600}
                     height={375}
