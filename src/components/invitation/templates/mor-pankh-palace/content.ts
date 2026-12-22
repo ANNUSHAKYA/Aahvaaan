@@ -274,7 +274,7 @@ const SAMPLE_EVENTS: Raw[] = [
   },
 ];
 
-export const SAMPLE_PHOTOS = ['chai', 'boat', 'walk', 'hands'].map((name) => `${ART}/samples/${name}.webp`);
+export const SAMPLE_PHOTOS = [1, 2, 3, 4].map((n) => `${ART}/samples/story-${n}.webp`);
 
 const CAPTIONS: Bilingual[] = [
   { en: 'Where it began', hi: 'जहाँ से शुरुआत हुई' },

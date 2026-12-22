@@ -63,7 +63,7 @@ const templates = [
       'Bilingual English & Hindi (EN | हिं) Switch',
       'Groom & Bride Family Portrait Medallions',
       'Scratch-to-Reveal Wedding Date with Countdown',
-      'Turning Photo Ring Framed in Peacock Feathers',
+      'Turning Photo Ring in Gold Arches',
       'A Playful Scene for Haldi, Mehendi, Sangeet, Vivaah & Reception',
       'Venue Google Maps Directions, Travel & Stay Details',
       'Per-Event RSVP that Releases a Lantern & Calendar (.ics)',

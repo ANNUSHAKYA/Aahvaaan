@@ -86,7 +86,7 @@ export default function PalaceRsvpForm(props: PalaceRsvpFormProps) {
 
   return (
     <form className="mp-form" onSubmit={props.onSubmit}>
-      <h2 style={{ margin: 0 }}>{t('Will You Join Us?', 'क्या आप आएँगे?')}</h2>
+      <h2 style={{ margin: 0 }}>{t('Will you join us?', 'क्या आप आएँगे?')}</h2>
       <div className="mp-trap" aria-hidden="true">
         <label>
           Website
