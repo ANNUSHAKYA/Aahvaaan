@@ -65,6 +65,7 @@ export default function LiveInvitationClient({
       brideName: invitation.bride_name,
       groomName: invitation.groom_name,
       weddingDate: invitation.wedding_date || '2026-12-14',
+      hasWeddingDate: Boolean(invitation.wedding_date),
       weddingDateDisplay: formattedDate,
       familyNote: invitation.family_note || '',
       hindi: invitation.hindi || null,

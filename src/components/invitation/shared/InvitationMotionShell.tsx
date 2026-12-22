@@ -320,7 +320,7 @@ function InvitationMotionShellInner({
 
       {/* Floating Quick-Jump Chapter Navigator (Bottom-Right so Bottom-Left Audio stays clear) */}
       {!isPreview && theme.chapters && theme.chapters.length > 0 && (
-        <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
+        <div data-invite-nav className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
           {navOpen && (
             <nav
               aria-label="Invitation Chapters"
@@ -330,7 +330,8 @@ function InvitationMotionShellInner({
                 borderColor: `${theme.colors.accent}88`,
               }}
             >
-              {theme.chapters.map((ch) => {
+              {/* A template leaves out sections the couple has not filled in. */}
+              {theme.chapters.filter((ch) => document.getElementById(ch.id)).map((ch) => {
                 const isActive = activeChapter === ch.id;
                 return (
                   <button

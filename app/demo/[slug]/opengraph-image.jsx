@@ -61,7 +61,7 @@ export default async function Image({ params }) {
             marginBottom: '24px',
           }}
         >
-          14 December 2026 · Rajmahal Gardens, Jaipur (sample)
+          14 February 2027 · Rajmahal Gardens, Jaipur (sample)
         </div>
         <div
           style={{

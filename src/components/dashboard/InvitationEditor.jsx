@@ -159,7 +159,7 @@ function StepCouple({ data, onChange }) {
           >
             <div className="relative w-14 h-14 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
               <NextImage
-                src="/templates/mor-pankh/cover.webp"
+                src="/templates/mor-pankh/palace/cover.webp"
                 alt="Mor Pankh"
                 fill
                 sizes="56px"
@@ -346,7 +346,7 @@ function StepCouple({ data, onChange }) {
               ['brideParents', "Bride's parents", 'Kavita & Vikram Mehta'],
               ['groomGrandparents', "Groom's grandparents", 'Smt. Kamala Devi & Shri Harihar Sharma'],
               ['brideGrandparents', "Bride's grandparents", 'Smt. Meenakshi & Shri Devendra Mehta'],
-              ['rsvpDeadline', 'RSVP deadline', '30 November 2026'],
+              ['rsvpDeadline', 'RSVP deadline', '31 January 2027'],
               ['hashtag', 'Couple hashtag', '#KabirWedsAnanya'],
               ['instagram', 'Instagram handle', '@kabirwedsananya'],
               ['contactNumber', 'Family contact number', '+91 98290 00108'],
@@ -951,7 +951,7 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
     groomName: data.groom_name || 'Kabir',
     familyNote: data.family_note || '',
     hindi: data.hindi || null,
-    weddingDate: data.wedding_date || '2026-12-14',
+    weddingDate: data.wedding_date || '2027-02-14',
     venue: data.venue_name || undefined,
     address: data.venue_address || undefined,
     maps_url: data.maps_url || undefined,
@@ -1171,18 +1171,20 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
 
         {/* ── Right: Preview (desktop) ── */}
         <div className="hidden md:block">
-          <div className="sticky top-20 h-[calc(100vh-6rem)] overflow-y-auto rounded-sm border border-stone-200 bg-white">
+          <div className="sticky top-20 flex h-[calc(100vh-6rem)] flex-col overflow-y-auto rounded-sm border border-stone-200 bg-white">
             <div className="border-b border-stone-100 px-4 py-2.5 flex items-center gap-2">
               <Eye className="h-3.5 w-3.5 text-stone-400" />
               <span className="text-xs font-medium text-stone-500">Live preview</span>
             </div>
-            <div className="p-2 scale-[0.6] origin-top-left w-[167%] pointer-events-none">
-              {(data.template_id === 'rajwada-sandhya' || data.template_id === 'shahi-rajwada') ? (
+            {(data.template_id === 'rajwada-sandhya' || data.template_id === 'shahi-rajwada') ? (
+              <div className="p-2 scale-[0.6] origin-top-left w-[167%] pointer-events-none">
                 <ShahiRajwadaTemplate content={previewContent} isPreview />
-              ) : (
+              </div>
+            ) : (
+              <div className="min-h-0 flex-1 overflow-y-auto">
                 <MorPankhInvitation content={previewContent} isPreview />
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Calendar, Check, Heart, Loader2, Lock, AlertCircle, Info } from 'lucide-react';
 import type { PublicInvitation } from '@/lib/invitations/public';
 import { useInviteLanguage } from './shared/InviteLanguageContext';
+import PalaceRsvpForm from './templates/mor-pankh-palace/PalaceRsvpForm';
 
 const MEAL_OPTIONS = [
   '',
@@ -21,14 +22,19 @@ export default function GuestRsvpForm({
   variant = 'default',
   rsvpDeadline,
   demoMode = false,
+  onSubmitted,
 }: {
   invitation: PublicInvitation;
-  variant?: 'default' | 'mor-pankh';
+  variant?: 'default' | 'mor-pankh' | 'mor-pankh-palace';
   rsvpDeadline?: string;
   demoMode?: boolean;
+  /** Called once a reply is accepted, with the name the guest gave. */
+  onSubmitted?: (name: string) => void;
 }) {
   const { lang } = useInviteLanguage();
   const isHindi = lang === 'hi';
+  // Both Mor Pankh looks ask about each event and take a phone number.
+  const asksPerEvent = variant === 'mor-pankh' || variant === 'mor-pankh-palace';
   const isNamedGuest = Boolean(invitation.guest);
   const maxParty = invitation.guest?.max_party_size || 10;
   const fallbackEvents = [
@@ -37,7 +43,11 @@ export default function GuestRsvpForm({
     { id: 'vivaah', name: 'Vivaah' },
     { id: 'reception', name: 'Reception' },
   ];
-  const events = invitation.events?.length > 0 ? invitation.events : fallbackEvents;
+  // The new look never shows sample ceremonies on a real invitation.
+  const emptyEvents =
+    variant === 'mor-pankh-palace' ? [{ id: 'wedding', name: 'Wedding', name_hi: 'विवाह' }] : fallbackEvents;
+  const events: Array<{ id?: string; name: string; name_hi?: string }> =
+    invitation.events?.length > 0 ? invitation.events : emptyEvents;
 
   const [name, setName] = useState(invitation.guest?.display_name || '');
   const [phone, setPhone] = useState('');
@@ -78,11 +88,16 @@ export default function GuestRsvpForm({
     });
   }
 
+  function confirm(isUpdate: boolean) {
+    setSubmitted({ isUpdate });
+    onSubmitted?.(name.trim());
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
 
-    if (variant === 'mor-pankh' && phone.trim()) {
+    if (asksPerEvent && phone.trim()) {
       const digits = phone.replace(/[\s+\-()]/g, '');
       if (digits.length < 7 || digits.length > 15 || !/^\d+$/.test(digits)) {
         setError('Please enter a valid phone number.');
@@ -91,7 +106,7 @@ export default function GuestRsvpForm({
     }
 
     if (invitation.is_sample) {
-      setSubmitted({ isUpdate: false });
+      confirm(false);
       return;
     }
 
@@ -104,7 +119,7 @@ export default function GuestRsvpForm({
     let finalEvents = attending ? eventsAttending : [];
     let finalMessage = message.trim();
 
-    if (variant === 'mor-pankh') {
+    if (asksPerEvent) {
       const yesEvents = Object.entries(eventChoices)
         .filter(([, choice]) => choice === 'yes')
         .map(([evName]) => evName);
@@ -125,7 +140,7 @@ export default function GuestRsvpForm({
     }
 
     if (demoMode) {
-      setSubmitted({ isUpdate: false });
+      confirm(false);
       return;
     }
 
@@ -154,7 +169,7 @@ export default function GuestRsvpForm({
         return;
       }
 
-      setSubmitted({ isUpdate: Boolean(json.is_update) });
+      confirm(Boolean(json.is_update));
     } catch {
       setError('Network error while sending your RSVP. Please try again.');
     } finally {
@@ -162,14 +177,15 @@ export default function GuestRsvpForm({
     }
   }
 
+  const demoDay = (invitation.wedding_date || '2027-02-14').slice(0, 10).replace(/-/g, '');
   const demoIcsHref = `data:text/calendar;charset=utf-8,${encodeURIComponent(
     [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
       'PRODID:-//Aahvaaan//Demo//EN',
       'BEGIN:VEVENT',
-      'DTSTART;TZID=Asia/Kolkata:20261214T163000',
-      'DTEND;TZID=Asia/Kolkata:20261214T230000',
+      `DTSTART;TZID=Asia/Kolkata:${demoDay}T163000`,
+      `DTEND;TZID=Asia/Kolkata:${demoDay}T230000`,
       `SUMMARY:${invitation.bride_name} & ${invitation.groom_name} Wedding`,
       `LOCATION:${invitation.venue_name}`,
       'END:VEVENT',
@@ -179,6 +195,38 @@ export default function GuestRsvpForm({
   const calendarHref = demoMode
     ? demoIcsHref
     : `/api/ics/${encodeURIComponent(invitation.slug)}?event=0`;
+
+  if (variant === 'mor-pankh-palace') {
+    return (
+      <PalaceRsvpForm
+        hi={isHindi}
+        demoMode={demoMode || Boolean(invitation.is_sample)}
+        isNamedGuest={isNamedGuest}
+        events={events}
+        choices={eventChoices}
+        onChoice={setEventChoice}
+        name={name}
+        onName={(value) => !isNamedGuest && setName(value)}
+        phone={phone}
+        onPhone={setPhone}
+        partySize={partySize}
+        maxParty={maxParty}
+        onPartySize={setPartySize}
+        message={message}
+        onMessage={setMessage}
+        website={website}
+        onWebsite={setWebsite}
+        submitting={submitting}
+        error={error}
+        submitted={submitted}
+        attending={attending}
+        onChange={() => setSubmitted(null)}
+        onSubmit={handleSubmit}
+        calendarHref={calendarHref}
+        rsvpDeadline={rsvpDeadline}
+      />
+    );
+  }
 
   if (submitted && variant === 'mor-pankh') {
     return (

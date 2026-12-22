@@ -24,8 +24,8 @@ export default function DemoInvitationClient({
       slug: undefined, // Demo uses client .ics download so zero DB queries are required
       brideName: invitation.bride_name,
       groomName: invitation.groom_name,
-      weddingDate: invitation.wedding_date || '2026-12-14',
-      weddingDateDisplay: '14 December 2026',
+      weddingDate: invitation.wedding_date || '2027-02-14',
+      weddingDateDisplay: '14 February 2027',
       familyNote: invitation.family_note || '',
       hindi: invitation.hindi || null,
       venue: invitation.venue_name,
