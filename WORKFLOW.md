@@ -505,7 +505,7 @@ real wave-review files, every final artifact names the reviewed HEAD, and Notes
 must be completed. A committed target is immutable and routes only to
 validation.
 
-Ship preparation removes file-free `.claude` staging directories left under the
+Ship preparation removes file-free staging directories left under the
 active `.project/` tree. Archive preflight also removes them from the current
 uncommitted archive. At the `.project/` top level, ship input and active-root
 checks skip non-pipeline entries only when Git neither tracks nor would add
