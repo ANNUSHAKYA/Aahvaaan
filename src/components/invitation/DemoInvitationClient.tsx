@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import MorPankhInvitation from '@/src/components/invitation/templates/MorPankhInvitation';
 import ShahiRajwadaTemplate from '@/src/components/templates/shahi-rajwada/ShahiRajwadaTemplate';
+import GulbahaarInvitation from '@/src/components/invitation/templates/gulbahaar/GulbahaarInvitation';
 import InvitationMotionShell from '@/src/components/invitation/shared/InvitationMotionShell';
 import GuestRsvpForm from '@/src/components/invitation/GuestRsvpForm';
 import type { PublicInvitation } from '@/lib/invitations/public';
@@ -17,6 +18,7 @@ export default function DemoInvitationClient({
 }) {
   const theme = getTemplateTheme(invitation.template_slug);
   const isRajwada = theme.id === 'rajwada-sandhya';
+  const isGulbahaar = theme.id === 'gulbahaar';
 
   const content = useMemo(() => {
     return {
@@ -46,7 +48,7 @@ export default function DemoInvitationClient({
   const greetingDisplay = `Namaste, ${invitation.guest?.display_name || 'Sharma Family'}`;
 
   return (
-    <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={true}>
+    <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={!isGulbahaar}>
       {/* Top Floating Demo Banner + Switcher */}
       <div className="fixed top-3.5 left-3.5 z-50 flex flex-wrap items-center gap-2">
         <div
@@ -68,7 +70,9 @@ export default function DemoInvitationClient({
         </div>
       </div>
 
-      {isRajwada ? (
+      {isGulbahaar ? (
+        <GulbahaarInvitation content={content} isDemo />
+      ) : isRajwada ? (
         <ShahiRajwadaTemplate
           theme={theme}
           content={content}

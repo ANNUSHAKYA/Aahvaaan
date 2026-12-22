@@ -14,6 +14,30 @@ import TemplateRenderer from '../components/invitation/TemplateRenderer';
 import siteConfig from '../../lib/siteConfig';
 import { TEMPLATES } from '@/lib/templates';
 
+const GULBAHAAR_CHAPTERS = [
+  ['Palace Doors', 'Tap to Open', 'gb-cover'],
+  ['Rose Garden', 'Your Names at Sunset', 'gb-home'],
+  ['Silk Scroll', 'Both Families', 'gb-scroll'],
+  ['The Big Day', 'Rolling Date & Elephants', 'gb-date'],
+  ['Wishing Fountain', 'Toss a Coin', 'gb-fount'],
+  ['Our Story', 'Photos on a Garland', 'gb-wall'],
+  ['Celebrations', 'A Window for Each', 'gb-cers'],
+  ['Seven Lamps', 'Seven Vows', 'gb-lamps'],
+  ['Venue', 'Maps & Travel', 'gb-venue'],
+  ['Flower Swing', 'A Seat Saved for You', 'gb-seat'],
+  ['RSVP', 'Reply for Every Event', 'gb-rsvp'],
+].map(([title, subtitle, anchor], i) => {
+  const num = String(i + 1).padStart(2, '0');
+  return {
+    num,
+    title,
+    subtitle,
+    anchor,
+    thumb: `/templates/gulbahaar/thumb-${num}.webp`,
+    accent: i % 2 ? '#6B0F3C' : '#D11A66',
+  };
+});
+
 const MOR_PANKH_CHAPTERS = [
   { num: '01', title: 'Cover Screen', subtitle: 'Ganesha Crest & Palace', thumb: '/templates/mor-pankh/thumb-01.webp', accent: '#0E4D4F', anchor: 'live-invite-stage' },
   { num: '02', title: 'Invitation', subtitle: 'Hindi & English Arch', thumb: '/templates/mor-pankh/thumb-02.webp', accent: '#B69A70', anchor: 'section-invitation' },
@@ -102,6 +126,19 @@ export default function InvitationPreview() {
       isMounted = false;
     };
   }, [template.id]);
+
+  const isGulbahaar = template.id === 'gulbahaar';
+  const chapters = isGulbahaar ? GULBAHAAR_CHAPTERS : MOR_PANKH_CHAPTERS;
+  const hasThumbs = isGulbahaar || template.id === 'mor-pankh';
+  const openChapter = (anchor) => {
+    if (!isGulbahaar) {
+      scrollToLiveSection(anchor);
+      return;
+    }
+    // The Gulbahaar preview runs in its own frame and scrolls itself.
+    window.dispatchEvent(new CustomEvent('gulbahaar:goto', { detail: anchor }));
+    scrollToLiveSection();
+  };
 
   const basePrice = siteConfig.plans.signature.priceInr;
   const addonCost = guestAddon === '50' ? 499 : guestAddon === '500' ? 999 : 0;
@@ -296,23 +333,23 @@ export default function InvitationPreview() {
             </div>
           </div>
 
-          {/* Selected Visual Previews of the 12 Sections */}
+          {/* Selected Visual Previews of the Sections */}
           <div className="mt-10 pt-8 border-t border-champagne/60">
             <div className="flex items-center justify-between gap-4 mb-4">
               <h2 className="font-heading text-lg sm:text-xl font-bold text-wine">
-                Inside the 12-Section Invitation
+                Inside the {chapters.length}-Section Invitation
               </h2>
               <span className="text-xs text-charcoal/60">Click any chapter to jump in Live Preview</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-              {MOR_PANKH_CHAPTERS.map((sec) => (
+              {chapters.map((sec) => (
                 <button
                   key={sec.num}
                   type="button"
-                  onClick={() => scrollToLiveSection(sec.anchor)}
+                  onClick={() => openChapter(sec.anchor)}
                   className="group overflow-hidden rounded-2xl border border-champagne/70 bg-white text-left transition hover:-translate-y-0.5 hover:border-[#0E4D4F]/60 hover:shadow-md cursor-pointer"
                 >
-                  {template.id === 'mor-pankh' && (
+                  {hasThumbs && (
                     <div className="relative aspect-[5/7] w-full overflow-hidden bg-[#082D2E]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -330,7 +367,7 @@ export default function InvitationPreview() {
                     </div>
                   )}
                   <div className="p-2.5">
-                    {template.id !== 'mor-pankh' && (
+                    {!hasThumbs && (
                       <span
                         className="inline-block rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider text-white mb-1.5"
                         style={{ backgroundColor: sec.accent }}

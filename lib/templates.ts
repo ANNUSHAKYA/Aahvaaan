@@ -69,10 +69,11 @@ export const TEMPLATE_ALIASES: Record<string, string> = {
   'shahi-patra': 'rajwada-sandhya',
 };
 
-export function resolveTemplateSlug(slug?: string | null): 'mor-pankh' | 'rajwada-sandhya' {
+export function resolveTemplateSlug(slug?: string | null): 'mor-pankh' | 'rajwada-sandhya' | 'gulbahaar' {
   if (!slug) return 'mor-pankh';
   const normalized = TEMPLATE_ALIASES[slug] || slug;
   if (normalized === 'rajwada-sandhya') return 'rajwada-sandhya';
+  if (normalized === 'gulbahaar') return 'gulbahaar';
   return 'mor-pankh';
 }
 
@@ -231,6 +232,54 @@ export const TEMPLATES: Record<string, TemplateTheme> = {
         vivaah: '/templates/shahi-rajwada/card-vivaah.webp',
         sangeet: '/templates/shahi-rajwada/card-sangeet.webp',
         reception: '/templates/shahi-rajwada/card-reception.webp',
+      },
+    },
+  },
+  gulbahaar: {
+    id: 'gulbahaar',
+    name: 'Gulbahaar',
+    badge: 'Palace Rose Garden',
+    colors: {
+      primary: '#D11A66',
+      accent: '#F3CF83',
+      parchment: '#FFF8F0',
+      textDark: '#6B0F3C',
+    },
+    colorVariants: [
+      {
+        id: 'rose-gold',
+        name: 'Rose & Sunset Gold',
+        primary: '#D11A66',
+        accent: '#F3CF83',
+        parchment: '#FFF8F0',
+        textDark: '#6B0F3C',
+      },
+    ],
+    fonts: {
+      display: "'Rozha One', serif",
+      body: "'Laila', serif",
+      hindi: "'Laila', serif",
+    },
+    // The page brings its own petals and movement, so the shared ones stay off.
+    motion: {
+      smoothScroll: false,
+      depthTilt: false,
+      ambientParticles: false,
+      particleTint: '#F3CF83',
+    },
+    assets: {
+      doorLeft: '/templates/gulbahaar/dp-l.webp',
+      doorRight: '/templates/gulbahaar/dp-r.webp',
+      heroMandap: '/templates/gulbahaar/pal-l.webp',
+      courtyardFountain: '/templates/gulbahaar/fount.webp',
+      rsvpBackdrop: '/templates/gulbahaar/ter-l.webp',
+      ceremonies: {
+        haldi: '/templates/gulbahaar/haldi.webp',
+        mehendi: '/templates/gulbahaar/mehendi.webp',
+        baraat: '/templates/gulbahaar/vivaah.webp',
+        vivaah: '/templates/gulbahaar/vivaah.webp',
+        sangeet: '/templates/gulbahaar/sangeet.webp',
+        reception: '/templates/gulbahaar/reception.webp',
       },
     },
   },

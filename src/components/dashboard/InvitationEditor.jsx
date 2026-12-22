@@ -85,6 +85,11 @@ const ShahiRajwadaTemplate = dynamic(
   { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-stone-400 text-sm">Loading preview…</div> }
 );
 
+const GulbahaarInvitation = dynamic(
+  () => import('@/src/components/invitation/templates/gulbahaar/GulbahaarInvitation'),
+  { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-stone-400 text-sm">Loading preview…</div> }
+);
+
 // ─── Music tracks ─────────────────────────────────────────────────────────────
 const MUSIC_TRACKS = [
   { id: 'shehnai-royal', label: 'Royal Shehnai & Sitar Melody', src: '/audio/shehnai-royal.mp3' },
@@ -203,6 +208,35 @@ function StepCouple({ data, onChange }) {
                 )}
               </div>
               <p className="text-[11px] text-stone-500">Royal Maroon & Rajwada Gold</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onChange({ ...data, template_id: 'gulbahaar' })}
+            className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-all ${
+              currentTemplate === 'gulbahaar'
+                ? 'border-[#D11A66] bg-[#D11A66]/5 ring-1 ring-[#D11A66]'
+                : 'border-stone-200 bg-white hover:border-stone-300'
+            }`}
+          >
+            <div className="relative w-14 h-14 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
+              <NextImage
+                src="/templates/gulbahaar/cover.webp"
+                alt="Gulbahaar"
+                fill
+                sizes="56px"
+                className="object-cover"
+              />
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-semibold text-[#A90F52]">Gulbahaar</span>
+                {currentTemplate === 'gulbahaar' && (
+                  <Check className="w-3.5 h-3.5 text-[#A90F52]" />
+                )}
+              </div>
+              <p className="text-[11px] text-stone-500">Palace Rose Garden at Sunset</p>
             </div>
           </button>
         </div>
@@ -1170,6 +1204,22 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
         </div>
 
         {/* ── Right: Preview (desktop) ── */}
+        {data.template_id === 'gulbahaar' ? (
+          <div className="hidden md:block">
+            <div className="sticky top-20 flex h-[calc(100vh-6rem)] flex-col overflow-hidden rounded-sm border border-stone-200 bg-white">
+              <div className="border-b border-stone-100 px-4 py-2.5 flex items-center gap-2">
+                <Eye className="h-3.5 w-3.5 text-stone-400" />
+                <span className="text-xs font-medium text-stone-500">Live preview</span>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                <GulbahaarInvitation
+                  content={{ ...previewContent, weddingDate: data.wedding_date || undefined }}
+                  isPreview
+                />
+              </div>
+            </div>
+          </div>
+        ) : (
         <div className="hidden md:block">
           <div className="sticky top-20 h-[calc(100vh-6rem)] overflow-y-auto rounded-sm border border-stone-200 bg-white">
             <div className="border-b border-stone-100 px-4 py-2.5 flex items-center gap-2">
@@ -1185,6 +1235,7 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
             </div>
           </div>
         </div>
+        )}
       </div>
 
       {/* Mobile preview button */}

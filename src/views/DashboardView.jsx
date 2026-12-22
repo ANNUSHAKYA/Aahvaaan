@@ -95,6 +95,7 @@ export default function DashboardView({ invitations, user }) {
             >
               <option value="mor-pankh">Mor Pankh</option>
               <option value="rajwada-sandhya">Rajwada Sandhya</option>
+              <option value="gulbahaar">Gulbahaar</option>
             </select>
             <select
               aria-label="Choose plan"

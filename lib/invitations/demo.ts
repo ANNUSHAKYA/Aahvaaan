@@ -1,3 +1,4 @@
+import { buildGulbahaarDemo } from '@/src/components/invitation/templates/gulbahaar/demo';
 import type { PublicInvitation } from './public';
 import { resolveTemplateSlug } from '@/lib/templates';
 
@@ -12,6 +13,7 @@ export const DEMO_GALLERY_IMAGES = [
 
 export function buildDemoInvitation(templateSlug?: string | null): PublicInvitation & { is_demo: true } {
   const canonicalSlug = resolveTemplateSlug(templateSlug);
+  if (canonicalSlug === 'gulbahaar') return buildGulbahaarDemo();
 
   return {
     id: `demo-${canonicalSlug}`,
