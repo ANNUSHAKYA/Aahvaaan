@@ -235,7 +235,7 @@ export const siteConfig: SiteConfig = {
   businessName: 'Vow & Vision',
   websiteName: 'Aahvaaan',
   tagline: 'Interactive wedding invitations, shared in one link.',
-  domain: 'https://aahvaaan.vercel.app',
+  domain: process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com',
 
   // Contact points (read from env vars)
   whatsappNumber:

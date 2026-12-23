@@ -34,7 +34,7 @@ export async function generateMetadata({ params }) {
   }
 
   const coupleName = `${invitation.bride_name} & ${invitation.groom_name}`;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://aahvaaan.vercel.app';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
   const { dateLabel, cityPart } = formatCityAndDate(
     invitation.wedding_date,
     invitation.venue_name,

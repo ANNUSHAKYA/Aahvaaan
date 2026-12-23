@@ -7,7 +7,7 @@ export async function generateMetadata({ params }) {
   const tmpl =
     templates.find((t) => t.id === params.id || t.alias === params.id || t.aliases?.includes(params.id)) ||
     templates[0];
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://aahvaaan.vercel.app';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
   const title = `${tmpl.name} – Luxury Indian Wedding Invitation | Aahvaaan`;
   const description = `${tmpl.shortDescription} Includes diya reveal, wedding shehnai, Google Maps navigation, and personal family envelopes.`;
   const imageUrl = tmpl.image.startsWith('http') ? tmpl.image : `${siteUrl}${tmpl.image}`;
@@ -45,7 +45,7 @@ export default function TemplatePreviewPage({ params }) {
   const tmpl =
     templates.find((t) => t.id === params.id || t.alias === params.id || t.aliases?.includes(params.id)) ||
     templates[0];
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://aahvaaan.vercel.app';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
 
   const productSchema = {
     '@context': 'https://schema.org',

@@ -7,7 +7,7 @@ export async function generateMetadata({ params }) {
   const slug = params?.slug || 'mor-pankh';
   const canonical = TEMPLATE_ALIASES[slug] || slug;
   const theme = TEMPLATES[canonical] || TEMPLATES['mor-pankh'];
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://aahvaaan.vercel.app';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
   const title = `${theme.name} Live Demo · Ananya & Kabir | Aahvaaan`;
   const description = `Explore ${theme.name} live wedding invitation demo for Ananya & Kabir — envelope greeting, music, maps, calendar, EN/HI toggle, and demo RSVP.`;
   const ogImageUrl = `${siteUrl}/demo/${canonical}/opengraph-image`;

@@ -4,7 +4,7 @@ import { buildDemoInvitation } from '@/lib/invitations/demo';
 export const dynamic = 'force-static';
 
 export function generateMetadata() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://aahvaaan.vercel.app';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
   const title = 'Live Wedding Invitation Demo · Ananya & Kabir | Aahvaaan';
   const description =
     'Experience a full interactive Indian wedding invitation demo for Ananya & Kabir — named envelope greeting, wedding music, ceremonies, maps, calendar, EN/HI toggle, and demo RSVP.';

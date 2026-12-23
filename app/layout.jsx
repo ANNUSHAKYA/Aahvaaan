@@ -36,7 +36,7 @@ const notoDevanagari = Noto_Serif_Devanagari({
   display: 'swap',
 });
 
-const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL || 'https://aahvaaan.vercel.app';
+const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
 
 export const metadata = {
   metadataBase: new URL(siteOrigin),
