@@ -181,20 +181,84 @@ export async function POST(req: NextRequest) {
     razorpayOrderId = `order_test_${Date.now()}`;
   }
 
-  const { data: order, error: orderErr } = await supabase
-    .from('orders')
-    .insert({
-      owner_id: user.id,
-      invitation_id: targetInvitationId,
-      amount_inr: amountInr,
-      status: 'created',
-      order_type: orderType,
-      addon_quantity: addonQuantity,
-      plan: orderPlan,
-      razorpay_order_id: razorpayOrderId,
-    })
-    .select('id, invitation_id, razorpay_order_id, amount_inr, order_type, addon_quantity, plan')
-    .single();
+  const safeTemplateSlug = resolveTemplateSlug(templateId);
+  const legacyFallbacks: Record<string, unknown> = {
+    package_id: orderPlan,
+    user_id: user.id,
+    type: orderType === 'invitation' ? 'package' : 'extra_guests',
+    amount: amountInr,
+    template_id: safeTemplateSlug,
+    customer_name:
+      (user.user_metadata?.full_name as string) ||
+      (user.user_metadata?.name as string) ||
+      user.email?.split('@')[0] ||
+      'Aahvaaan Host',
+    whatsapp: (user.phone as string) || 'NA',
+    email: user.email || 'host@aahvaaan.com',
+    bride_name: 'Bride',
+    groom_name: 'Groom',
+    wedding_date: new Date().toISOString().slice(0, 10),
+    payment_method: 'razorpay',
+  };
+
+  const insertPayload: Record<string, unknown> = {
+    owner_id: user.id,
+    invitation_id: targetInvitationId,
+    amount_inr: amountInr,
+    status: 'created',
+    order_type: orderType,
+    addon_quantity: addonQuantity,
+    plan: orderPlan,
+    package_id: orderPlan,
+    razorpay_order_id: razorpayOrderId,
+  };
+
+  let order: {
+    id: string;
+    invitation_id: string | null;
+    razorpay_order_id: string;
+    amount_inr: number;
+    order_type: string;
+    addon_quantity: number;
+    plan: string;
+  } | null = null;
+  let orderErr: { message?: string; code?: string } | null = null;
+
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const res = await supabase
+      .from('orders')
+      .insert(insertPayload)
+      .select('id, invitation_id, razorpay_order_id, amount_inr, order_type, addon_quantity, plan')
+      .single();
+
+    if (!res.error && res.data) {
+      order = res.data;
+      orderErr = null;
+      break;
+    }
+
+    orderErr = res.error;
+    const msg = res.error?.message || '';
+    const code = res.error?.code || '';
+
+    // Handle missing optional column in older/newer schemas (PostgREST PGRST204)
+    const missingCol =
+      msg.match(/Could not find the '([^']+)' column/i)?.[1] ||
+      msg.match(/column "([^"]+)" of relation "orders" does not exist/i)?.[1];
+    if ((code === 'PGRST204' || missingCol) && missingCol && missingCol in insertPayload) {
+      delete insertPayload[missingCol];
+      continue;
+    }
+
+    // Handle legacy NOT NULL columns (Postgres 23502)
+    const notNullCol = msg.match(/null value in column "([^"]+)" of relation "orders" violates not-null constraint/i)?.[1];
+    if ((code === '23502' || notNullCol) && notNullCol && notNullCol in legacyFallbacks && !(notNullCol in insertPayload)) {
+      insertPayload[notNullCol] = legacyFallbacks[notNullCol];
+      continue;
+    }
+
+    break;
+  }
 
   if (orderErr || !order) {
     return NextResponse.json(
