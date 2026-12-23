@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import siteConfig, { getWhatsAppUrl } from '../../config/site.config';
 import { launchRazorpayCheckout } from '@/lib/payments/razorpayClient';
+import { trackEvent } from '@/lib/analytics/track';
 import supabase, { isSupabaseConfigured } from '../../lib/supabase';
 
 export default function PaymentModal({
@@ -68,6 +69,11 @@ export default function PaymentModal({
         prefill: { email: userEmail },
       });
       setPaidResult(result);
+      trackEvent('payment_success', {
+        plan: packageId,
+        template: templateId,
+        testMode: Boolean(result.testMode),
+      });
       setPayingOnline(false);
       setView('success');
       if (onPaymentSuccess) {

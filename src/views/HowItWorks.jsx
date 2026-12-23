@@ -14,7 +14,7 @@ export default function HowItWorks() {
       icon: Palette,
       number: '01',
       title: 'Select Your Preferred Template',
-      description: 'Browse our curated collection of premium digital wedding invitation designs. From traditional royal themes to modern minimal aesthetics – find one that resonates with your wedding vision.',
+      description: 'Browse our curated palace and garden invitation themes—from regal Rajasthani courtyards to lotus lakes and rose gardens—built for mobile WhatsApp sharing.',
       tip: 'Not sure which design? We can help you choose based on your wedding theme.',
       color: 'bg-rose/10',
     },
@@ -64,7 +64,7 @@ export default function HowItWorks() {
       <SEO
         title="How It Works – Simple 4-Step Process | Aahvaaan"
         description="Learn how Aahvaaan crafts your bespoke interactive wedding invitation website. Pick a template, share your wedding story, review your draft, and share with guests."
-        url="https://aahvaaan.vercel.app/how-it-works"
+        url="https://www.aahvaaan.com/how-it-works"
       />
       {/* Header */}
       <section className="section-padding bg-champagne/30">

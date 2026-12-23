@@ -2,7 +2,7 @@ import PublicInvitationClient from './client';
 
 export async function generateMetadata({ params }) {
   const slug = params?.slug;
-  const baseUrl = 'https://aahvaaan.vercel.app';
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
 
   // Fallback defaults
   let title = 'Wedding Celebration Invitation | Aahvaaan';
@@ -47,6 +47,7 @@ export async function generateMetadata({ params }) {
   return {
     title,
     description,
+    robots: { index: false, follow: false },
     openGraph: {
       title,
       description,

@@ -55,7 +55,7 @@ export default function RsvpsDashboardView({
   const couple = invitation.couple_names || {};
   const coupleTitle =
     couple.bride && couple.groom ? `${couple.bride} & ${couple.groom}` : 'Your Invitation';
-  const baseDomain = domain || 'https://aahvaaan.vercel.app';
+  const baseDomain = domain || 'https://www.aahvaaan.com';
 
   // Realtime subscription to public.rsvps
   useEffect(() => {

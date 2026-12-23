@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
@@ -33,7 +33,8 @@ const InteractiveDiyaHook = dynamic(
 );
 import templates from '../data/templates';
 import { checkRateLimit, recordRateLimitAction } from '../utils/rateLimiter';
-import siteConfig from '../../lib/siteConfig';
+import siteConfig, { buildPlanComparisonRows } from '../../lib/siteConfig';
+import { getRememberedTemplate, trackEvent } from '@/lib/analytics/track';
 
 // ─── FAQ Accordion Item (Always in DOM for SEO / Crawlers, Toggled via CSS) ───
 function FAQAccordionItem({ question, answer, isOpen, onToggle, index }) {
@@ -69,8 +70,23 @@ function FAQAccordionItem({ question, answer, isOpen, onToggle, index }) {
   );
 }
 
-export default function Home() {
+export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) {
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
+  const [rememberedTemplate, setRememberedTemplate] = useState(null);
+  const [heroVideoFailed, setHeroVideoFailed] = useState(false);
+
+  useEffect(() => {
+    setRememberedTemplate(getRememberedTemplate());
+  }, []);
+
+  const hasHeroVideo = Boolean((heroMedia?.hasMp4 || heroMedia?.hasWebm) && !heroVideoFailed);
+  const planComparisonRows = buildPlanComparisonRows(siteConfig.features);
+
+  function getPlanHref(planId) {
+    return rememberedTemplate
+      ? `/buy/${rememberedTemplate}?plan=${planId}`
+      : `/templates?plan=${planId}`;
+  }
 
   // Contact Form State
   const [contactForm, setContactForm] = useState({
@@ -141,12 +157,12 @@ export default function Home() {
       a: `Editing locks after your plan's edit window (${siteConfig.plans.starter.windowMonths} months for Starter, ${siteConfig.plans.signature.windowMonths} months for Signature and Luxury). The invitation itself stays viewable.`,
     },
     {
-      q: 'How is this different from a PDF or video invite?',
-      a: 'A static file cannot play background shehnai, guide your guests with Google Maps navigation, or let you update venue changes after sending. Aahvaaan gives your guests an interactive celebration web page that you can update whenever plans shift.',
+      q: 'How do I pay and when is the invitation ready?',
+      a: `Pay online with UPI, card or QR. After payment you can fill in your details and publish right away. Luxury customers also get WhatsApp setup help ${siteConfig.support.replyTime}.`,
     },
     {
-      q: 'How do I pay and when is the invitation ready?',
-      a: 'Pay online with UPI, card or QR. After payment you can fill in your details and publish right away. Luxury customers also get WhatsApp setup help within 24 hours.',
+      q: 'How is this different from a PDF or video invite?',
+      a: 'A static file cannot play background shehnai, guide your guests with Google Maps navigation, or let you update venue changes after sending. Aahvaaan gives your guests an interactive celebration web page that you can update whenever plans shift.',
     },
     {
       q: 'Can I change the music or photos?',
@@ -158,7 +174,7 @@ export default function Home() {
     },
     {
       q: 'How do I reach you if I need help?',
-      a: `You can reach us anytime directly on WhatsApp at +${siteConfig.whatsappNumber} or email ${siteConfig.email}. We typically reply within a few hours.`,
+      a: `Use the WhatsApp chat button on the page or email ${siteConfig.email}. We typically reply ${siteConfig.support.replyTime}.`,
     },
   ];
 
@@ -276,16 +292,37 @@ export default function Home() {
                       </span>
                     </div>
 
-                    {/* Main Couple Portrait inside the Arch */}
+                    {/* Phone-Frame Demo Video (with automatic image fallback if video is not present) */}
                     <div className="relative aspect-[3/4.4] w-full overflow-hidden bg-wine group">
-                      <Image
-                        src="/hero-couple.webp"
-                        alt="Royal wedding invitation couple portrait inside architectural palace arch"
-                        width={736}
-                        height={981}
-                        priority
-                        className="w-full h-full object-cover object-top filter brightness-[0.98] transition-transform duration-700 ease-out group-hover:scale-105"
-                      />
+                      {hasHeroVideo ? (
+                        <video
+                          playsInline
+                          autoPlay
+                          muted
+                          loop
+                          preload="metadata"
+                          poster={siteConfig.media.heroPoster}
+                          onError={() => setHeroVideoFailed(true)}
+                          className="w-full h-full object-cover object-top"
+                        >
+                          {heroMedia.hasWebm && (
+                            <source src={siteConfig.media.heroVideoWebm} type="video/webm" />
+                          )}
+                          {heroMedia.hasMp4 && (
+                            <source src={siteConfig.media.heroVideoMp4} type="video/mp4" />
+                          )}
+                        </video>
+                      ) : (
+                        <Image
+                          src={siteConfig.media.heroPoster}
+                          alt="Royal wedding invitation preview inside phone frame"
+                          width={736}
+                          height={981}
+                          sizes="(max-width: 640px) 220px, 280px"
+                          priority
+                          className="w-full h-full object-cover object-top filter brightness-[0.98] transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                      )}
 
                       <div className="absolute inset-x-0 bottom-0 h-32 sm:h-40 bg-gradient-to-t from-[#18030B] via-[#512D38]/80 to-transparent z-10 pointer-events-none" />
 
@@ -329,7 +366,7 @@ export default function Home() {
                       Live Demo Link
                     </span>
                     <span className="text-[11px] text-white/85">
-                      aahvaaan.com/demo
+                      www.aahvaaan.com/demo
                     </span>
                   </div>
                 </Link>
@@ -361,7 +398,7 @@ export default function Home() {
                 Choose a design
               </h3>
               <p className="font-body text-[14px] sm:text-[15px] text-charcoal/75 leading-relaxed">
-                Pick a royal invitation theme crafted with diya reveals, palace arches, and traditional Indian wedding aesthetics.
+                Pick from our palace and garden invitation themes—from regal courtyards to lotus lakes and rose gardens—crafted with diya reveals and traditional Indian wedding aesthetics.
               </p>
             </div>
 
@@ -394,102 +431,106 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ════════════════ 2. FEATURED DESIGN ════════════════ */}
+      {/* ════════════════ 2. FEATURED DESIGNS (3-Card Grid) ════════════════ */}
       <section id="templates" className="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
         <div className="text-center mb-12 sm:mb-16">
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-wine/10 text-wine text-xs font-semibold tracking-wider uppercase mb-2">
             <Sparkles size={13} className="text-gold" />
-            <span>Featured Design</span>
+            <span>Curated Designs</span>
           </div>
           <h2 className="font-heading text-3xl sm:text-4xl font-bold text-charcoal tracking-tight mb-3">
-            Mor Pankh · № 01
+            Choose your wedding theme
           </h2>
           <p className="font-body text-[15px] sm:text-base text-charcoal/75 max-w-xl mx-auto">
-            Our signature interactive wedding invitation featuring 3D arch gates, ceremony schedule, wedding music, and personal family envelopes.
+            Explore our palace and garden wedding invitations — each with a diya or gate reveal, ceremony scenes, Hindi toggle, music, maps, and live RSVPs.
           </p>
         </div>
 
-        {/* Featured Template Card */}
-        <div className="max-w-2xl mx-auto">
+        {/* All Templates 3-Card Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {templates.map((tmpl) => (
-            <Link
+            <div
               key={tmpl.id}
-              to={`/templates/${tmpl.id}`}
-              className="bg-white rounded-3xl overflow-hidden border border-champagne/70 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 flex flex-col group relative"
+              className="bg-white rounded-3xl overflow-hidden border border-champagne/70 shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-500 flex flex-col group relative"
             >
-              <div className="aspect-[16/10] overflow-hidden bg-ivory relative border-b border-champagne/40">
+              <Link to={`/templates/${tmpl.id}`} className="aspect-[16/10] overflow-hidden bg-ivory relative border-b border-champagne/40 block">
                 <Image
                   src={tmpl.image}
                   alt={`${tmpl.name} luxury Indian wedding invitation preview`}
                   width={800}
                   height={500}
+                  sizes="(max-width: 768px) 92vw, (max-width: 1024px) 46vw, 380px"
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
                 />
 
-                <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-md px-3 py-1 rounded-full shadow-xs border border-champagne/60">
+                <div className="absolute top-3.5 left-3.5 bg-white/95 backdrop-blur-md px-3 py-1 rounded-full shadow-xs border border-champagne/60">
                   <span className="font-heading text-xs font-semibold text-wine tracking-wide">
-                    {tmpl.collection}
+                    {tmpl.number || tmpl.collection}
                   </span>
                 </div>
 
-                <div className="absolute top-4 right-4 bg-wine text-white text-xs font-semibold px-3 py-1 rounded-full shadow-xs">
+                <div className="absolute top-3.5 right-3.5 bg-wine text-white text-xs font-semibold px-3 py-1 rounded-full shadow-xs">
                   From {siteConfig.plans.starter.priceDisplay}
                 </div>
-              </div>
+              </Link>
 
-              <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+              <div className="p-6 flex-1 flex flex-col justify-between">
                 <div>
                   <span className="text-[11px] uppercase font-bold tracking-widest text-gold block mb-1">
                     {tmpl.category}
                   </span>
-                  <h3 className="font-heading text-2xl font-bold text-wine group-hover:text-gold transition-colors mb-2">
+                  <Link to={`/templates/${tmpl.id}`} className="font-heading text-2xl font-bold text-wine group-hover:text-gold transition-colors mb-2 block">
                     {tmpl.name}
-                  </h3>
-                  <p className="font-body text-[15px] text-charcoal/75 leading-relaxed mb-5">
+                  </Link>
+                  <p className="font-body text-[14px] sm:text-[15px] text-charcoal/75 leading-relaxed mb-5 line-clamp-3">
                     {tmpl.shortDescription}
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-champagne/40">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-charcoal/60 uppercase tracking-wider">
-                      Palette Options
+                <div className="pt-4 border-t border-champagne/40 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      {tmpl.colors?.map((c, i) => (
+                        <div
+                          key={i}
+                          className="w-5 h-5 rounded-full border border-champagne shadow-2xs"
+                          style={{ backgroundColor: c.hex }}
+                          title={`${c.name} (${c.hex})`}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-xs font-semibold text-wine">
+                      From {siteConfig.plans.starter.priceDisplay}
                     </span>
-                    <span className="text-xs text-charcoal/50 font-mono">
-                      {tmpl.colors?.length || 4} Shades
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {tmpl.colors?.map((c, i) => (
-                      <div
-                        key={i}
-                        className="w-6 h-6 rounded-full border border-champagne shadow-2xs hover:scale-125 transition-transform cursor-pointer"
-                        style={{ backgroundColor: c.hex }}
-                        title={`${c.name} (${c.hex})`}
-                      />
-                    ))}
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-champagne/30 flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-wine group-hover:text-gold transition-colors">
-                      From {siteConfig.plans.starter.priceDisplay} · Customize design
-                    </span>
-                    <span className="w-9 h-9 rounded-full bg-ivory text-wine group-hover:bg-wine group-hover:text-white flex items-center justify-center transition-all shadow-2xs">
-                      <ChevronRight size={17} />
-                    </span>
+                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-champagne/30">
+                    <Link
+                      to={`/demo/${tmpl.id}`}
+                      className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#0E4D4F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#093839] transition"
+                    >
+                      Open live demo
+                    </Link>
+                    <Link
+                      to={`/templates/${tmpl.id}`}
+                      className="inline-flex min-h-10 items-center gap-1 text-xs font-semibold text-wine hover:text-gold transition-colors"
+                    >
+                      <span>View design</span>
+                      <ChevronRight size={15} />
+                    </Link>
                   </div>
                 </div>
               </div>
-            </Link>
+            </div>
           ))}
         </div>
 
         <div className="text-center mt-10 flex flex-wrap items-center justify-center gap-3">
           <Link
-            to="/templates/mor-pankh"
+            to="/templates"
             className="inline-flex items-center gap-2 px-8 py-3.5 min-h-[44px] rounded-full bg-gradient-to-r from-wine via-[#6B3D4A] to-[#8C3A50] hover:brightness-110 active:scale-95 text-white font-body font-semibold text-sm shadow-md hover:shadow-xl transition-all border border-[#B69A70]/50"
           >
-            <span>View Mor Pankh</span>
+            <span>Browse all templates</span>
             <ChevronRight size={16} className="text-gold-light" />
           </Link>
           <Link
@@ -663,51 +704,25 @@ export default function Home() {
               to="/demo"
               className="w-full max-w-xs py-2 px-4 rounded-full bg-white border border-champagne text-xs font-mono text-wine hover:border-wine transition-colors mb-6 truncate shadow-2xs block"
             >
-              aahvaaan.com/demo
+              www.aahvaaan.com/demo
             </Link>
 
-            {/* Mockup Phone Frame with Royal Arch Lotus Background */}
-            <div className="w-60 sm:w-64 aspect-[9/17] bg-slate-900 rounded-[40px] p-2.5 shadow-2xl border-2 border-slate-700 relative flex flex-col overflow-hidden">
+            {/* Real Screenshot from /demo (Open Link View) */}
+            <Link
+              to="/demo"
+              className="w-60 sm:w-64 aspect-[9/17] bg-slate-900 rounded-[40px] p-2.5 shadow-2xl border-2 border-slate-700 relative flex flex-col overflow-hidden group"
+            >
               <div className="w-20 h-4 bg-slate-900 rounded-full mx-auto mb-1 z-30" />
-              <div className="flex-1 rounded-[32px] overflow-hidden relative flex flex-col items-center justify-between p-4 text-center border border-gold/40 shadow-inner">
+              <div className="flex-1 rounded-[32px] overflow-hidden relative border border-gold/40 bg-[#082D2E]">
                 <Image
-                  src="/invitation-frame.webp"
-                  alt="Royal Indian wedding invitation with gold jali and lotus floral border"
+                  src={siteConfig.media.openLinkScreenshot}
+                  alt="Live screenshot of open link wedding invitation from /demo"
                   fill
                   sizes="(max-width: 640px) 240px, 256px"
-                  className="object-cover object-center pointer-events-none"
+                  className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
                 />
-                <div className="absolute inset-0 bg-[#3D0A17]/25 pointer-events-none" />
-
-                <div className="relative z-20 pt-8 sm:pt-10">
-                  <span className="text-xs text-gold-light font-serif italic block drop-shadow-sm">
-                    ॥ श्री गणेशाय नमः ॥
-                  </span>
-                  <span className="font-heading text-xs text-[#E9D8CC] uppercase tracking-[0.25em] font-semibold block mt-0.5">
-                    Wedding Invitation
-                  </span>
-                </div>
-
-                <div className="relative z-20 my-auto px-2 max-w-[200px]">
-                  <p className="font-petit text-2xl sm:text-3xl text-white drop-shadow-md leading-tight">
-                    Ananya &amp; Kabir
-                  </p>
-                  <div className="w-6 h-0.5 bg-gold/70 rounded-full mx-auto my-1.5" />
-                  <p className="font-body text-xs sm:text-[13px] text-[#FAF7F2]/95 leading-tight drop-shadow-xs">
-                    Cordially invite you &amp; family to celebrate our holy union
-                  </p>
-                  <p className="font-heading text-xs text-gold-light mt-1.5 tracking-wider font-semibold">
-                    Rajmahal Gardens, Jaipur (sample)
-                  </p>
-                </div>
-
-                <div className="relative z-20 pb-3 w-full">
-                  <div className="py-1.5 px-3 rounded-full bg-wine/90 backdrop-blur-xs border border-gold/50 text-gold-light text-xs font-semibold uppercase tracking-wider shadow-sm min-h-[36px] flex items-center justify-center">
-                    Open Invitation ✦
-                  </div>
-                </div>
               </div>
-            </div>
+            </Link>
           </div>
 
           {/* Card 2: Named link */}
@@ -724,54 +739,25 @@ export default function Home() {
               to="/demo"
               className="w-full max-w-xs py-2 px-4 rounded-full bg-white border border-champagne text-xs font-mono text-wine hover:border-wine transition-colors mb-6 truncate shadow-2xs block"
             >
-              aahvaaan.com/demo (Namaste, Sharma Family)
+              www.aahvaaan.com/demo (Namaste, Sharma Family)
             </Link>
 
-            {/* Mockup Phone Frame with Royal Arch Lotus Background */}
-            <div className="w-60 sm:w-64 aspect-[9/17] bg-slate-900 rounded-[40px] p-2.5 shadow-2xl border-2 border-slate-700 relative flex flex-col overflow-hidden">
+            {/* Real Screenshot from /demo (Named Envelope Greeting View) */}
+            <Link
+              to="/demo"
+              className="w-60 sm:w-64 aspect-[9/17] bg-slate-900 rounded-[40px] p-2.5 shadow-2xl border-2 border-slate-700 relative flex flex-col overflow-hidden group"
+            >
               <div className="w-20 h-4 bg-slate-900 rounded-full mx-auto mb-1 z-30" />
-              <div className="flex-1 rounded-[32px] overflow-hidden relative flex flex-col items-center justify-between p-4 text-center border border-gold/40 shadow-inner">
+              <div className="flex-1 rounded-[32px] overflow-hidden relative border border-gold/40 bg-[#082D2E]">
                 <Image
-                  src="/invitation-frame.webp"
-                  alt="Personalized royal wedding invitation envelope background with lotus blossoms"
+                  src={siteConfig.media.namedEnvelopeScreenshot}
+                  alt="Live screenshot of personalized Sharma Family wedding invitation from /demo"
                   fill
                   sizes="(max-width: 640px) 240px, 256px"
-                  className="object-cover object-center pointer-events-none"
+                  className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
                 />
-                <div className="absolute inset-0 bg-[#3D0A17]/25 pointer-events-none" />
-
-                <div className="relative z-20 pt-8 sm:pt-10">
-                  <span className="text-xs text-gold-light font-serif italic block drop-shadow-sm">
-                    ॥ श्री गणेशाय नमः ॥
-                  </span>
-                  <span className="font-heading text-xs text-[#E9D8CC] uppercase tracking-[0.25em] font-semibold block mt-0.5">
-                    Personalized Envelope
-                  </span>
-                </div>
-
-                <div className="relative z-20 my-auto px-2 max-w-[200px]">
-                  <span className="text-xs uppercase tracking-widest text-gold-light font-bold block mb-0.5">
-                    Namaste
-                  </span>
-                  <p className="font-petit text-xl sm:text-2xl text-white drop-shadow-md leading-tight">
-                    Sharma Family
-                  </p>
-                  <div className="w-6 h-0.5 bg-gold/70 rounded-full mx-auto my-1.5" />
-                  <p className="font-body text-xs sm:text-[13px] text-[#FAF7F2]/95 leading-tight drop-shadow-xs">
-                    With joyous hearts, we invite you to grace our wedding celebration
-                  </p>
-                  <p className="font-heading text-xs text-gold-light mt-1.5 tracking-wider font-semibold">
-                    Rajmahal Gardens, Jaipur (sample)
-                  </p>
-                </div>
-
-                <div className="relative z-20 pb-3 w-full">
-                  <div className="py-1.5 px-3 rounded-full bg-gradient-to-r from-wine to-[#8C3A50] border border-gold/50 text-gold-light text-xs font-semibold uppercase tracking-wider shadow-sm min-h-[36px] flex items-center justify-center">
-                    Open Your Envelope 💌
-                  </div>
-                </div>
               </div>
-            </div>
+            </Link>
           </div>
         </div>
 
@@ -881,7 +867,7 @@ export default function Home() {
             {/* Small chips below */}
             <div className="mt-8 pt-6 border-t border-champagne/60 flex flex-wrap items-center justify-center gap-3">
               <span className="px-4 py-1.5 rounded-full bg-white border border-champagne/80 text-wine font-body text-[13px] font-bold shadow-2xs">
-                ✦ Up to unlimited live updates
+                ✦ Unlimited live updates
               </span>
               <span className="px-4 py-1.5 rounded-full bg-white border border-champagne/80 text-wine font-body text-[13px] font-bold shadow-2xs">
                 ✦ {siteConfig.plans.starter.windowMonths}–{siteConfig.plans.signature.windowMonths} months edit window
@@ -935,7 +921,8 @@ export default function Home() {
               </ul>
             </div>
             <Link
-              to="/buy/mor-pankh?plan=starter"
+              to={getPlanHref('starter')}
+              onClick={() => trackEvent('plan_clicked', { plan: 'starter', template: rememberedTemplate || 'none' })}
               className="w-full py-3 min-h-[44px] rounded-full border border-wine text-wine hover:bg-wine hover:text-white font-body font-semibold text-xs uppercase tracking-wider text-center transition-all flex items-center justify-center cursor-pointer"
             >
               <span>{siteConfig.pricing.starter.ctaText}</span>
@@ -973,7 +960,8 @@ export default function Home() {
               </ul>
             </div>
             <Link
-              to="/buy/mor-pankh?plan=signature"
+              to={getPlanHref('signature')}
+              onClick={() => trackEvent('plan_clicked', { plan: 'signature', template: rememberedTemplate || 'none' })}
               className="w-full py-3.5 min-h-[44px] rounded-full bg-gradient-to-r from-wine to-[#8C3A50] hover:brightness-110 active:scale-95 text-white font-body font-semibold text-xs uppercase tracking-wider text-center shadow-md border border-[#B69A70]/50 transition-all flex items-center justify-center cursor-pointer"
             >
               <span>{siteConfig.pricing.signature.ctaText}</span>
@@ -1008,12 +996,52 @@ export default function Home() {
               </ul>
             </div>
             <Link
-              to="/buy/mor-pankh?plan=luxury"
+              to={getPlanHref('luxury')}
+              onClick={() => trackEvent('plan_clicked', { plan: 'luxury', template: rememberedTemplate || 'none' })}
               className="w-full py-3 min-h-[44px] rounded-full border border-wine text-wine hover:bg-wine hover:text-white font-body font-semibold text-xs uppercase tracking-wider text-center transition-all flex items-center justify-center cursor-pointer"
             >
               <span>{siteConfig.pricing.luxury.ctaText}</span>
             </Link>
           </div>
+        </div>
+
+        {/* GST & Plan Comparison Table */}
+        <p className="mt-6 text-center font-body text-xs sm:text-sm text-charcoal/70 font-medium">
+          {siteConfig.gstNote}
+        </p>
+
+        <div className="mt-10 max-w-5xl mx-auto overflow-x-auto rounded-3xl border border-champagne/80 bg-white shadow-xs">
+          <table className="w-full text-left border-collapse text-xs sm:text-sm font-body">
+            <thead>
+              <tr className="border-b border-champagne/70 bg-[#FAF7F2]">
+                <th className="py-4 px-4 sm:px-6 font-heading text-sm sm:text-base font-bold text-wine">
+                  Compare plans
+                </th>
+                <th className="py-4 px-4 text-center font-heading text-sm sm:text-base font-bold text-wine">
+                  {siteConfig.plans.starter.name}
+                  <span className="block font-body text-xs font-semibold text-charcoal/70">{siteConfig.plans.starter.priceDisplay}</span>
+                </th>
+                <th className="py-4 px-4 text-center font-heading text-sm sm:text-base font-bold text-wine bg-wine/5">
+                  {siteConfig.plans.signature.name}
+                  <span className="block font-body text-xs font-semibold text-charcoal/70">{siteConfig.plans.signature.priceDisplay}</span>
+                </th>
+                <th className="py-4 px-4 text-center font-heading text-sm sm:text-base font-bold text-wine">
+                  {siteConfig.plans.luxury.name}
+                  <span className="block font-body text-xs font-semibold text-charcoal/70">{siteConfig.plans.luxury.priceDisplay}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-champagne/50">
+              {planComparisonRows.map((row) => (
+                <tr key={row.feature} className="hover:bg-[#FAF7F2]/60 transition-colors">
+                  <td className="py-3 px-4 sm:px-6 font-medium text-charcoal">{row.feature}</td>
+                  <td className="py-3 px-4 text-center text-charcoal/80">{row.starter}</td>
+                  <td className="py-3 px-4 text-center font-semibold text-wine bg-wine/[0.03]">{row.signature}</td>
+                  <td className="py-3 px-4 text-center text-charcoal/80">{row.luxury}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
@@ -1127,7 +1155,7 @@ export default function Home() {
             Planning a wedding? Tell us about it.
           </h2>
           <p className="font-body text-[15px] sm:text-base text-charcoal/75 max-w-md mx-auto mt-2">
-            Share your date and city and we'll reply within a day.
+            Share your date and city and we&apos;ll reply {siteConfig.support.replyTime}.
           </p>
         </div>
 
@@ -1137,7 +1165,7 @@ export default function Home() {
               <CheckCircle2 size={36} className="text-emerald-600 mx-auto mb-2" />
               <h4 className="font-heading text-lg font-bold">Message Received</h4>
               <p className="text-[14px] sm:text-[15px] text-charcoal/70 mt-1">
-                Thank you for sharing your details. We will reply within a day.
+                Thank you for sharing your details. We will reply {siteConfig.support.replyTime}.
               </p>
             </div>
           ) : (

@@ -121,6 +121,17 @@ export interface SiteConfig {
     linksPacks: AddonPack[];
     updatesPacks: AddonPack[];
   };
+  gstNote: string;
+  support: {
+    replyTime: string;
+  };
+  media: {
+    heroPoster: string;
+    heroVideoMp4: string;
+    heroVideoWebm: string;
+    openLinkScreenshot: string;
+    namedEnvelopeScreenshot: string;
+  };
   testimonials: TestimonialEntry[];
 }
 
@@ -171,14 +182,105 @@ export function buildPlanFeatureList(planId: PlanId, featureFlags: FeatureFlags 
     `${p.namedLinks} named links for your closest families`,
     'All Signature interactive features & custom audio',
     updatesText,
-    'Priority 1-on-1 WhatsApp setup support within 24 hours',
+    `Priority 1-on-1 WhatsApp setup support (${supportConfig.replyTime})`,
     'Custom palette and typography guidance',
+  ];
+}
+
+const supportConfig = {
+  replyTime: 'within 24 hours',
+};
+
+export interface PlanComparisonRow {
+  feature: string;
+  starter: string;
+  signature: string;
+  luxury: string;
+}
+
+export function buildPlanComparisonRows(featureFlags: FeatureFlags = features): PlanComparisonRow[] {
+  return [
+    {
+      feature: 'Designs',
+      starter: 'All designs',
+      signature: 'All designs',
+      luxury: 'All designs',
+    },
+    {
+      feature: 'Open link',
+      starter: 'Included',
+      signature: 'Included',
+      luxury: 'Included',
+    },
+    {
+      feature: 'Named links',
+      starter: `${plans.starter.namedLinks} named link`,
+      signature: `${plans.signature.namedLinks} named links`,
+      luxury: `${plans.luxury.namedLinks} named links`,
+    },
+    {
+      feature: 'Live updates',
+      starter: `${plans.starter.liveUpdates} update`,
+      signature: `${plans.signature.liveUpdates} updates`,
+      luxury: 'Unlimited',
+    },
+    {
+      feature: 'Edit window',
+      starter: `${plans.starter.windowMonths} months`,
+      signature: `${plans.signature.windowMonths} months`,
+      luxury: `${plans.luxury.windowMonths} months`,
+    },
+    {
+      feature: 'Maps and calendar',
+      starter: 'Included',
+      signature: 'Included',
+      luxury: 'Included',
+    },
+    {
+      feature: 'Music',
+      starter: 'Curated library',
+      signature: 'Library + custom',
+      luxury: 'Library + custom',
+    },
+    {
+      feature: 'RSVP dashboard',
+      starter: featureFlags.rsvpInbox ? 'Included' : 'Coming soon',
+      signature: featureFlags.rsvpInbox ? 'Included' : 'Coming soon',
+      luxury: featureFlags.rsvpInbox ? 'Included' : 'Coming soon',
+    },
+    {
+      feature: 'Hindi toggle',
+      starter: 'EN | हिं',
+      signature: 'EN | हिं',
+      luxury: 'EN | हिं',
+    },
+    {
+      feature: 'Custom audio',
+      starter: 'Included',
+      signature: 'Included',
+      luxury: 'Included',
+    },
+    {
+      feature: 'WhatsApp setup help',
+      starter: `Standard (${supportConfig.replyTime})`,
+      signature: `Standard (${supportConfig.replyTime})`,
+      luxury: `1-on-1 help (${supportConfig.replyTime})`,
+    },
   ];
 }
 
 export const siteConfig: SiteConfig = {
   plans,
   features,
+  gstNote: 'All prices are inclusive of GST.',
+  support: supportConfig,
+  media: {
+    heroPoster: '/hero-couple.webp',
+    heroVideoMp4: '/hero-demo.mp4',
+    heroVideoWebm: '/hero-demo.webm',
+    openLinkScreenshot: '/images/demo-open-link.webp',
+    namedEnvelopeScreenshot: '/images/demo-named-envelope.webp',
+  },
 
   addons: {
     linksPacks: [

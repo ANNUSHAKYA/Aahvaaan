@@ -64,7 +64,7 @@ async function maybeNotifyHostViaResend(params: {
     const actionLabel = params.isUpdate ? 'updated their RSVP' : 'sent an RSVP';
 
     const fromAddress = process.env.RESEND_FROM_EMAIL || 'Aahvaaan <onboarding@resend.dev>';
-    const dashboardUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://aahvaaan.vercel.app'}/dashboard/invitations/${inv.id}/rsvps`;
+    const dashboardUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com'}/dashboard/invitations/${inv.id}/rsvps`;
 
     await fetch('https://api.resend.com/emails', {
       method: 'POST',

@@ -79,7 +79,23 @@ export default function Terms() {
 
           <section className="space-y-3">
             <h2 className="font-heading text-xl sm:text-2xl font-bold text-wine">
-              5. Publishing and Plan Rules
+              5. Audio Rights &amp; Copyright Takedown <span className="text-xs font-body font-normal text-amber-700">(Draft for lawyer review)</span>
+            </h2>
+            <p>
+              If you upload custom background audio to an invitation, you represent and warrant that you own the recording or hold all necessary licenses and permissions to reproduce and stream it within your private wedding invitation. Aahvaaan logs the uploading user account, timestamp, and file identifier when you confirm rights before upload.
+            </p>
+            <p>
+              If a rights holder believes audio hosted on Aahvaaan infringes their copyright, please send a takedown notice with the invitation URL and proof of rights to{' '}
+              <a href={`mailto:${siteConfig.email}?subject=Audio%20Copyright%20Takedown`} className="text-wine font-semibold underline">
+                {siteConfig.email}
+              </a>
+              . Validated infringing audio will be removed or muted promptly.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-heading text-xl sm:text-2xl font-bold text-wine">
+              6. Publishing and Plan Rules
             </h2>
             <p>
               Each published order includes access to the features outlined in our pricing and site specifications:
@@ -96,7 +112,7 @@ export default function Terms() {
 
           <section className="space-y-3">
             <h2 className="font-heading text-xl sm:text-2xl font-bold text-wine">
-              6. Service Availability and Modifications
+              7. Service Availability and Modifications
             </h2>
             <p>
               We strive for 99.9% uptime so that your guests can access your invitation anytime on WhatsApp or mobile browsers. However, temporary maintenance or unexpected outages may occasionally occur. We reserve the right to improve, update, or modify features without prior notice.
@@ -105,7 +121,7 @@ export default function Terms() {
 
           <section className="space-y-3">
             <h2 className="font-heading text-xl sm:text-2xl font-bold text-wine">
-              7. Contact Information
+              8. Contact Information
             </h2>
             <p>
               For legal inquiries, questions about these Terms, or account assistance, please contact us at{' '}

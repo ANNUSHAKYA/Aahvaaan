@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import MorPankhInvitation from '@/src/components/invitation/templates/MorPankhInvitation';
@@ -10,6 +10,7 @@ import InvitationMotionShell from '@/src/components/invitation/shared/Invitation
 import GuestRsvpForm from '@/src/components/invitation/GuestRsvpForm';
 import type { PublicInvitation } from '@/lib/invitations/public';
 import { getTemplateTheme } from '@/lib/templates';
+import { rememberSelectedTemplate, trackEvent } from '@/lib/analytics/track';
 
 export default function DemoInvitationClient({
   invitation,
@@ -19,6 +20,11 @@ export default function DemoInvitationClient({
   const theme = getTemplateTheme(invitation.template_slug);
   const isRajwada = theme.id === 'rajwada-sandhya';
   const isGulbahaar = theme.id === 'gulbahaar';
+
+  useEffect(() => {
+    rememberSelectedTemplate(theme.id);
+    trackEvent('demo_opened', { template: theme.id });
+  }, [theme.id]);
 
   const content = useMemo(() => {
     return {

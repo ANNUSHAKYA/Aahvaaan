@@ -28,7 +28,7 @@ export default function AnalyticsDashboardView({ invitation, analytics, domain }
   const couple = invitation.couple_names || {};
   const coupleTitle =
     couple.bride && couple.groom ? `${couple.bride} & ${couple.groom}` : 'Your Invitation';
-  const baseDomain = domain || 'https://aahvaaan.vercel.app';
+  const baseDomain = domain || 'https://www.aahvaaan.com';
 
   const [onlyNotOpened, setOnlyNotOpened] = useState(false);
   const [preset, setPreset] = useState('invite'); // 'invite' | 'please_rsvp' | 'venue_update' | 'day_before'

@@ -1,8 +1,21 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { Link } from '../lib/router-compat';
+import { getRememberedTemplate, trackEvent } from '@/lib/analytics/track';
 
 export default function PricingCard({ plan, featured = false }) {
+  const [rememberedTpl, setRememberedTpl] = useState(null);
+
+  useEffect(() => {
+    setRememberedTpl(getRememberedTemplate());
+  }, []);
+
+  const href = rememberedTpl
+    ? `/buy/${rememberedTpl}?plan=${plan.id}`
+    : `/templates?plan=${plan.id}`;
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
@@ -57,7 +70,8 @@ export default function PricingCard({ plan, featured = false }) {
 
         {/* CTA */}
         <Link
-          to={`/buy?package=${plan.id}`}
+          to={href}
+          onClick={() => trackEvent('plan_clicked', { plan: plan.id, template: rememberedTpl || 'none' })}
           className={`block text-center py-3.5 px-6 rounded-lg font-body text-xs uppercase tracking-widest font-semibold transition-all duration-300 ${
             featured
               ? 'bg-gold text-white hover:bg-gold-light shadow-md'

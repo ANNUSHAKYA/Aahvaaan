@@ -200,6 +200,9 @@ export default function MusicLibraryStep({ data, onChange, invitationId }) {
           category: 'Custom Upload',
           audio_url: result.signedUrl || result.path,
           storage_path: result.path,
+          file_id: result.consent?.fileId || result.path,
+          consent_user_id: result.consent?.userId || null,
+          consent_timestamp: result.consent?.timestamp || new Date().toISOString(),
           cover_url: null,
           duration_seconds: 0,
           rights_confirmed: true,
@@ -531,7 +534,7 @@ export default function MusicLibraryStep({ data, onChange, invitationId }) {
               className="mt-0.5 h-4 w-4 accent-[#0E4D4F]"
             />
             <span>
-              I confirm that I own this recording or hold the necessary rights/license to use it in my digital wedding invitation.
+              I confirm I have the rights to use this audio.
             </span>
           </label>
 
@@ -562,6 +565,14 @@ export default function MusicLibraryStep({ data, onChange, invitationId }) {
                     {selectedCustom.title}
                   </p>
                   <p className="text-xs text-emerald-700">Uploaded &amp; selected ✓</p>
+                  <a
+                    href={`/contact?topic=takedown&file=${encodeURIComponent(selectedCustom.file_id || selectedCustom.storage_path || '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-block text-[11px] text-stone-500 underline hover:text-[#6B2D2D]"
+                  >
+                    Copyright notice / request takedown
+                  </a>
                 </div>
               </div>
 

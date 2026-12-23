@@ -21,6 +21,18 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'aahvaaan.vercel.app' }],
+        destination: 'https://www.aahvaaan.com/:path*',
+        permanent: true,
+      },
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'aahvaaan.com' }],
+        destination: 'https://www.aahvaaan.com/:path*',
+        permanent: true,
+      },
+      {
         source: '/invitations',
         destination: '/templates',
         permanent: true,

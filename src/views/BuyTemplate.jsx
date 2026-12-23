@@ -193,9 +193,10 @@ export default function BuyTemplate() {
                   <span className="font-semibold text-emerald-600">Included</span>
                 </div>
                 <div className="flex items-center justify-between text-gray-700">
-                  <span>Taxes</span>
+                  <span>GST</span>
                   <span className="font-semibold text-emerald-600">Included</span>
                 </div>
+                <p className="text-[11px] text-gray-500">{siteConfig.gstNote}</p>
               </div>
 
               {/* Want to greet guests by name? Option */}

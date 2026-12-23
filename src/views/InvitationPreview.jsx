@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { useParams, Link, useNavigate } from '../lib/router-compat';
+import { useParams, useSearchParams, Link, useNavigate } from '../lib/router-compat';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft, ShoppingBag, Smartphone, Monitor,
@@ -13,6 +13,7 @@ import templates, { getTemplateById } from '../data/templates';
 import TemplateRenderer from '../components/invitation/TemplateRenderer';
 import siteConfig from '../../lib/siteConfig';
 import { TEMPLATES } from '@/lib/templates';
+import { rememberSelectedTemplate, trackEvent } from '@/lib/analytics/track';
 
 const GULBAHAAR_CHAPTERS = [
   ['Palace Doors', 'Tap to Open', 'gb-cover'],
@@ -55,11 +56,28 @@ const MOR_PANKH_CHAPTERS = [
 
 export default function InvitationPreview() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const liveStageRef = useRef(null);
   const previewRef = useRef(null);
 
   const template = getTemplateById(id);
+  const initialPlanParam = searchParams.get('plan');
+  const [selectedPlan, setSelectedPlan] = useState(
+    siteConfig.plans[initialPlanParam] ? initialPlanParam : 'signature'
+  );
+
+  useEffect(() => {
+    rememberSelectedTemplate(template.id);
+    trackEvent('template_viewed', { template: template.id });
+  }, [template.id]);
+
+  useEffect(() => {
+    const qp = searchParams.get('plan');
+    if (qp && siteConfig.plans[qp]) {
+      setSelectedPlan(qp);
+    }
+  }, [searchParams]);
   const canonicalTheme = TEMPLATES[template.id] || TEMPLATES['mor-pankh'];
   const colorVariants = canonicalTheme.colorVariants || template.colorVariants || [];
   const [selectedVariantId, setSelectedVariantId] = useState(
@@ -275,29 +293,43 @@ export default function InvitationPreview() {
               <div className="rounded-2xl border border-champagne/70 bg-[#FAF7F2]/85 p-4 sm:p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-xs font-bold uppercase tracking-wider text-wine">
-                    What&apos;s Included Across Plans
+                    Choose a Plan for This Design
                   </h2>
                   <Link to="/#pricing" className="text-xs font-semibold text-[#0E4D4F] underline underline-offset-4">
                     Compare all
                   </Link>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                  {Object.values(siteConfig.plans).map((pl) => (
-                    <div key={pl.id} className="rounded-xl border border-champagne/80 bg-white p-3">
-                      <div className="flex items-center justify-between font-bold text-wine">
-                        <span>{pl.name}</span>
-                        <span>{pl.priceDisplay}</span>
-                      </div>
-                      <ul className="mt-2 space-y-1 text-[11px] text-charcoal/80">
-                        <li>• {pl.namedLinks} named {pl.namedLinks === 1 ? 'link' : 'links'}</li>
-                        <li>• {pl.liveUpdates === 'unlimited' ? 'Unlimited' : pl.liveUpdates} live {pl.liveUpdates === 1 ? 'update' : 'updates'}</li>
-                        <li>• {pl.windowMonths}-month edit window</li>
-                      </ul>
-                    </div>
-                  ))}
+                  {Object.values(siteConfig.plans).map((pl) => {
+                    const isPlanSelected = selectedPlan === pl.id;
+                    return (
+                      <button
+                        key={pl.id}
+                        type="button"
+                        onClick={() => setSelectedPlan(pl.id)}
+                        aria-pressed={isPlanSelected}
+                        className={`rounded-xl border p-3 text-left transition cursor-pointer ${
+                          isPlanSelected
+                            ? 'border-wine bg-white ring-2 ring-wine/25 shadow-sm'
+                            : 'border-champagne/80 bg-white/80 hover:border-wine/40'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between font-bold text-wine">
+                          <span>{pl.name}</span>
+                          <span>{pl.priceDisplay}</span>
+                        </div>
+                        <ul className="mt-2 space-y-1 text-[11px] text-charcoal/80">
+                          <li>• {pl.namedLinks} named {pl.namedLinks === 1 ? 'link' : 'links'}</li>
+                          <li>• {pl.liveUpdates === 'unlimited' ? 'Unlimited' : pl.liveUpdates} live {pl.liveUpdates === 1 ? 'update' : 'updates'}</li>
+                          <li>• {pl.windowMonths}-month edit window</li>
+                        </ul>
+                      </button>
+                    );
+                  })}
                 </div>
+                <p className="text-[11px] text-charcoal/65">{siteConfig.gstNote}</p>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-champagne/50 text-xs sm:text-[13px] text-charcoal/85">
-                  {siteConfig.pricing.signature.features.map((feat, i) => (
+                  {siteConfig.pricing[selectedPlan].features.map((feat, i) => (
                     <li key={i} className="flex items-start gap-2">
                       <Check size={14} className="mt-0.5 shrink-0 text-[#0E4D4F]" />
                       <span>{feat}</span>
@@ -309,11 +341,14 @@ export default function InvitationPreview() {
               {/* Primary CTAs */}
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
-                  to={`/dashboard?create=1&template=${template.id}`}
+                  to={`/buy/${template.id}?plan=${selectedPlan}`}
+                  onClick={() => trackEvent('plan_clicked', { plan: selectedPlan, template: template.id })}
                   className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#512D38] via-[#6B3D4A] to-[#8C3A50] px-7 py-3 text-xs sm:text-sm font-semibold text-[#FAF7F2] shadow-lg transition hover:brightness-110 border border-[#B69A70]/50"
                 >
                   <Edit3 size={15} className="text-[#E3D3AE]" />
-                  <span>Use this design · From {siteConfig.plans.starter.priceDisplay}</span>
+                  <span>
+                    Use this design · {siteConfig.plans[selectedPlan].name} ({siteConfig.plans[selectedPlan].priceDisplay})
+                  </span>
                 </Link>
 
                 <Link

@@ -71,8 +71,8 @@ export default function Pricing() {
     <div className="pt-20">
       <SEO
         title="Pricing & Packages | Aahvaaan by Vow & Vision"
-        description="Transparent wedding invitation packages starting from ₹1,749. Includes named guest links, RSVP inbox, and Google Maps integration."
-        url="https://aahvaaan.vercel.app/pricing"
+        description="Transparent wedding invitation packages starting from ₹999. Includes named guest links, RSVP inbox, and Google Maps integration."
+        url="https://www.aahvaaan.com/pricing"
       />
       {/* Header */}
       <section className="section-padding bg-champagne/30">

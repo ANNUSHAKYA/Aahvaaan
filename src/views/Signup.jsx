@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { AlertCircle, Eye, EyeOff, CheckCircle2, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AuthIllustration from '../components/auth/AuthIllustration';
+import { trackEvent } from '@/lib/analytics/track';
 
 export default function Signup() {
   const { signUp, signInWithGoogle } = useAuth();
@@ -60,6 +61,8 @@ export default function Signup() {
         name: form.name.trim(),
       });
 
+      trackEvent('signup_completed', { method: 'email' });
+
       if (data?.user && !data?.session) {
         setSuccess(true);
       } else {
@@ -77,6 +80,7 @@ export default function Signup() {
     setError(null);
     setGoogleLoading(true);
     try {
+      trackEvent('signup_completed', { method: 'google' });
       await signInWithGoogle();
     } catch (err) {
       console.error('Google OAuth error:', err);

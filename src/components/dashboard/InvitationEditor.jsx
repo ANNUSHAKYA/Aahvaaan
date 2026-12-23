@@ -12,6 +12,7 @@ import {
   saveDraft, publishInvitation, updateLive, createGuest, deleteGuest, archiveInvitation
 } from '@/app/actions/invitations';
 import { launchRazorpayCheckout } from '@/lib/payments/razorpayClient';
+import { trackEvent } from '@/lib/analytics/track';
 import MusicLibraryStep from '@/src/components/dashboard/MusicLibraryStep';
 
 async function purchaseAddonPack(invitationId, packId, onSuccess, onError) {
@@ -656,7 +657,7 @@ function StepGuests({ invitationId, initialGuests, config, extraLinks, onAddonBo
   const csvRef = useRef(null);
   const [csvError, setCsvError] = useState('');
 
-  const domain = config.domain || 'https://aahvaaan.vercel.app';
+  const domain = config.domain || 'https://www.aahvaaan.com';
   const totalAllowed = config.namedLinksIncluded + (extraLinks || 0);
   const remaining = totalAllowed - guests.length;
 
@@ -909,13 +910,17 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
 
     if (config.paymentsEnabled && !isPaid) {
       try {
-        await launchRazorpayCheckout({
+        const payRes = await launchRazorpayCheckout({
           invitationId: invitation.id,
           planId: config.plan || 'signature',
           templateId: data.template_id || invitation.template_id,
           description: `${config.planName || 'Signature'} Wedding Invitation Plan`,
         });
         setIsPaid(true);
+        trackEvent('payment_success', {
+          plan: config.plan || 'signature',
+          testMode: Boolean(payRes?.testMode),
+        });
       } catch (err) {
         setPublishError(
           err?.message === 'AUTH_REQUIRED'
@@ -929,6 +934,10 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
 
     const res = await publishInvitation(invitation.id);
     if (res.error) { setPublishError(res.error); setPublishing(false); return; }
+    trackEvent('invitation_published', {
+      template: data.template_id || invitation.template_id || 'mor-pankh',
+      plan: config.plan || 'signature',
+    });
     setPublishState(prev => ({ ...prev, status: 'published' }));
     setPublishing(false);
   }

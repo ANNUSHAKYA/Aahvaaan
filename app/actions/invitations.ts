@@ -40,6 +40,9 @@ const MusicMetaSchema = z.object({
   cover_url: z.string().max(1000).optional().nullable().default(null),
   duration_seconds: z.number().int().min(0).max(3600).optional().default(0),
   rights_confirmed: z.boolean().optional().default(false),
+  file_id: z.string().max(500).optional().nullable().default(null),
+  consent_user_id: z.string().max(80).optional().nullable().default(null),
+  consent_timestamp: z.string().max(64).optional().nullable().default(null),
 }).nullable().optional();
 
 const HindiDraftSchema = z.object({

@@ -126,7 +126,7 @@ export default function Contact() {
       <SEO
         title="Contact Us & Book Your Invitation | Aahvaaan"
         description="Get in touch with Aahvaaan by Vow & Vision. Book your bespoke digital wedding invitation, discuss custom requirements, or chat on WhatsApp."
-        url="https://aahvaaan.vercel.app/contact"
+        url="https://www.aahvaaan.com/contact"
       />
       {/* Header */}
       <section className="section-padding bg-champagne/30 pb-8">
@@ -341,7 +341,7 @@ export default function Contact() {
                       </div>
                       <div>
                         <span className="block font-semibold">WhatsApp Chat</span>
-                        <span className="text-xs text-charcoal/50">Instant response</span>
+                        <span className="text-xs text-charcoal/50">Replies {siteConfig.support.replyTime}</span>
                       </div>
                     </a>
                   </li>

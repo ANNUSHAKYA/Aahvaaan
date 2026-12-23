@@ -80,6 +80,23 @@ export async function POST(
     return NextResponse.json({ error: uploadErr.message }, { status: 500 });
   }
 
+  const consentTimestamp = new Date().toISOString();
+
+  // Persist audit record of rights confirmation (user id, timestamp, file id)
+  await supabase
+    .from('audio_upload_consents')
+    .insert({
+      user_id: user.id,
+      invitation_id: invitationId,
+      file_id: storagePath,
+      file_name: file.name,
+      confirmed_at: consentTimestamp,
+    })
+    .then(
+      () => {},
+      () => {}
+    );
+
   const { data: signedData } = await supabase.storage
     .from('invitation-music')
     .createSignedUrl(storagePath, 60 * 60 * 24 * 365);
@@ -89,6 +106,11 @@ export async function POST(
     path: storagePath,
     signedUrl: signedData?.signedUrl || null,
     fileName: file.name,
+    consent: {
+      userId: user.id,
+      timestamp: consentTimestamp,
+      fileId: storagePath,
+    },
   });
 }
 

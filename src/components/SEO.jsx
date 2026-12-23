@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-const SITE_ORIGIN = 'https://aahvaaan.vercel.app';
+const SITE_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
 
 /**
  * Lightweight SEO & Meta tags manager for SPA
