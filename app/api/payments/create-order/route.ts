@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
@@ -102,10 +103,12 @@ export async function POST(req: NextRequest) {
       }
     } else {
       const safeTemplate = resolveTemplateSlug(templateId);
+      const generatedSlug = `${safeTemplate.split('-')[0]}-${crypto.randomBytes(4).toString('hex')}`;
       const { data: createdInv, error: createErr } = await supabase
         .from('invitations')
         .insert({
           owner_id: user.id,
+          slug: generatedSlug,
           template_id: safeTemplate,
           plan: orderPlan,
           status: 'draft',
