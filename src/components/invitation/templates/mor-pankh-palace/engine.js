@@ -5,13 +5,13 @@
  * React renders all content. This file only animates what is already there, and
  * looks elements up inside `root`, so it also works inside the preview iframe.
  */
-import { createScene, loadSceneArt } from './ceremonies';
-import { any, bead, clamp, diya, ease, glowSprite, lanternSprite, petal, pic, rnd, sparks, spr, string, swag } from './drawing';
+import { createScene } from './ceremonies';
+import { any, bead, clamp, diya, ease, glowSprite, lanternSprite, petal, rnd, spr } from './drawing';
 import { createWater } from './water';
 import { ART } from './content';
 
-/** Falling feathers and petals per kind of celebration are kept small on purpose. */
-const PETAL_COLOURS = { p: ['#6d1440', '#c2507f'], q: ['#8c1f4d', '#e08bab'] };
+/** Lotus petals. They and the feathers are kept small on purpose. */
+const PETAL_COLOURS = { p: ['#b34c78', '#eda3c0'], q: ['#c96a92', '#f7c9da'] };
 
 /**
  * @param {HTMLElement} root the element with class "mpp"
@@ -35,7 +35,6 @@ export function mountPalace(root, { startOpen = false, onOpen, onReveal, onScene
   let now = 0;
 
   root.classList.add('mp-js');
-  loadSceneArt();
 
   /* ---------- sound: bells and drum are synthesised, and only after a tap ---------- */
   let audio;
@@ -110,10 +109,9 @@ export function mountPalace(root, { startOpen = false, onOpen, onReveal, onScene
         }
         all.sort((a, b) => a.z - b.z);
       },
-      draw(dt, t, opacity = 1, camera = 1, fireworks) {
+      draw(dt, t, opacity = 1, camera = 1) {
         x.setTransform(ratio, 0, 0, ratio, 0, 0);
         x.clearRect(0, 0, w, h);
-        fireworks?.draw(x, dt, opacity);
         for (const l of all) {
           if ((l.delay -= dt) > 0) continue;
           l.alpha = Math.min(1, l.alpha + dt * 0.7);
@@ -250,8 +248,6 @@ export function mountPalace(root, { startOpen = false, onOpen, onReveal, onScene
   const flame = $('#mp-flame');
   const ask = $('#mp-ask');
   const rest = $$('[data-after-opening]');
-  const fireworks = sparks(calm);
-  let nextFirework = 1.6;
   let lit = 0;
   let litAt = 0;
   const pointer = { x: null, y: 0 };
@@ -303,7 +299,7 @@ export function mountPalace(root, { startOpen = false, onOpen, onReveal, onScene
     const from = win.scrollY;
     const to = topOf($('#mp-invite'));
     const started = performance.now();
-    const length = calm ? 1 : 5200;
+    const length = calm ? 1 : 7600;
     const walk = ++walking;
     const stop = () => walking++;
     ['wheel', 'touchstart', 'keydown'].forEach((type) => on(win, type, stop, { once: true, passive: true }));
@@ -316,14 +312,12 @@ export function mountPalace(root, { startOpen = false, onOpen, onReveal, onScene
     win.requestAnimationFrame(step);
   });
 
-  /* ---------- cover: the aisle, the couple and the marigolds ---------- */
+  /* ---------- cover: the causeway, then the couple's photograph ---------- */
   const aisleCanvas = $('#mp-aisle');
-  const garlandCanvas = $('#mp-tor');
-  const couple = $('#mp-duo');
+  const photograph = $('#mp-real');
   const layers = $$('.mp-z').map((el) => [el, Number(el.dataset.z)]);
   const tilt = { x: 0, y: 0, toX: 0, toY: 0 };
   let horizon = 0;
-  let palaceWidth = 0;
   const petalsOnAisle = Array.from({ length: 120 }, () => ({
     across: rnd(-1, 1),
     depth: rnd(0, 18),
@@ -352,18 +346,14 @@ export function mountPalace(root, { startOpen = false, onOpen, onReveal, onScene
     const w = aisleCanvas.clientWidth;
     const h = aisleCanvas.clientHeight;
     const x = aisleCanvas.getContext('2d');
-    const wide = W / H >= 1;
     const K = h * 0.21;
     const far = 10 - camera;
-    const half = palaceWidth * 0.115;
+    const half = Math.min(w * 0.076, h * 0.135);
     const cx = w / 2 - tilt.x * 8;
     const alpha = 1 - ease(progress, 0.86, 1);
     x.setTransform(ratio, 0, 0, ratio, 0, 0);
     x.clearRect(0, 0, w, h);
-    if (alpha <= 0) {
-      couple.style.opacity = 0;
-      return;
-    }
+    if (alpha <= 0) return;
     const yAt = (d) => horizon + K / d - K / far - 3;
     const near = 1 / ((h - horizon + 40) / K + 1 / far);
     const strip = (k, from, to) => {
@@ -379,13 +369,13 @@ export function mountPalace(root, { startOpen = false, onOpen, onReveal, onScene
       x.fill();
     };
     x.globalAlpha = alpha;
-    strip(1.62, '#3c5e5a', '#0a2c33'); // edge
-    strip(1.54, '#e8cf96', '#8d7a55'); // stone
-    strip(1.12, '#e9bd62', '#c2903a'); // gold border
-    strip(1.04, '#a81f3a', '#5c0b22'); // carpet
+    strip(1.6, '#24474c', '#041d25'); // shaded side
+    strip(1.54, '#b9a77e', '#4c493d'); // stone, lit by the lamps
+    strip(1.12, '#7f765c', '#35352e'); // worn joint
+    strip(1.1, '#a89a76', '#44423a'); // walkway
 
-    x.strokeStyle = '#e4b85c';
-    x.globalAlpha = alpha * 0.75;
+    x.strokeStyle = 'rgba(20,30,30,.55)';
+    x.globalAlpha = alpha * 0.8;
     for (let i = 0; i < 42; i++) {
       const d = i * 0.45 + 0.45 - (camera % 0.45);
       if (d < near || d > far) continue;
@@ -393,18 +383,8 @@ export function mountPalace(root, { startOpen = false, onOpen, onReveal, onScene
       const q = half / d;
       x.lineWidth = Math.max(0.5, 1.6 / d);
       x.beginPath();
-      for (const side of [-1, 1]) {
-        x.moveTo(cx + side * q * 1.12, y);
-        x.lineTo(cx + side * q * 1.54, y);
-      }
-      x.stroke();
-    }
-    x.globalAlpha = alpha * 0.8;
-    x.lineWidth = 1;
-    for (const k of [-0.9, -0.84, 0.84, 0.9]) {
-      x.beginPath();
-      x.moveTo(cx + (half * k) / far, yAt(far));
-      x.lineTo(cx + (half * k) / near, yAt(near));
+      x.moveTo(cx - q * 1.54, y);
+      x.lineTo(cx + q * 1.54, y);
       x.stroke();
     }
     for (const p of petalsOnAisle) {
@@ -414,7 +394,7 @@ export function mountPalace(root, { startOpen = false, onOpen, onReveal, onScene
       x.save();
       x.translate(cx + (p.across * half * 1.45) / d, yAt(d));
       x.scale(1, 0.5);
-      bead(x, p.colour, 0, 0, clamp(15 / d, 2, 30), p.turn);
+      bead(x, p.colour, 0, 0, clamp(9 / d, 1.5, 18), p.turn);
       x.restore();
     }
     const sinceLit = litAt ? t - litAt : 0;
@@ -438,55 +418,6 @@ export function mountPalace(root, { startOpen = false, onOpen, onReveal, onScene
       }
     }
 
-    const feet = (wide ? 0.875 : 0.785) * h;
-    const start = 1 / ((feet - horizon + 3) / K + 1 / 10);
-    const distance = Math.min(far * 0.98, start + ease(progress, 0, 0.35) * 0.45);
-    const scale = start / distance;
-    const stride = calm || progress <= 0 ? 0 : progress * 95;
-    const y = yAt(distance) - couple.offsetHeight - Math.abs(Math.sin(stride)) * 3 * scale;
-    couple.style.opacity = litAt ? 1 : 0.9;
-    couple.style.filter = litAt ? '' : 'brightness(.5)';
-    couple.style.transform =
-      `translate(calc(-50% - ${(tilt.x * 8).toFixed(1)}px), ${(y + (calm ? 0 : Math.sin(t * 1.1) * 0.8)).toFixed(1)}px) ` +
-      `scale(${scale.toFixed(4)}) rotate(${(Math.sin(stride) * 0.7).toFixed(2)}deg)`;
-  };
-
-  const drawGarlands = (progress, t) => {
-    const w = garlandCanvas.clientWidth;
-    const h = garlandCanvas.clientHeight;
-    const x = garlandCanvas.getContext('2d');
-    const big = w > 700;
-    const s = big ? clamp(w / 58, 19, 34) : 17;
-    const alpha = 1 - ease(progress, 0.04, 0.24);
-    x.setTransform(ratio, 0, 0, ratio, 0, 0);
-    x.clearRect(0, 0, w, h);
-    if (alpha <= 0) return;
-    x.globalAlpha = alpha * (litAt ? 1 : 0.5);
-    x.translate(0, -progress * h * 0.9);
-    const time = calm ? 0 : t;
-    const loops = big ? 3 : 1;
-    const gap = w * (big ? 0.09 : 0.17); // room for Ganesha in the middle
-    const span = (w / 2 + s - gap) / loops;
-    for (const side of [-1, 1]) {
-      const at = (u) => w / 2 + side * u;
-      for (let i = 0; i < loops; i++) {
-        const sag = h * (big ? 0.07 + 0.018 * i : 0.055);
-        swag(x, at(gap + span * i), -s * 0.3, at(gap + span * (i + 1)), -s * 0.3, sag, s, time, i % 2 ? 'mmyr' : 'mmmy');
-      }
-      for (let i = big ? 0 : 1; i <= loops; i++) {
-        const flowers = big ? [5, 8, 11, 14][i] : 8;
-        string(
-          x,
-          at(Math.min(gap + span * i, w / 2 - s * 0.4)),
-          -s * 0.2,
-          big ? flowers : 8,
-          s * 0.92,
-          time,
-          i * 1.3 + side,
-          'mmyw',
-        );
-      }
-    }
   };
 
   const when = $('#mp-when');
@@ -499,7 +430,8 @@ export function mountPalace(root, { startOpen = false, onOpen, onReveal, onScene
     const length = cover.offsetHeight - H;
     if (y >= length + H) return;
     if (litAt && t - litAt > 0.7) lit = clamp(lit + dt * 0.5);
-    const p = calm ? 0 : clamp(y / Math.max(1, length));
+    const whole = calm ? 0 : clamp(y / Math.max(1, length));
+    const p = clamp(whole / 0.55); // the walk to the palace takes this part of the scroll
     const camera = 9.05 * Math.pow(ease(p, 0, 1), 0.8) * (0.35 + 0.65 * p);
     for (const [el, z] of layers) {
       const scale = camera < z - 0.05 ? z / (z - camera) : 60;
@@ -516,8 +448,12 @@ export function mountPalace(root, { startOpen = false, onOpen, onReveal, onScene
     when.style.opacity = p > 0.004 ? 1 - ease(p, 0.02, 0.1) : '';
     down.style.cssText = p > 0.02 ? 'opacity:0;pointer-events:none;transition-delay:0s' : '';
     ganesha.style.opacity = 1 - ease(p, 0.05, 0.2);
-    come.style.opacity = ease(p, 0.32, 0.44) * (1 - ease(p, 0.62, 0.72));
-    come.style.scale = 0.86 + p * 0.3;
+    // The light at the door opens onto the photograph, which comes slowly closer.
+    const near = ease(whole, 0.5, 0.66);
+    photograph.style.opacity = near;
+    photograph.style.visibility = near > 0 ? 'visible' : 'hidden';
+    photograph.style.scale = 1 + 0.07 * whole;
+    come.style.opacity = ease(whole, 0.64, 0.74);
     const light = ease(p, 0.6, 0.97);
     door.style.opacity = clamp(light * 3);
     door.style.setProperty('--q', light * light);
@@ -538,16 +474,8 @@ export function mountPalace(root, { startOpen = false, onOpen, onReveal, onScene
       stillFrames++;
       coverWater.draw(t, lit);
     }
-    if (litAt && !calm && p < 0.5 && (nextFirework -= dt) < 0) {
-      const phone = W < 700;
-      nextFirework = t - litAt < 8 ? rnd(0.35, 0.8) : rnd(2.4, 4.5);
-      const left = Math.random() < 0.5;
-      const across = phone ? (left ? rnd(0.1, 0.24) : rnd(0.76, 0.9)) : left ? rnd(0.1, 0.36) : rnd(0.64, 0.9);
-      fireworks.add(W * across, H * (phone ? rnd(0.15, 0.3) : rnd(0.12, 0.34)), phone ? 0.6 : 1);
-    }
-    coverLanterns.draw(calm ? 0 : dt, t, 1 - ease(p, 0.5, 0.75), 10 / (10 - Math.min(camera, 8)), fireworks);
+    coverLanterns.draw(calm ? 0 : dt, t, 1 - ease(p, 0.5, 0.75), 10 / (10 - Math.min(camera, 8)));
     drawAisle(p, camera, t);
-    drawGarlands(p, t);
   };
 
   /* ---------- scratch the gold foil ---------- */
@@ -653,7 +581,7 @@ export function mountPalace(root, { startOpen = false, onOpen, onReveal, onScene
   let dragged = false;
   let shown = -1;
   const layRing = () => {
-    const width = Math.min(W * 0.5, ring.clientHeight * 1.02);
+    const width = Math.min(W * 0.5, ring.clientHeight * 0.92);
     frames.forEach((el, i) => {
       const offset = mod(i - position + count / 2, count) - count / 2;
       const away = Math.abs(offset);
@@ -802,16 +730,13 @@ export function mountPalace(root, { startOpen = false, onOpen, onReveal, onScene
     }
     rain.width = W * ratio;
     rain.height = H * ratio;
-    for (const canvas of [aisleCanvas, garlandCanvas]) {
-      canvas.width = canvas.clientWidth * ratio;
-      canvas.height = canvas.clientHeight * ratio;
-    }
-    horizon = stage.clientHeight * (W / H >= 1 ? 0.66 : 0.61);
-    palaceWidth = $('#mp-world img').offsetWidth;
+    aisleCanvas.width = aisleCanvas.clientWidth * ratio;
+    aisleCanvas.height = aisleCanvas.clientHeight * ratio;
+    horizon = $('#mp-water').offsetTop;
     [coverLanterns, endLanterns, coverWater, endWater, ...scenes].forEach((part) => part.fit());
     const portrait = $('.mp-ph');
     if (W > 820 && portrait) {
-      const middle = portrait.offsetHeight * 0.36;
+      const middle = portrait.offsetHeight / 2;
       thread.style.top = `${middle - thread.getBoundingClientRect().height / 2}px`;
       knot.style.top = `${middle - knot.offsetHeight / 2}px`;
     } else if (knot) {
@@ -869,8 +794,6 @@ export function mountPalace(root, { startOpen = false, onOpen, onReveal, onScene
   fit();
   endLanterns.add(16, null, true);
   request = win.requestAnimationFrame(frame);
-  // Garland and couple artwork is cached by the browser from here on.
-  pic('mari');
 
   return {
     open: () => open(true),

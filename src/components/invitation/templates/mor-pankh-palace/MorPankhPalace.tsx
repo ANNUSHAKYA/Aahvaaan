@@ -2,26 +2,19 @@
 
 import { cloneElement, isValidElement, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
-import { Jost, Pinyon_Script, Playfair_Display, Tiro_Devanagari_Hindi } from 'next/font/google';
+import { Laila, Rozha_One } from 'next/font/google';
 import GuestRsvpForm from '@/src/components/invitation/GuestRsvpForm';
 import { useInviteLanguage } from '@/src/components/invitation/shared/InviteLanguageContext';
 import { ART, buildPalaceContent, monthName, pad2, weekdayName } from './content';
 import type { Bilingual, Ceremony, DateParts, PalaceContent, Person } from './content';
-import { PAGE_COLOURS } from './ceremonies';
 import { mountPalace } from './engine';
 import PreviewFrame from './PreviewFrame';
 import './palace.css';
 
-const display = Playfair_Display({ subsets: ['latin'], weight: ['400', '500'], variable: '--mp-display', display: 'swap' });
-const script = Pinyon_Script({ subsets: ['latin'], weight: '400', variable: '--mp-script', display: 'swap' });
-const body = Jost({ subsets: ['latin'], weight: ['400', '500'], variable: '--mp-body', display: 'swap' });
-const hindi = Tiro_Devanagari_Hindi({
-  subsets: ['devanagari', 'latin'],
-  weight: '400',
-  variable: '--mp-hindi',
-  display: 'swap',
-});
-const FONTS = [display, script, body, hindi].map((font) => font.variable).join(' ');
+// Two families that both cover English and Hindi, the same pair as Gulbahaar.
+const display = Rozha_One({ subsets: ['latin', 'devanagari'], weight: '400', variable: '--mp-display', display: 'swap' });
+const body = Laila({ subsets: ['latin', 'devanagari'], weight: ['400', '500'], variable: '--mp-body', display: 'swap' });
+const FONTS = `${display.variable} ${body.variable}`;
 
 /** The artwork is painted in this teal. Any other choice from the template page tints it. */
 const ARTWORK_COLOUR = '#0E4D4F';
@@ -58,14 +51,6 @@ const Corners = () => (
   <>
     <img className="mp-o mp-co mp-l" src={`${ART}/arch.webp`} alt="" />
     <img className="mp-o mp-co mp-r" src={`${ART}/arch.webp`} alt="" />
-  </>
-);
-
-/** A pair of peacocks that slide in from both sides along the bottom edge. */
-const Peacocks = ({ art }: { art: 'm' | 'b' }) => (
-  <>
-    <img className="mp-o mp-bi mp-l mp-sl" src={`${ART}/${art}l.webp`} loading="lazy" alt="" />
-    <img className="mp-o mp-bi mp-r mp-sr2" src={`${ART}/${art}r.webp`} loading="lazy" alt="" />
   </>
 );
 
@@ -162,9 +147,8 @@ function Portrait({ person, side, t, hi }: { person: Person; side: 'groom' | 'br
             {Array.from(person.name.en)[0]}
           </span>
         )}
-        <img src={`${ART}/ring.webp`} alt="" />
       </div>
-      <p className="mp-kk mp-rv">{groom ? t('The Groom’s Family', 'वर पक्ष') : t('The Bride’s Family', 'वधू पक्ष')}</p>
+      <p className="mp-kk mp-rv">{groom ? t('The groom’s family', 'वर पक्ष') : t('The bride’s family', 'वधू पक्ष')}</p>
       <h3 className="mp-rv">{hi && person.fullName === person.name.en ? person.name.hi : person.fullName}</h3>
       {person.parents ? (
         <p className="mp-par mp-rv">
@@ -200,7 +184,6 @@ function CeremonyPage({
   pick: (value: Bilingual) => string;
 }) {
   const name = pick(ceremony.name);
-  const [edge, middle] = PAGE_COLOURS[ceremony.kind];
   const facts: Array<[string, ReactNode]> = [];
   if (pick(ceremony.day)) facts.push([t('Day', 'दिन'), pick(ceremony.day)]);
   if (ceremony.time) facts.push([t('Time', 'समय'), ceremony.time]);
@@ -233,8 +216,6 @@ function CeremonyPage({
       data-kind={ceremony.kind}
       style={
         {
-          '--c': edge,
-          '--c2': middle,
           '--ox': index % 2 ? '74%' : '66%',
           // Up to 16 characters stay on one line; longer names wrap between words.
           '--mp-word': width(name) <= 16 ? width(name) : longestWord(name),
@@ -454,22 +435,8 @@ function PalacePage({
             {tinted && <div className="mp-wash" />}
           </div>
           <canvas id="mp-aisle" aria-hidden="true" />
-          <img
-            id="mp-duo"
-            src={`${ART}/couple.webp`}
-            alt={t('A bride and groom walk hand in hand towards the palace', 'दूल्हा और दुल्हन हाथ थामे महल की ओर चलते हुए')}
-          />
-          <div className="mp-z" data-z="5.2">
-            <img className="mp-o mp-lt2 mp-l" src={`${ART}/ll.webp`} alt="" />
-            <img className="mp-o mp-lt2 mp-r" src={`${ART}/lr.webp`} alt="" />
-          </div>
           <div className="mp-z" data-z="4">
-            <img className="mp-o mp-pk mp-l" src={`${ART}/pl.webp`} alt="" />
-            <img className="mp-o mp-pk mp-r" src={`${ART}/pr.webp`} alt="" />
-          </div>
-          <div className="mp-z" data-z="2.6">
-            <img className="mp-o mp-fe mp-l" src={`${ART}/fl.webp`} alt="" />
-            <img className="mp-o mp-fe mp-r" src={`${ART}/fr.webp`} alt="" />
+            <img id="mp-bird" src={`${ART}/peacock.webp`} alt="" />
           </div>
           <div id="mp-when">
             {date && (
@@ -487,15 +454,12 @@ function PalacePage({
               </p>
             )}
           </div>
-          <canvas id="mp-tor" aria-hidden="true" />
           <div id="mp-night" />
           <div id="mp-flame" />
           <div id="mp-gan">
             <img src={`${ART}/gan.webp`} alt="Shri Ganesha" />
             <p lang="hi">॥ श्री गणेशाय नमः ॥</p>
-            <p id="mp-kick">{t('The wedding of', 'शुभ विवाह')}</p>
           </div>
-          <p id="mp-come">{t('Come, walk with us', 'आइए, हमारे साथ चलिए')}</p>
           <div id="mp-ask">
             {guest && <p className="mp-guest">{t(`Namaste, ${guest}`, `नमस्ते, ${guest}`)}</p>}
             <p>
@@ -509,6 +473,14 @@ function PalacePage({
             <span>{t('Walk inside', 'भीतर चलें')}</span> <Chevron path="M3 6l6 6 6-6" />
           </button>
           <div id="mp-door" />
+          <picture id="mp-real">
+            <source media="(max-aspect-ratio: 1/1)" srcSet={`${ART}/walk-tall.webp`} />
+            <img
+              src={`${ART}/walk-wide.webp`}
+              alt={t('A bride and groom walk away hand in hand', 'हाथ थामे चलते दूल्हा और दुल्हन')}
+            />
+          </picture>
+          <p id="mp-come">{t('Come, walk with us', 'आइए, हमारे साथ चलिए')}</p>
         </div>
       </section>
 
@@ -516,7 +488,6 @@ function PalacePage({
         <section className="mp-pg mp-lightp" id="mp-invite">
           <span id="section-invitation" className="mp-anchor" />
           <Corners />
-          <img className="mp-o mp-lamp" src={`${ART}/lamp.webp`} alt="" />
           <div className="mp-in1">
             <p className="mp-hi mp-rv" lang="hi">
               {page.shloka}
@@ -526,7 +497,7 @@ function PalacePage({
               <InviteWords key={lang} text={invite} names={names} />
             </h2>
           </div>
-          <Peacocks art="m" />
+          <img className="mp-o mp-bird2" src={`${ART}/peacock-side.webp`} loading="lazy" alt="" />
         </section>
 
         {date && (
@@ -540,7 +511,7 @@ function PalacePage({
                     : t('Scratch the gold to find it', 'सुनहरी परत को उँगली से खुरचें')
                 }
               >
-                {t('Save the Date', 'शुभ तिथि')}
+                {t('Save the date', 'शुभ तिथि')}
               </Heading>
               <div className="mp-foils mp-rv" style={{ '--dl': '.2s' } as Vars}>
                 <div>
@@ -570,7 +541,7 @@ function PalacePage({
                       <a className="mp-pill mp-line" href={page.calendar.ics} download="wedding.ics">
                         {t('Add to calendar', 'कैलेंडर में जोड़ें')}
                       </a>
-                      <a className="mp-pill mp-line" href={page.calendar.google} target="_blank" rel="noopener noreferrer">
+                      <a className="mp-quiet" href={page.calendar.google} target="_blank" rel="noopener noreferrer">
                         {t('Google Calendar', 'गूगल कैलेंडर')}
                       </a>
                     </div>
@@ -578,7 +549,6 @@ function PalacePage({
                 </div>
               </div>
             </div>
-            <Peacocks art="b" />
           </section>
         )}
 
@@ -587,7 +557,7 @@ function PalacePage({
           <Corners />
           <div className="mp-in1">
             <Heading over={t('With love and blessings', 'स्नेह और आशीर्वाद सहित')}>
-              {t('The Groom and the Bride', 'वर और वधू')}
+              {t('The groom and the bride', 'वर और वधू')}
             </Heading>
             <div className="mp-pair">
               <svg id="mp-thr" viewBox="0 0 600 260" aria-hidden="true">
@@ -595,7 +565,7 @@ function PalacePage({
                 <path pathLength="1" d="M0 100C110 40 200 220 300 130S500 40 600 100" />
               </svg>
               <Portrait person={groom} side="groom" t={t} hi={hi} />
-              <img className="mp-knot" src={`${ART}/lot.webp`} alt="" />
+              <img className="mp-knot" src={`${ART}/lotus.webp`} alt="" />
               <Portrait person={bride} side="bride" t={t} hi={hi} />
             </div>
           </div>
@@ -614,7 +584,7 @@ function PalacePage({
                     : t('Tap to look closer', 'छूकर बड़ा देखिए'))
                 }
               >
-                {t('Our Story', 'हमारी कहानी')}
+                {t('Our story', 'हमारी कहानी')}
               </Heading>
               <div id="mp-ring3">
                 {photos.map(({ src, caption }, i) => (
@@ -622,7 +592,6 @@ function PalacePage({
                     <span className="mp-win">
                       <img src={src} alt="" loading="lazy" draggable={false} />
                     </span>
-                    <img src={`${ART}/gf.webp`} alt="" draggable={false} />
                   </button>
                 ))}
               </div>
@@ -680,13 +649,13 @@ function PalacePage({
             <span id="section-venue" className="mp-anchor" />
             <Corners />
             <div className="mp-in1">
-              <Heading over={t('All roads lead here', 'सब रास्ते यहीं आते हैं')}>{t('Venue and Journey', 'स्थान और यात्रा')}</Heading>
+              <Heading over={t('All roads lead here', 'सब रास्ते यहीं आते हैं')}>{t('Venue and journey', 'स्थान और यात्रा')}</Heading>
               <div className="mp-vg">
                 <div className="mp-map mp-rv">
                   <img
-                    src={venue.photo || `${ART}/scene.webp`}
+                    src={venue.photo || `${ART}/venue.webp`}
                     loading="lazy"
-                    alt={venue.photo ? venue.name.en : t('Painting of a palace on a lake at night', 'झील किनारे महल का चित्र')}
+                    alt={venue.photo ? venue.name.en : t('A palace beside a lake at dusk', 'शाम को झील किनारे महल')}
                   />
                 </div>
                 <div className="mp-vt mp-rv" style={{ '--dl': '.2s' } as Vars}>
@@ -723,18 +692,16 @@ function PalacePage({
           <section className="mp-pg mp-dark" id="mp-kin">
             <span id="section-compliments" className="mp-anchor" />
             <div className="mp-in1">
-              <Heading over={t('With best compliments from', 'दर्शनाभिलाषी')}>{t('Our Families', 'हमारे परिवार')}</Heading>
+              <Heading over={t('With best compliments from', 'दर्शनाभिलाषी')}>{t('Our families', 'हमारे परिवार')}</Heading>
               <ul className="mp-kins mp-rv">
                 {page.families.map(({ name, relation }, i) => (
                   <li key={`${i}-${name}`}>
-                    <div className="mp-bud" />
                     {name}
                     {relation && <small>{relation}</small>}
                   </li>
                 ))}
               </ul>
             </div>
-            <Peacocks art="m" />
           </section>
         )}
 
@@ -742,7 +709,7 @@ function PalacePage({
           <Corners />
           <div className="mp-in1 mp-rg">
             <div className="mp-nt mp-rv" id="section-note">
-              <h2>{t('A Note From Us', 'हमारी ओर से')}</h2>
+              <h2>{t('A note from us', 'हमारी ओर से')}</h2>
               {page.note.map((paragraph, i) => (
                 <p key={i}>{pick(paragraph)}</p>
               ))}
@@ -763,7 +730,7 @@ function PalacePage({
           {tinted && <div className="mp-wash" />}
           <canvas id="mp-lan2" aria-hidden="true" />
           <div className="mp-in1">
-            <h2 className="mp-rv">{t('Your Presence Means the World to Us', 'आपका आना हमारे लिए सब कुछ है')}</h2>
+            <h2 className="mp-rv">{t('Your presence means the world to us', 'आपका आना हमारे लिए सब कुछ है')}</h2>
             <p className="mp-hash mp-rv" style={{ '--dl': '.2s', '--mp-tag': page.hashtag.length } as Vars}>
               {page.hashtag}
             </p>

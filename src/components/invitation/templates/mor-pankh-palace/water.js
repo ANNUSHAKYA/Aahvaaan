@@ -71,7 +71,7 @@ export function createWater(c, pal, ratio) {
       c.width = w * q;
       c.height = h * q;
       const pw = pal.offsetWidth,
-        ph = pal.offsetHeight || pw * 0.236;
+        ph = pal.offsetHeight || pw * 0.206;
       gl.viewport(0, 0, c.width, c.height);
       gl.uniform2f(U.S, w, h);
       gl.uniform4f(U.P, (w - pw) / 2, 0, pw, ph);

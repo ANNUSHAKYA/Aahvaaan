@@ -34,30 +34,17 @@ const IMG = {};
 export const pic = (n) => IMG[n] || (IMG[n] = Object.assign(new Image(), { src: `${ART}/${n}.webp` }));
 /** Size is known before the pixels arrive, so wait for both. Sprites made too early stay blank. */
 export const ready = (m) => m.complete && m.naturalWidth > 0;
-export const put = (x, n, cx, by, w, o = {}) => {
-  const m = pic(n);
-  if (!ready(m)) return;
-  const h = (w * m.naturalHeight) / m.naturalWidth;
-  x.save();
-  x.translate(cx, by);
-  if (o.r) x.rotate(o.r);
-  if (o.s) x.scale(o.s, o.s);
-  if (o.a != null) x.globalAlpha *= o.a;
-  x.drawImage(m, -w / 2, o.top ? 0 : -h, w, h);
-  x.restore();
-};
 const MG = {};
 const mg = (c, s) => {
   const k = c + s;
   if (MG[k]) return MG[k];
-  const m = pic(c === 'w' ? 'jas' : 'mari');
+  const m = pic('mari');
   if (!ready(m)) return null;
   return (MG[k] = spr(s * 2, s * 2, (g) => {
     g.imageSmoothingQuality = 'high';
     if (c === 'r') g.filter = 'hue-rotate(-32deg) saturate(1.25) brightness(.72)';
     if (c === 'y') g.filter = 'hue-rotate(12deg) brightness(1.12)';
-    const k2 = c === 'w' ? [0, 0, 340, 322] : [8, 28, 237, 237];
-    g.drawImage(m, ...k2, 1, 1, s * 2 - 2, s * 2 - 2);
+    g.drawImage(m, 8, 28, 237, 237, 1, 1, s * 2 - 2, s * 2 - 2);
   }));
 };
 export const bead = (x, c, px, py, s, r) => {
@@ -68,43 +55,6 @@ export const bead = (x, c, px, py, s, r) => {
   x.rotate(r);
   x.drawImage(m, -s / 2, -s / 2, s, s);
   x.restore();
-};
-/* one hanging string of flowers */
-export const string = (x, px, py, n, s, t, ph, pat = 'mmmy', end = 1) => {
-  for (let i = 0; i < n; i++) {
-    const k = i / n,
-      sw = Math.sin(t * 0.9 + ph - k * 0.8) * k * k * s * 0.9;
-    bead(x, pat[i % pat.length], px + sw, py + i * s * 0.78, s * (i === n - 1 && end ? 1.35 : 1), i * 1.7 + ph);
-  }
-  if (end) {
-    const k = 1,
-      sw = Math.sin(t * 0.9 + ph - 0.8) * s * 0.9,
-      y = py + n * s * 0.78 + s * 0.1;
-    x.strokeStyle = '#f3d083';
-    x.lineWidth = 1.4;
-    for (const d of [-3, 0, 3]) {
-      x.beginPath();
-      x.moveTo(px + sw + d * 0.4, y);
-      x.lineTo(px + sw + d, y + s * 0.8);
-      x.stroke();
-    }
-  }
-};
-/* a garland that hangs between two points */
-export const swag = (x, x0, y0, x1, y1, sag, s, t, pat = 'mmmy') => {
-  const L = Math.hypot(x1 - x0, y1 - y0) + sag * 1.15,
-    n = Math.max(4, Math.round(L / (s * 0.78)));
-  for (let i = 0; i <= n; i++) {
-    const k = i / n;
-    bead(
-      x,
-      pat[i % pat.length],
-      x0 + (x1 - x0) * k,
-      y0 + (y1 - y0) * k + 4 * sag * k * (1 - k) * (1 + 0.02 * Math.sin(t + x0)),
-      s,
-      i * 1.7,
-    );
-  }
 };
 export const glowSprite = once(() =>
   spr(128, 128, (g) => {
