@@ -2,7 +2,7 @@ import ForgotPassword from '../../src/views/ForgotPassword';
 import RootLayoutShell from '../shell';
 
 export const metadata = {
-  title: 'Forgot Password | Aahvaaan',
+  title: 'Forgot Password',
   robots: {
     index: false,
     follow: false,

@@ -5,7 +5,7 @@ export async function generateMetadata({ params }) {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
 
   // Fallback defaults
-  let title = 'Personal Wedding Invitation | Aahvaaan';
+  let title = 'Personal Wedding Invitation';
   let description = 'You are cordially invited to grace our family wedding celebrations.';
   let ogImage = `${baseUrl}/og-preview.png`;
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Link, useNavigate } from '../lib/router-compat';
+import { Link, useNavigate, useSearchParams } from '../lib/router-compat';
 import { motion } from 'framer-motion';
 import { AlertCircle, Eye, EyeOff, CheckCircle2, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -11,6 +11,13 @@ import { trackEvent } from '@/lib/analytics/track';
 export default function Signup() {
   const { signUp, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const rawNext = searchParams?.get('next') || searchParams?.get('from') || '/dashboard';
+  const nextDestination = rawNext.startsWith('/') ? rawNext : '/dashboard';
+  const loginHref =
+    rawNext && rawNext !== '/dashboard'
+      ? `/login?next=${encodeURIComponent(nextDestination)}`
+      : '/login';
 
   const [form, setForm] = useState({
     name: '',
@@ -66,7 +73,7 @@ export default function Signup() {
       if (data?.user && !data?.session) {
         setSuccess(true);
       } else {
-        navigate('/dashboard');
+        navigate(nextDestination);
       }
     } catch (err) {
       console.error('Signup error:', err);
@@ -81,7 +88,7 @@ export default function Signup() {
     setGoogleLoading(true);
     try {
       trackEvent('signup_completed', { method: 'google' });
-      await signInWithGoogle();
+      await signInWithGoogle(nextDestination);
     } catch (err) {
       console.error('Google OAuth error:', err);
       setError(err.message || 'Google sign-up failed.');
@@ -294,7 +301,7 @@ export default function Signup() {
               {/* Already registered link */}
               <div className="mt-4 text-center">
                 <Link
-                  to="/login"
+                  to={loginHref}
                   className="text-xs text-wine hover:text-wine-dark font-medium transition-colors"
                 >
                   Already registered?

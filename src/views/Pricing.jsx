@@ -9,60 +9,41 @@ import packages from '../data/pricing';
 import PricingCard from '../components/PricingCard';
 import SectionHeading from '../components/SectionHeading';
 import SEO from '../components/SEO';
+import siteConfig, { buildPlanComparisonRows, buildHomeFaqs } from '../../lib/siteConfig';
 
 const GOOD_TO_KNOW_ITEMS = [
   {
     icon: Clock,
-    title: 'Active for 6 Months',
-    desc: 'Your interactive invitation link and live host dashboard remain fully accessible for 6 months from purchase date.',
+    title: `${siteConfig.plans.starter.windowMonths}–${siteConfig.plans.signature.windowMonths} Months Edit Window`,
+    desc: `Your live invitation link stays viewable forever, with ${siteConfig.plans.starter.windowMonths} months of edits on Starter and ${siteConfig.plans.signature.windowMonths} months on Signature and Luxury.`,
   },
   {
     icon: RefreshCw,
-    title: '3 Free Design Revisions',
-    desc: 'Includes 3 rounds of designer revisions for ceremony dates, text wording, and photo uploads, plus anytime self-edits.',
+    title: 'Live Updates After Sharing',
+    desc: 'Need to shift a ceremony time or venue link? Update once and every shared WhatsApp link reflects the latest details.',
   },
   {
     icon: CheckCircle2,
-    title: '48-Hour Fast Delivery',
-    desc: 'Receive your live preview invitation draft within 48 hours of submitting your wedding details and photographs.',
+    title: 'Free Draft, Instant Preview',
+    desc: 'Create a free draft, add your couple names and ceremonies, and preview the live invitation before paying.',
   },
   {
     icon: Smartphone,
     title: 'Zero App Downloads Needed',
-    desc: 'Guests tap your link in WhatsApp and it opens immediately in any browser with sound, maps, and animations.',
+    desc: 'Guests tap your link in WhatsApp and it opens immediately in any browser with sound, maps, Hindi toggle, and RSVPs.',
   },
   {
     icon: ShieldCheck,
-    title: 'Transparent Refund Policy',
-    desc: '100% money-back refund if cancelled before design draft begins. Free template exchange anytime prior to publishing.',
+    title: 'Clear GST-Inclusive Pricing',
+    desc: `${siteConfig.gstNote} No payment needed to try — pay via Razorpay only when you are ready to publish.`,
   },
 ];
 
-const PRICING_FAQS = [
-  {
-    q: 'How quickly is our wedding invitation link delivered?',
-    a: 'Once you submit your wedding schedule, venue details, and couple photos, our studio prepares and delivers your live interactive draft within 48 hours.',
-  },
-  {
-    q: 'How many revisions can we request on our invitation?',
-    a: 'All packages include 3 complimentary design revision rounds with our team. Additionally, you can update dates, timings, and dietary options directly from your host studio dashboard anytime.',
-  },
-  {
-    q: 'Do our wedding guests need to download an app or create an account?',
-    a: 'No app or login is needed! Guests simply tap your link on WhatsApp, SMS, or Instagram, and the invitation opens smoothly on iOS, Android, and desktop browsers.',
-  },
-  {
-    q: 'How does greeting guests by name work?',
-    a: 'With personalized guest links, every family or guest receives a unique link. When they open it, the wax-sealed envelope and welcome greeting are addressed specifically to them (e.g., "The Patidar Family").',
-  },
-  {
-    q: 'What is your refund and template exchange policy?',
-    a: 'We offer a 100% full refund if you cancel before our team commences work on your design draft. You may also swap your selected template for any other collection free of charge prior to final publishing.',
-  },
-];
+const PRICING_FAQS = buildHomeFaqs(siteConfig.email, siteConfig.features).slice(0, 6);
 
 export default function Pricing() {
   const [openFaq, setOpenFaq] = useState(null);
+  const comparisonRows = buildPlanComparisonRows(siteConfig.features);
 
   const toggleFaq = (idx) => {
     setOpenFaq(openFaq === idx ? null : idx);
@@ -70,8 +51,8 @@ export default function Pricing() {
   return (
     <div className="pt-20">
       <SEO
-        title="Pricing & Packages | Aahvaaan by Vow & Vision"
-        description="Transparent wedding invitation packages starting from ₹999. Includes named guest links, RSVP inbox, and Google Maps integration."
+        title="Pricing & Packages | Aahvaaan"
+        description={`Transparent wedding invitation packages starting from ${siteConfig.plans.starter.priceDisplay}. Start a free draft with diya reveal, named guest links, Hindi toggle, maps & RSVP dashboard.`}
         url="https://www.aahvaaan.com/pricing"
       />
       {/* Header */}
@@ -91,8 +72,8 @@ export default function Pricing() {
           </div>
 
           <div className="mt-8 text-center">
-            <p className="font-body text-xs text-charcoal/60">
-              💡 Looking for a specific design? You can also <Link to="/templates" className="text-wine font-semibold underline">explore our royal templates</Link> and click "Buy This Template" to have your design pre-selected!
+            <p className="font-body text-xs text-charcoal/70">
+              {siteConfig.gstNote} No payment needed to try — <Link to="/templates" className="text-wine font-semibold underline">pick a design to start your free draft</Link>.
             </p>
           </div>
         </div>
@@ -102,7 +83,7 @@ export default function Pricing() {
       <section className="section-padding bg-white">
         <div className="container-custom mx-auto max-w-4xl">
           <SectionHeading
-            subtitle="Detailed Feature Breakdown"
+            subtitle="Single Plan Matrix"
             title="Package Comparison"
             description="Compare every capability across our Starter, Signature, and Luxury packages."
           />
@@ -111,7 +92,7 @@ export default function Pricing() {
             <table className="w-full font-body text-xs sm:text-sm">
               <thead>
                 <tr className="border-b-2 border-champagne">
-                  <th className="text-left py-4 pr-4 font-heading text-lg sm:text-xl text-wine">Features & Inclusions</th>
+                  <th className="text-left py-4 pr-4 font-heading text-lg sm:text-xl text-wine">Features &amp; Inclusions</th>
                   {packages.map((plan) => (
                     <th key={plan.id} className="text-center py-4 px-3 font-heading text-base sm:text-lg text-wine">
                       {plan.name}
@@ -121,47 +102,12 @@ export default function Pricing() {
                 </tr>
               </thead>
               <tbody>
-                {[
-                  { feature: 'Selected Signature Template Design', starter: true, signature: true, luxury: true },
-                  { feature: 'Personalised Couple Names & Wedding Date', starter: true, signature: true, luxury: true },
-                  { feature: 'Ceremony Schedule & Itinerary', starter: true, signature: true, luxury: true },
-                  { feature: 'Venue Details & Google Maps Link', starter: true, signature: true, luxury: true },
-                  { feature: 'Instant WhatsApp Shareable Link', starter: true, signature: true, luxury: true },
-                  { feature: 'Mobile-First Responsive Experience', starter: true, signature: true, luxury: true },
-                  { feature: 'Personalised Couple Love Story', starter: false, signature: true, luxury: true },
-                  { feature: 'Wedding Photo Gallery (up to 8 Photos)', starter: false, signature: true, luxury: true },
-                  { feature: 'Live Wedding Countdown Timer', starter: false, signature: true, luxury: true },
-                  { feature: 'Interactive Guest RSVP Form', starter: false, signature: true, luxury: true },
-                  { feature: 'Signature Envelope Opening Animation', starter: false, signature: true, luxury: true },
-                  { feature: 'Add-to-Calendar (.ics) Event Downloads', starter: false, signature: true, luxury: true },
-                  { feature: 'Multiple Ceremony Sections (Unlimited Events)', starter: false, signature: false, luxury: true },
-                  { feature: 'Enhanced Bespoke Typography & Border Styling', starter: false, signature: false, luxury: true },
-                  { feature: 'Priority 1-on-1 Design Support via WhatsApp', starter: false, signature: false, luxury: true },
-                  { feature: 'Unlimited Design Revisions until Approval', starter: false, signature: false, luxury: true },
-                ].map((row, i) => (
-                  <tr key={i} className="border-b border-champagne/40">
+                {comparisonRows.map((row) => (
+                  <tr key={row.feature} className="border-b border-champagne/40">
                     <td className="py-3.5 pr-4 text-charcoal font-medium">{row.feature}</td>
-                    <td className="text-center py-3.5 px-3">
-                      {row.starter ? (
-                        <span className="text-gold text-base font-bold">✓</span>
-                      ) : (
-                        <span className="text-charcoal/20">—</span>
-                      )}
-                    </td>
-                    <td className="text-center py-3.5 px-3 bg-champagne/20">
-                      {row.signature ? (
-                        <span className="text-gold text-base font-bold">✓</span>
-                      ) : (
-                        <span className="text-charcoal/20">—</span>
-                      )}
-                    </td>
-                    <td className="text-center py-3.5 px-3">
-                      {row.luxury ? (
-                        <span className="text-gold text-base font-bold">✓</span>
-                      ) : (
-                        <span className="text-charcoal/20">—</span>
-                      )}
-                    </td>
+                    <td className="text-center py-3.5 px-3 text-charcoal/80">{row.starter}</td>
+                    <td className="text-center py-3.5 px-3 bg-champagne/20 font-semibold text-wine">{row.signature}</td>
+                    <td className="text-center py-3.5 px-3 text-charcoal/80">{row.luxury}</td>
                   </tr>
                 ))}
               </tbody>

@@ -2,7 +2,7 @@ import Login from '../../src/views/Login';
 import RootLayoutShell from '../shell';
 
 export const metadata = {
-  title: 'Sign In | Aahvaaan',
+  title: 'Sign In',
   robots: {
     index: false,
     follow: false,

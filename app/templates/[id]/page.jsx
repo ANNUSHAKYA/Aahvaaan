@@ -1,19 +1,20 @@
 import InvitationPreview from '../../../src/views/InvitationPreview';
 import RootLayoutShell from '../../shell';
 import templates from '../../../src/data/templates';
-import siteConfig from '../../../lib/siteConfig';
+import siteConfig, { getTemplateSeoMeta } from '../../../lib/siteConfig';
 
 export async function generateMetadata({ params }) {
   const tmpl =
     templates.find((t) => t.id === params.id || t.alias === params.id || t.aliases?.includes(params.id)) ||
     templates[0];
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
-  const title = `${tmpl.name} – Luxury Indian Wedding Invitation | Aahvaaan`;
-  const description = `${tmpl.shortDescription} Includes diya reveal, wedding shehnai, Google Maps navigation, and personal family envelopes.`;
-  const imageUrl = tmpl.image.startsWith('http') ? tmpl.image : `${siteUrl}${tmpl.image}`;
+  const { title, description } = getTemplateSeoMeta(tmpl);
+  const ogImageUrl = `${siteUrl}/templates/${tmpl.id}/opengraph-image`;
 
   return {
-    title,
+    title: {
+      absolute: title,
+    },
     description,
     alternates: {
       canonical: `/templates/${tmpl.id}`,
@@ -25,9 +26,9 @@ export async function generateMetadata({ params }) {
       type: 'website',
       images: [
         {
-          url: imageUrl,
+          url: ogImageUrl,
           width: 1200,
-          height: 750,
+          height: 630,
           alt: `${tmpl.name} wedding invitation preview`,
         },
       ],
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }) {
       card: 'summary_large_image',
       title,
       description,
-      images: [imageUrl],
+      images: [ogImageUrl],
     },
   };
 }
@@ -46,21 +47,24 @@ export default function TemplatePreviewPage({ params }) {
     templates.find((t) => t.id === params.id || t.alias === params.id || t.aliases?.includes(params.id)) ||
     templates[0];
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
+  const { description } = getTemplateSeoMeta(tmpl);
 
   const productSchema = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: `${tmpl.name} Digital Wedding Invitation`,
-    image: `${siteUrl}${tmpl.image}`,
-    description: tmpl.description || tmpl.shortDescription,
+    image: `${siteUrl}/templates/${tmpl.id}/opengraph-image`,
+    description,
     brand: {
       '@type': 'Brand',
       name: 'Aahvaaan by Vow & Vision',
     },
     offers: {
-      '@type': 'Offer',
-      price: siteConfig.plans.starter.priceInr.toString(),
+      '@type': 'AggregateOffer',
       priceCurrency: 'INR',
+      lowPrice: String(siteConfig.plans.starter.priceInr),
+      highPrice: String(siteConfig.plans.luxury.priceInr),
+      offerCount: String(Object.keys(siteConfig.plans).length),
       availability: 'https://schema.org/InStock',
       url: `${siteUrl}/templates/${tmpl.id}`,
     },

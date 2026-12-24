@@ -60,16 +60,18 @@ export default function Navbar() {
             </Link>
 
             <nav className="flex items-center gap-6 sm:gap-8 h-16 text-sm font-body">
-              <Link
-                to="/dashboard"
-                className={`h-full flex items-center transition-colors relative font-medium ${
-                  isDashboard
-                    ? 'text-charcoal font-semibold border-b-2 border-[#512D38]'
-                    : 'text-charcoal/70 hover:text-[#512D38]'
-                }`}
-              >
-                My invitations
-              </Link>
+              {user && (
+                <Link
+                  to="/dashboard"
+                  className={`h-full flex items-center transition-colors relative font-medium ${
+                    isDashboard
+                      ? 'text-charcoal font-semibold border-b-2 border-[#512D38]'
+                      : 'text-charcoal/70 hover:text-[#512D38]'
+                  }`}
+                >
+                  My invitations
+                </Link>
+              )}
 
               <Link
                 to="/templates"
@@ -84,25 +86,34 @@ export default function Navbar() {
             </nav>
           </div>
 
-          {/* Right: Dashboard CTA (Matches Screenshot 3) & User Profile */}
+          {/* Right: Auth-aware Action Button (Sign in when logged out; Dashboard + Profile when logged in) */}
           <div className="flex items-center gap-3">
-            <Link
-              to="/dashboard"
-              className="px-4 py-1.5 rounded-full bg-[#512D38] hover:bg-[#3D1E28] text-white text-xs font-semibold shadow-xs transition-colors"
-            >
-              Dashboard
-            </Link>
             {user ? (
+              <>
+                <Link
+                  to="/dashboard"
+                  className="px-4 py-1.5 rounded-full bg-[#512D38] hover:bg-[#3D1E28] text-white text-xs font-semibold shadow-xs transition-colors"
+                >
+                  Dashboard
+                </Link>
+                <Link
+                  to="/profile"
+                  className="flex items-center gap-2 font-body text-sm text-charcoal/80 hover:text-[#512D38] transition-colors group"
+                  title="Account Settings"
+                >
+                  <div className="w-8 h-8 rounded-full bg-ivory border border-champagne flex items-center justify-center text-charcoal/70 group-hover:border-[#512D38] group-hover:text-[#512D38] transition-colors">
+                    <User size={16} />
+                  </div>
+                </Link>
+              </>
+            ) : (
               <Link
-                to="/profile"
-                className="flex items-center gap-2 font-body text-sm text-charcoal/80 hover:text-[#512D38] transition-colors group"
-                title="Account Settings"
+                to="/login"
+                className="px-5 py-1.5 rounded-full bg-[#512D38] hover:bg-[#3D1E28] text-white text-xs font-semibold shadow-xs transition-colors"
               >
-                <div className="w-8 h-8 rounded-full bg-ivory border border-champagne flex items-center justify-center text-charcoal/70 group-hover:border-[#512D38] group-hover:text-[#512D38] transition-colors">
-                  <User size={16} />
-                </div>
+                Sign in
               </Link>
-            ) : null}
+            )}
           </div>
         </div>
       </header>

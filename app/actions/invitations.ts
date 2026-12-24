@@ -159,6 +159,48 @@ export async function createInvitation(templateSlug: string, planId: PlanId = 's
 }
 
 /**
+ * Update the chosen plan on an unpaid draft invitation before publishing.
+ */
+export async function setDraftPlan(invitationId: string, planId: PlanId) {
+  const { supabase, user } = await requireAuth();
+  const safePlan = getPlanConfig(planId).id;
+
+  const { data: inv, error: fetchErr } = await supabase
+    .from('invitations')
+    .select('id, owner_id, status, editing_locked')
+    .eq('id', invitationId)
+    .eq('owner_id', user.id)
+    .single();
+
+  if (fetchErr || !inv) return { error: 'Invitation not found or access denied' };
+  if (inv.editing_locked) return { error: 'Editing window has closed for this invitation.' };
+
+  const { data: paidOrder } = await supabase
+    .from('orders')
+    .select('id')
+    .eq('invitation_id', invitationId)
+    .eq('status', 'paid')
+    .limit(1)
+    .maybeSingle();
+
+  if (paidOrder) {
+    return { error: 'Plan is already locked to a paid order.' };
+  }
+
+  const { error: upErr } = await supabase
+    .from('invitations')
+    .update({ plan: safePlan, updated_at: new Date().toISOString() })
+    .eq('id', invitationId)
+    .eq('owner_id', user.id);
+
+  if (upErr) return { error: upErr.message };
+
+  revalidatePath('/dashboard');
+  revalidatePath(`/dashboard/invitations/${invitationId}/edit`);
+  return { ok: true, plan: safePlan };
+}
+
+/**
  * Autosave draft data for an invitation.
  */
 export async function saveDraft(invitationId: string, rawData: unknown) {
@@ -167,7 +209,7 @@ export async function saveDraft(invitationId: string, rawData: unknown) {
   // Verify ownership & edit lock
   const { data: inv, error: fetchErr } = await supabase
     .from('invitations')
-    .select('id, owner_id, editing_locked, edit_window_ends_at, status')
+    .select('id, owner_id, plan, editing_locked, edit_window_ends_at, status')
     .eq('id', invitationId)
     .eq('owner_id', user.id)
     .single();
@@ -188,6 +230,10 @@ export async function saveDraft(invitationId: string, rawData: unknown) {
   }
 
   const data = parsed.data;
+  const planCfg = getPlanConfig(inv.plan as string | undefined);
+  if (data.music_meta?.source === 'custom' && !planCfg.customAudio) {
+    return { error: 'Custom audio upload is not available on Starter. Choose Signature or Luxury.' };
+  }
 
   // Also mirror top-level fields to invitations table for easier querying
   const coupleNames = buildCoupleNamesPayload(data as unknown as Record<string, unknown>);
@@ -228,7 +274,7 @@ export async function saveDraft(invitationId: string, rawData: unknown) {
  * Publish an invitation: copy draft → invitation, set status and timestamps.
  * Blocked behind PAYMENTS_ENABLED env flag (stub: false = allow in test mode).
  */
-export async function publishInvitation(invitationId: string) {
+export async function publishInvitation(invitationId: string, chosenPlanId?: PlanId) {
   const { supabase, user } = await requireAuth();
 
   // Check ownership
@@ -243,16 +289,20 @@ export async function publishInvitation(invitationId: string) {
 
   // Payment gate
   const paymentsEnabled = process.env.PAYMENTS_ENABLED === 'true';
-  if (paymentsEnabled) {
-    // Check for at least one paid order on this invitation
-    const { data: order } = await supabase
-      .from('orders')
-      .select('status')
-      .eq('invitation_id', invitationId)
-      .eq('status', 'paid')
-      .limit(1)
-      .maybeSingle();
-    if (!order) return { error: 'Payment required before publishing.' };
+  let paidOrderPlan: string | null = null;
+  const { data: order } = await supabase
+    .from('orders')
+    .select('status, plan')
+    .eq('invitation_id', invitationId)
+    .eq('status', 'paid')
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (order) {
+    paidOrderPlan = order.plan || null;
+  } else if (paymentsEnabled) {
+    return { error: 'Payment required before publishing.' };
   }
 
   // Get draft data
@@ -263,7 +313,13 @@ export async function publishInvitation(invitationId: string) {
     .maybeSingle();
 
   const draftData: Record<string, unknown> = (draft?.data as Record<string, unknown>) || {};
-  const planCfg = getPlanConfig(inv.plan as string | undefined);
+  const effectivePlanId = paidOrderPlan || chosenPlanId || (inv.plan as string | undefined);
+  const planCfg = getPlanConfig(effectivePlanId);
+
+  const musicMeta = draftData.music_meta as { source?: string } | null | undefined;
+  if (musicMeta?.source === 'custom' && !planCfg.customAudio) {
+    return { error: 'Custom audio upload requires Signature or Luxury plan. Please upgrade your plan or select curated music.' };
+  }
 
   const now = new Date();
   const windowEnds = new Date(now);
@@ -273,6 +329,7 @@ export async function publishInvitation(invitationId: string) {
     .from('invitations')
     .update({
       status: 'published',
+      plan: planCfg.id,
       couple_names: buildCoupleNamesPayload(draftData),
       wedding_date: (draftData.wedding_date as string) || null,
       events: (draftData.events as unknown[]) || [],
@@ -335,6 +392,10 @@ export async function updateLive(invitationId: string) {
     .maybeSingle();
 
   const draftData: Record<string, unknown> = (draft?.data as Record<string, unknown>) || {};
+  const updateMusicMeta = draftData.music_meta as { source?: string } | null | undefined;
+  if (updateMusicMeta?.source === 'custom' && !planCfg.customAudio) {
+    return { error: 'Custom audio upload requires Signature or Luxury plan.' };
+  }
 
   const { error: upErr } = await supabase
     .from('invitations')

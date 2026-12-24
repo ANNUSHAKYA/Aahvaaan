@@ -9,10 +9,11 @@ import {
   Eye, X, Upload, Play, Pause, Loader2, Globe
 } from 'lucide-react';
 import {
-  saveDraft, publishInvitation, updateLive, createGuest, deleteGuest, archiveInvitation
+  saveDraft, publishInvitation, updateLive, createGuest, deleteGuest, archiveInvitation, setDraftPlan
 } from '@/app/actions/invitations';
 import { launchRazorpayCheckout } from '@/lib/payments/razorpayClient';
 import { trackEvent } from '@/lib/analytics/track';
+import siteConfig, { getPlanConfig, plans as planMatrix } from '@/lib/siteConfig';
 import MusicLibraryStep from '@/src/components/dashboard/MusicLibraryStep';
 
 async function purchaseAddonPack(invitationId, packId, onSuccess, onError) {
@@ -871,11 +872,41 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
   const [extraLinks, setExtraLinks] = useState(0);
   const [extraUpdates, setExtraUpdates] = useState(0);
   const [isPaid, setIsPaid] = useState(Boolean(config.isPaid));
+  const [activePlan, setActivePlan] = useState(getPlanConfig(config.plan || invitation.plan).id);
+  const [switchingPlan, setSwitchingPlan] = useState(false);
   const [archiving, setArchiving] = useState(false);
   const [publishError, setPublishError] = useState('');
   const [publishing, setPublishing] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+
+  const activePlanCfg = getPlanConfig(activePlan);
+  const effectiveIsUnlimited = activePlanCfg.liveUpdates === 'unlimited';
+  const effectiveConfig = {
+    ...config,
+    plan: activePlanCfg.id,
+    planName: activePlanCfg.name,
+    planPrice: activePlanCfg.priceInr,
+    windowMonths: activePlanCfg.windowMonths,
+    isUnlimitedUpdates: effectiveIsUnlimited,
+    namedLinksIncluded: activePlanCfg.namedLinks + (invitation.extra_named_links || 0),
+    liveUpdatesIncluded: effectiveIsUnlimited
+      ? null
+      : Number(activePlanCfg.liveUpdates) + (invitation.extra_live_updates || 0),
+  };
+
+  async function handleSelectPlan(nextPlanId) {
+    if (isPaid) return;
+    const safeId = getPlanConfig(nextPlanId).id;
+    setActivePlan(safeId);
+    setPublishError('');
+    setSwitchingPlan(true);
+    const res = await setDraftPlan(invitation.id, safeId);
+    setSwitchingPlan(false);
+    if (res?.error) {
+      setPublishError(res.error);
+    }
+  }
 
   const saveTimerRef = useRef(null);
   const isDirtyRef = useRef(false);
@@ -912,13 +943,13 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
       try {
         const payRes = await launchRazorpayCheckout({
           invitationId: invitation.id,
-          planId: config.plan || 'signature',
+          planId: activePlan,
           templateId: data.template_id || invitation.template_id,
-          description: `${config.planName || 'Signature'} Wedding Invitation Plan`,
+          description: `${activePlanCfg.name} Wedding Invitation Plan`,
         });
         setIsPaid(true);
         trackEvent('payment_success', {
-          plan: config.plan || 'signature',
+          plan: activePlan,
           testMode: Boolean(payRes?.testMode),
         });
       } catch (err) {
@@ -932,11 +963,11 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
       }
     }
 
-    const res = await publishInvitation(invitation.id);
+    const res = await publishInvitation(invitation.id, activePlan);
     if (res.error) { setPublishError(res.error); setPublishing(false); return; }
     trackEvent('invitation_published', {
       template: data.template_id || invitation.template_id || 'mor-pankh',
-      plan: config.plan || 'signature',
+      plan: activePlan,
     });
     setPublishState(prev => ({ ...prev, status: 'published' }));
     setPublishing(false);
@@ -954,8 +985,8 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
   }
 
   const updatesUsed = publishState.live_updates_used || 0;
-  const isUnlimitedUpdates = Boolean(config.isUnlimitedUpdates);
-  const totalUpdatesAllowed = isUnlimitedUpdates ? Infinity : (config.liveUpdatesIncluded + extraUpdates);
+  const isUnlimitedUpdates = effectiveIsUnlimited;
+  const totalUpdatesAllowed = isUnlimitedUpdates ? Infinity : (effectiveConfig.liveUpdatesIncluded + extraUpdates);
   const updatesLeft = isUnlimitedUpdates ? null : Math.max(0, totalUpdatesAllowed - updatesUsed);
   const windowOpen = !publishState.edit_window_ends_at || new Date(publishState.edit_window_ends_at) > new Date();
   const canUpdateLive = publishState.status === 'published' && (isUnlimitedUpdates || updatesLeft > 0) && windowOpen && !invitation.editing_locked;
@@ -1065,13 +1096,16 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
                 data={data}
                 onChange={handleDataChange}
                 invitationId={invitation.id}
+                plan={activePlan}
+                isPaid={isPaid}
+                onSelectPlan={handleSelectPlan}
               />
             )}
             {step === 4 && (
               <StepGuests
                 invitationId={invitation.id}
                 initialGuests={initialGuests}
-                config={config}
+                config={effectiveConfig}
                 extraLinks={extraLinks}
                 onAddonBought={(qty) => setExtraLinks((prev) => prev + qty)}
               />
@@ -1098,7 +1132,53 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
           </div>
 
           {/* Publish bar */}
-          <div className="mt-8 rounded-sm border border-stone-200 bg-white p-5">
+          <div className="mt-8 rounded-sm border border-stone-200 bg-white p-5 space-y-4">
+            {!isPublished && !isPaid && (
+              <div className="rounded-sm border border-stone-200 bg-[#FAF7F2] p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#0E4D4F]">
+                      Choose plan to publish
+                    </span>
+                    <p className="text-[11px] text-stone-500">
+                      Editing and preview are free — pay only when you publish. {siteConfig.gstNote}
+                    </p>
+                  </div>
+                  {switchingPlan && <span className="text-[11px] text-stone-500">Updating plan…</span>}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {Object.values(planMatrix).map((pl) => {
+                    const selected = activePlan === pl.id;
+                    return (
+                      <button
+                        key={pl.id}
+                        type="button"
+                        onClick={() => handleSelectPlan(pl.id)}
+                        className={cls(
+                          'rounded-sm border p-3 text-left transition cursor-pointer',
+                          selected
+                            ? 'border-[#0E4D4F] bg-white ring-1 ring-[#0E4D4F]'
+                            : 'border-stone-200 bg-white/70 hover:border-stone-400'
+                        )}
+                      >
+                        <div className="flex items-center justify-between text-xs font-bold text-[#0E4D4F]">
+                          <span>{pl.name}</span>
+                          <span>{pl.priceDisplay}</span>
+                        </div>
+                        <ul className="mt-1.5 space-y-0.5 text-[11px] text-stone-600">
+                          <li>• {pl.namedLinks} named {pl.namedLinks === 1 ? 'link' : 'links'}</li>
+                          <li>• {pl.liveUpdates === 'unlimited' ? 'Unlimited updates' : `${pl.liveUpdates} live ${pl.liveUpdates === 1 ? 'update' : 'updates'}`}</li>
+                          <li>• {pl.windowMonths}-month edit window</li>
+                          <li>• {pl.customAudio ? 'Custom audio included' : 'Curated music'}</li>
+                          <li>• {pl.supportLabel}</li>
+                        </ul>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-sm font-semibold text-stone-800">
@@ -1113,34 +1193,34 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
                       <Globe className="h-3 w-3" /> View live
                     </a>
                     <span className="text-xs text-stone-500">
-                      {config.planName ? `${config.planName} Plan · ` : ''}
+                      {activePlanCfg.name} Plan ·{' '}
                       {isUnlimitedUpdates
                         ? 'Unlimited live updates'
                         : `${updatesLeft} live update${updatesLeft !== 1 ? 's' : ''} remaining`}
                     </span>
                   </div>
                 ) : (
-                  <p className="mt-0.5 text-xs text-stone-400">
+                  <p className="mt-0.5 text-xs text-stone-500">
                     {config.paymentsEnabled
                       ? isPaid
-                        ? `${config.planName || 'Plan'} paid · Ready to go live.`
-                        : `${config.planName || 'Signature'} Plan (₹${config.planPrice || 1749}) · Pay via Razorpay to publish.`
-                      : 'Test mode — publish is free.'}
+                        ? `${activePlanCfg.name} Plan paid · Ready to go live.`
+                        : `${activePlanCfg.name} Plan (${activePlanCfg.priceDisplay}) · Pay via Razorpay to publish.`
+                      : `Test mode — publish is free (${activePlanCfg.name} Plan limits apply).`}
                   </p>
                 )}
               </div>
               <div className="flex gap-2">
                 {!isPublished && (
                   <button
-                    type="button" onClick={handlePublish} disabled={publishing}
+                    type="button" onClick={handlePublish} disabled={publishing || switchingPlan}
                     className="inline-flex items-center gap-2 bg-gradient-to-r from-[#6B2D2D] to-[#B69A70] px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60 transition hover:opacity-90"
                   >
                     {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                     {config.paymentsEnabled
                       ? isPaid
                         ? 'Publish'
-                        : `Pay ₹${config.planPrice || 1749} & Publish`
-                      : 'Publish (Test Mode)'}
+                        : `Pay ${activePlanCfg.priceDisplay} & Publish`
+                      : `Publish (${activePlanCfg.name} Test Mode)`}
                   </button>
                 )}
                 {isPublished && (

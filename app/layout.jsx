@@ -6,7 +6,7 @@ import {
   Petit_Formal_Script,
   Noto_Serif_Devanagari,
 } from 'next/font/google';
-import siteConfig from '../lib/siteConfig';
+import siteConfig, { getHomeSeoMeta } from '../lib/siteConfig';
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
@@ -37,6 +37,7 @@ const notoDevanagari = Noto_Serif_Devanagari({
 });
 
 const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
+const defaultHomeMeta = getHomeSeoMeta();
 
 export const metadata = {
   metadataBase: new URL(siteOrigin),
@@ -44,11 +45,10 @@ export const metadata = {
     canonical: '/',
   },
   title: {
-    default: 'Aahvaaan by Vow & Vision – Luxury Digital Wedding Invitations',
+    default: defaultHomeMeta.title,
     template: '%s | Aahvaaan',
   },
-  description:
-    'Interactive Indian wedding invitations with a diya reveal, named guest links, maps and music, shared in one WhatsApp-ready link.',
+  description: defaultHomeMeta.description,
   keywords: [
     'digital wedding invitation',
     'indian wedding invitation website',
@@ -80,23 +80,21 @@ export const metadata = {
     locale: 'en_IN',
     url: siteOrigin,
     siteName: 'Aahvaaan by Vow & Vision',
-    title: 'Aahvaaan by Vow & Vision – Luxury Digital Wedding Invitations',
-    description:
-      'Interactive Indian wedding invitations with a diya reveal, named guest links, maps and music, shared in one WhatsApp-ready link.',
+    title: defaultHomeMeta.title,
+    description: defaultHomeMeta.description,
     images: [
       {
         url: `${siteOrigin}/opengraph-image`,
         width: 1200,
         height: 630,
-        alt: 'Aahvaaan by Vow & Vision – Luxury Digital Wedding Invitations',
+        alt: defaultHomeMeta.title,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Aahvaaan by Vow & Vision – Luxury Digital Wedding Invitations',
-    description:
-      'Interactive Indian wedding invitations with a diya reveal, named guest links, maps and music, shared in one WhatsApp-ready link.',
+    title: defaultHomeMeta.title,
+    description: defaultHomeMeta.description,
     images: [`${siteOrigin}/opengraph-image`],
   },
 };

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition, useEffect } from 'react';
+import { useState, useTransition, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Plus, Edit3, Eye, Calendar, Clock, Sparkles,
@@ -47,6 +47,7 @@ export default function DashboardView({ invitations, user }) {
   const [selectedPlan, setSelectedPlan] = useState(
     plans[searchParams?.get('plan')] ? searchParams.get('plan') : 'signature'
   );
+  const autoCreatedRef = useRef(false);
 
   async function handleCreate(tplOverride, planOverride) {
     setCreating(true);
@@ -70,7 +71,8 @@ export default function DashboardView({ invitations, user }) {
   useEffect(() => {
     const shouldAutoCreate = searchParams?.get('create') === '1';
     const tpl = searchParams?.get('template');
-    if (shouldAutoCreate && tpl && !creating && invitations.length === 0) {
+    if (shouldAutoCreate && tpl && !autoCreatedRef.current) {
+      autoCreatedRef.current = true;
       handleCreate(tpl, searchParams?.get('plan'));
     }
   }, [searchParams]);

@@ -11,7 +11,7 @@ export function generateMetadata() {
   const ogImageUrl = `${siteUrl}/demo/opengraph-image`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     robots: { index: true, follow: true },
     alternates: { canonical: '/demo' },

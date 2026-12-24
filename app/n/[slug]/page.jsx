@@ -28,7 +28,7 @@ export async function generateMetadata({ params }) {
 
   if (!invitation) {
     return {
-      title: 'Invitation Not Found | Aahvaaan',
+      title: 'Invitation Not Found',
       robots: { index: false, follow: false },
     };
   }

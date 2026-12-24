@@ -30,8 +30,8 @@ export default function Invitations() {
   return (
     <div className="pt-24 pb-24 min-h-screen bg-[#FAF7F2]">
       <SEO
-        title="Wedding Invitation Templates & Gallery | Aahvaaan"
-        description="Explore Aahvaaan's royal interactive Indian wedding invitation templates. Experience live demos, music, personalized guest reveals, Hindi toggle, and RSVP tracking."
+        title="Wedding Invitation Designs & Themes | Aahvaaan"
+        description={`Explore interactive Indian wedding invitation designs from ${siteConfig.plans.starter.priceDisplay} with diya reveal, named guest links, EN / हिं toggle, maps & RSVP.`}
         url="https://www.aahvaaan.com/templates"
       />
       <div className="container-custom mx-auto px-4 sm:px-8 max-w-6xl">

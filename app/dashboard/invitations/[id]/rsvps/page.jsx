@@ -4,7 +4,7 @@ import RsvpsDashboardView from '@/src/views/RsvpsDashboardView';
 import siteConfig from '@/lib/siteConfig';
 
 export const metadata = {
-  title: 'RSVP Inbox | Aahvaaan',
+  title: 'RSVP Inbox',
   robots: { index: false, follow: false },
 };
 

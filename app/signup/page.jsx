@@ -2,7 +2,7 @@ import Signup from '../../src/views/Signup';
 import RootLayoutShell from '../shell';
 
 export const metadata = {
-  title: 'Create an Account | Aahvaaan',
+  title: 'Create an Account',
   robots: {
     index: false,
     follow: false,

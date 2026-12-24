@@ -8,7 +8,7 @@ export default function Privacy() {
   return (
     <div className="bg-ivory min-h-screen pt-28 pb-20 font-body">
       <SEO
-        title="Privacy Policy | Aahvaaan by Vow & Vision"
+        title="Privacy Policy | Aahvaaan"
         description="Privacy policy and data protection principles for digital wedding invitations by Aahvaaan."
       />
       <div className="container-custom mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">

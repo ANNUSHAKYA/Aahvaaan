@@ -4,7 +4,7 @@ import InvitationEditor from '@/src/components/dashboard/InvitationEditor';
 import siteConfig, { getPlanConfig } from '@/lib/siteConfig';
 
 export const metadata = {
-  title: 'Edit Invitation | Aahvaaan',
+  title: 'Edit Invitation',
   robots: { index: false, follow: false },
 };
 

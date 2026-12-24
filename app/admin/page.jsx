@@ -4,7 +4,7 @@ import { getAdminSupabase } from '@/lib/payments/addons';
 import AdminDashboardView from '@/src/views/AdminDashboardView';
 
 export const metadata = {
-  title: 'Admin | Aahvaaan',
+  title: 'Admin',
   robots: { index: false, follow: false },
 };
 

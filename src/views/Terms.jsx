@@ -8,7 +8,7 @@ export default function Terms() {
   return (
     <div className="bg-ivory min-h-screen pt-28 pb-20 font-body">
       <SEO
-        title="Terms of Service | Aahvaaan by Vow & Vision"
+        title="Terms of Service | Aahvaaan"
         description="Terms of service and acceptable use for digital wedding invitations by Aahvaaan."
       />
       <div className="container-custom mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">

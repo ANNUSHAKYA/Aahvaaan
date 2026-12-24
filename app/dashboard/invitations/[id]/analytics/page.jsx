@@ -4,7 +4,7 @@ import AnalyticsDashboardView from '@/src/views/AnalyticsDashboardView';
 import siteConfig from '@/lib/siteConfig';
 
 export const metadata = {
-  title: 'Invitation Analytics | Aahvaaan',
+  title: 'Invitation Analytics',
   robots: { index: false, follow: false },
 };
 

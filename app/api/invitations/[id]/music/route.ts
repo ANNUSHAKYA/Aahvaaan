@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { ALLOWED_AUDIO_TYPES, MAX_AUDIO_SIZE_BYTES } from '@/lib/music/constants';
+import { getPlanConfig } from '@/lib/siteConfig';
 
 export async function POST(
   req: NextRequest,
@@ -16,7 +17,7 @@ export async function POST(
 
   const { data: inv, error: invErr } = await supabase
     .from('invitations')
-    .select('id, owner_id, editing_locked')
+    .select('id, owner_id, editing_locked, plan')
     .eq('id', invitationId)
     .eq('owner_id', user.id)
     .single();
@@ -26,6 +27,12 @@ export async function POST(
   }
   if (inv.editing_locked) {
     return NextResponse.json({ error: 'Editing window has closed.' }, { status: 403 });
+  }
+  if (!getPlanConfig(inv.plan).customAudio) {
+    return NextResponse.json(
+      { error: 'Custom audio upload is included in Signature and Luxury plans. Upgrade your plan to upload your own track.' },
+      { status: 403 }
+    );
   }
 
   const formData = await req.formData();

@@ -13,7 +13,18 @@ import {
   formatDuration,
 } from '@/lib/music/constants';
 
-export default function MusicLibraryStep({ data, onChange, invitationId }) {
+import { getPlanConfig, plans as planMatrix } from '@/lib/siteConfig';
+
+export default function MusicLibraryStep({
+  data,
+  onChange,
+  invitationId,
+  plan = 'signature',
+  isPaid = false,
+  onSelectPlan,
+}) {
+  const planCfg = getPlanConfig(plan);
+  const customAudioAllowed = Boolean(planCfg.customAudio);
   const [tracks, setTracks] = useState(STARTER_MUSIC_TRACKS);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -519,6 +530,26 @@ export default function MusicLibraryStep({ data, onChange, invitationId }) {
       {/* ─── CUSTOM UPLOAD MODE ─── */}
       {activeMode === 'custom' && (
         <div className="space-y-4 rounded-xl border border-stone-200 bg-stone-50 p-5">
+          {!customAudioAllowed ? (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 space-y-3 text-xs text-stone-700">
+              <h3 className="text-sm font-semibold text-[#6B2D2D]">
+                Custom audio upload requires Signature or Luxury
+              </h3>
+              <p className="leading-relaxed text-stone-600">
+                Your draft is currently on the <strong>{planCfg.name} ({planCfg.priceDisplay})</strong> plan, which includes our curated wedding music library. Upgrade your draft to <strong>{planMatrix.signature.name} ({planMatrix.signature.priceDisplay})</strong> or <strong>{planMatrix.luxury.name} ({planMatrix.luxury.priceDisplay})</strong> to upload your own MP3 or audio track.
+              </p>
+              {!isPaid && onSelectPlan && (
+                <button
+                  type="button"
+                  onClick={() => onSelectPlan('signature')}
+                  className="inline-flex items-center gap-1.5 rounded-sm bg-[#0E4D4F] px-3.5 py-2 text-xs font-medium text-white hover:opacity-90"
+                >
+                  Switch draft to Signature ({planMatrix.signature.priceDisplay})
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
           <div>
             <h3 className="text-sm font-semibold text-[#0E4D4F]">Upload Your Own Wedding Music</h3>
             <p className="mt-1 text-xs text-stone-500">
@@ -640,6 +671,8 @@ export default function MusicLibraryStep({ data, onChange, invitationId }) {
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{uploadError}</span>
             </div>
+          )}
+            </>
           )}
         </div>
       )}

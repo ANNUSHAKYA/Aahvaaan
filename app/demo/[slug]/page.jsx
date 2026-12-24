@@ -13,7 +13,7 @@ export async function generateMetadata({ params }) {
   const ogImageUrl = `${siteUrl}/demo/${canonical}/opengraph-image`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     robots: { index: true, follow: true },
     alternates: { canonical: `/demo/${canonical}` },

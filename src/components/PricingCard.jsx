@@ -14,7 +14,7 @@ export default function PricingCard({ plan, featured = false }) {
   }, []);
 
   const href = rememberedTpl
-    ? `/buy/${rememberedTpl}?plan=${plan.id}`
+    ? `/dashboard?create=1&template=${rememberedTpl}&plan=${plan.id}`
     : `/templates?plan=${plan.id}`;
   return (
     <motion.div
@@ -78,8 +78,11 @@ export default function PricingCard({ plan, featured = false }) {
               : 'bg-wine text-white hover:bg-wine-light'
           }`}
         >
-          {plan.ctaText || `Choose ${plan.name}`}
+          {plan.ctaText || 'Start free draft'}
         </Link>
+        <p className={`mt-2 text-center text-[11px] ${featured ? 'text-white/70' : 'text-charcoal/60'}`}>
+          No payment needed to try
+        </p>
       </div>
     </motion.div>
   );

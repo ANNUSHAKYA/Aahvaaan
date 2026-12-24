@@ -33,7 +33,7 @@ const InteractiveDiyaHook = dynamic(
 );
 import templates from '../data/templates';
 import { checkRateLimit, recordRateLimitAction } from '../utils/rateLimiter';
-import siteConfig, { buildPlanComparisonRows } from '../../lib/siteConfig';
+import siteConfig, { buildPlanComparisonRows, buildHomeFaqs } from '../../lib/siteConfig';
 import { getRememberedTemplate, trackEvent } from '@/lib/analytics/track';
 
 // ─── FAQ Accordion Item (Always in DOM for SEO / Crawlers, Toggled via CSS) ───
@@ -75,16 +75,22 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
   const [rememberedTemplate, setRememberedTemplate] = useState(null);
   const [heroVideoFailed, setHeroVideoFailed] = useState(false);
 
+  const hasHeroVideoFiles = Boolean(heroMedia?.hasMp4 && heroMedia?.hasWebm);
+  const hasHeroVideo = Boolean(hasHeroVideoFiles && !heroVideoFailed);
+  const planComparisonRows = buildPlanComparisonRows(siteConfig.features);
+
   useEffect(() => {
     setRememberedTemplate(getRememberedTemplate());
-  }, []);
-
-  const hasHeroVideo = Boolean((heroMedia?.hasMp4 || heroMedia?.hasWebm) && !heroVideoFailed);
-  const planComparisonRows = buildPlanComparisonRows(siteConfig.features);
+    if (process.env.NODE_ENV === 'development' && !hasHeroVideoFiles) {
+      console.warn(
+        '[HeroVideo] Missing /public/hero-demo.mp4 or /public/hero-demo.webm — rendering fallback poster image.'
+      );
+    }
+  }, [hasHeroVideoFiles]);
 
   function getPlanHref(planId) {
     return rememberedTemplate
-      ? `/buy/${rememberedTemplate}?plan=${planId}`
+      ? `/dashboard?create=1&template=${rememberedTemplate}&plan=${planId}`
       : `/templates?plan=${planId}`;
   }
 
@@ -125,58 +131,7 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
     }
   };
 
-  const faqs = [
-    {
-      q: 'Can I change details after I publish?',
-      a: `Yes. Drafts can be edited freely; live updates after publishing depend on your plan: Starter includes ${siteConfig.plans.starter.liveUpdates} update within ${siteConfig.plans.starter.windowMonths} months, Signature includes ${siteConfig.plans.signature.liveUpdates} updates within ${siteConfig.plans.signature.windowMonths} months, and Luxury includes unlimited updates within ${siteConfig.plans.luxury.windowMonths} months.`,
-    },
-    {
-      q: "What's included in an order?",
-      a: `Every plan includes your chosen design, an open link, maps, calendar and music. Named links and live updates depend on the plan: Starter ${siteConfig.plans.starter.namedLinks} link and ${siteConfig.plans.starter.liveUpdates} update, Signature ${siteConfig.plans.signature.namedLinks} links and ${siteConfig.plans.signature.liveUpdates} updates, Luxury ${siteConfig.plans.luxury.namedLinks} links and unlimited updates.`,
-    },
-    {
-      q: "What's the difference between an open link and a named link?",
-      a: 'An open link is the same for everyone; a named link greets one household by name.',
-    },
-    {
-      q: 'Do guests need to install or sign up for anything?',
-      a: 'No, it opens in the phone browser from WhatsApp.',
-    },
-    {
-      q: 'How do guests reply?',
-      a: siteConfig.features.rsvpInbox
-        ? 'Guests open your invitation link, choose Yes or No, select their party size and optional event or meal preferences, and add a short note. Replies appear immediately in your Aahvaaan RSVP dashboard, and named-link guests can update their reply anytime.'
-        : 'Coming soon — RSVP replies in your dashboard. Guests can confirm their presence directly via your WhatsApp contact button in the meantime.',
-    },
-    {
-      q: 'Can I add more named links later?',
-      a: 'Yes. You can purchase additional named link packs anytime from your invitation editor or message us on WhatsApp.',
-    },
-    {
-      q: 'What happens after 9 months?',
-      a: `Editing locks after your plan's edit window (${siteConfig.plans.starter.windowMonths} months for Starter, ${siteConfig.plans.signature.windowMonths} months for Signature and Luxury). The invitation itself stays viewable.`,
-    },
-    {
-      q: 'How do I pay and when is the invitation ready?',
-      a: `Pay online with UPI, card or QR. After payment you can fill in your details and publish right away. Luxury customers also get WhatsApp setup help ${siteConfig.support.replyTime}.`,
-    },
-    {
-      q: 'How is this different from a PDF or video invite?',
-      a: 'A static file cannot play background shehnai, guide your guests with Google Maps navigation, or let you update venue changes after sending. Aahvaaan gives your guests an interactive celebration web page that you can update whenever plans shift.',
-    },
-    {
-      q: 'Can I change the music or photos?',
-      a: 'Yes. You can select from curated wedding melodies or upload your own audio, and upload or update photos whenever needed during your edit window.',
-    },
-    {
-      q: 'Can the invitation show Hindi text?',
-      a: 'Yes. Guests can toggle between English and Hindi (Devanagari script) for couple names, shlokas, family notes, ceremonies, and venue names.',
-    },
-    {
-      q: 'How do I reach you if I need help?',
-      a: `Use the WhatsApp chat button on the page or email ${siteConfig.email}. We typically reply ${siteConfig.support.replyTime}.`,
-    },
-  ];
+  const faqs = buildHomeFaqs(siteConfig.email, siteConfig.features);
 
   // Schema.org FAQPage JSON-LD
   const faqSchema = {
@@ -194,11 +149,6 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
 
   return (
     <div className="bg-ivory min-h-screen font-body overflow-x-hidden">
-      <SEO
-        title="Aahvaaan | Digital invitations, made for Indian weddings"
-        description="Let the celebration begin the moment they open the link. Interactive wedding invitations made for WhatsApp sharing."
-      />
-
       {/* Structured Data: FAQPage JSON-LD */}
       <script
         type="application/ld+json"
@@ -1007,7 +957,7 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
 
         {/* GST & Plan Comparison Table */}
         <p className="mt-6 text-center font-body text-xs sm:text-sm text-charcoal/70 font-medium">
-          {siteConfig.gstNote}
+          No payment needed to try — preview with your details and pay only when you publish. {siteConfig.gstNote}
         </p>
 
         <div className="mt-10 max-w-5xl mx-auto overflow-x-auto rounded-3xl border border-champagne/80 bg-white shadow-xs">

@@ -2,29 +2,36 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Home from '../src/views/Home';
 import RootLayoutShell from './shell';
+import { getHomeSeoMeta } from '../lib/siteConfig';
 
 const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
+const homeMeta = getHomeSeoMeta();
 
 export const metadata = {
-  title: 'Aahvaaan by Vow & Vision – Luxury Digital Wedding Invitations',
-  description:
-    'Interactive Indian wedding invitations with a diya reveal, named guest links, maps and music, shared in one WhatsApp-ready link.',
+  title: {
+    absolute: homeMeta.title,
+  },
+  description: homeMeta.description,
   alternates: {
     canonical: '/',
   },
   openGraph: {
+    title: homeMeta.title,
+    description: homeMeta.description,
     url: siteOrigin,
     images: [
       {
         url: `${siteOrigin}/opengraph-image`,
         width: 1200,
         height: 630,
-        alt: 'Aahvaaan by Vow & Vision – Luxury Digital Wedding Invitations',
+        alt: homeMeta.title,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
+    title: homeMeta.title,
+    description: homeMeta.description,
     images: [`${siteOrigin}/opengraph-image`],
   },
 };

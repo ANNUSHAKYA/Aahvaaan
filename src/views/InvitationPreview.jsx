@@ -11,9 +11,10 @@ import {
 import supabase, { isSupabaseConfigured } from '../lib/supabase';
 import templates, { getTemplateById } from '../data/templates';
 import TemplateRenderer from '../components/invitation/TemplateRenderer';
-import siteConfig from '../../lib/siteConfig';
+import siteConfig, { buildPlanFeatureList } from '../../lib/siteConfig';
 import { TEMPLATES } from '@/lib/templates';
 import { rememberSelectedTemplate, trackEvent } from '@/lib/analytics/track';
+import { useAuth } from '../context/AuthContext';
 
 const GULBAHAAR_CHAPTERS = [
   ['Palace Doors', 'Tap to Open', 'gb-cover'],
@@ -58,6 +59,7 @@ export default function InvitationPreview() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const liveStageRef = useRef(null);
   const previewRef = useRef(null);
 
@@ -66,6 +68,10 @@ export default function InvitationPreview() {
   const [selectedPlan, setSelectedPlan] = useState(
     siteConfig.plans[initialPlanParam] ? initialPlanParam : 'signature'
   );
+
+  const draftTarget = `/dashboard?create=1&template=${template.id}&plan=${selectedPlan}`;
+  const startDraftHref = user ? draftTarget : `/login?next=${encodeURIComponent(draftTarget)}`;
+  const selectedPlanFeatures = buildPlanFeatureList(selectedPlan, siteConfig.features);
 
   useEffect(() => {
     rememberSelectedTemplate(template.id);
@@ -186,14 +192,15 @@ export default function InvitationPreview() {
             </span>
           </div>
 
-          {/* Right: Try Editing CTA */}
+          {/* Right: Start Free Draft CTA */}
           <div className="flex items-center gap-3">
             <Link
-              to={`/dashboard?create=1&template=${template.id}`}
+              to={startDraftHref}
+              onClick={() => trackEvent('plan_clicked', { plan: selectedPlan, template: template.id })}
               className="px-4 py-1.5 rounded-full border border-[#B69A70]/40 text-[#512D38] bg-white hover:bg-[#FAF7F2] text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-all"
             >
               <Edit3 size={13} className="text-[#B69A70]" />
-              <span>Use this design</span>
+              <span>Start free draft</span>
             </Link>
           </div>
         </div>
@@ -322,14 +329,16 @@ export default function InvitationPreview() {
                           <li>• {pl.namedLinks} named {pl.namedLinks === 1 ? 'link' : 'links'}</li>
                           <li>• {pl.liveUpdates === 'unlimited' ? 'Unlimited' : pl.liveUpdates} live {pl.liveUpdates === 1 ? 'update' : 'updates'}</li>
                           <li>• {pl.windowMonths}-month edit window</li>
+                          <li>• {pl.customAudio ? 'Custom audio upload' : 'Curated music'}</li>
+                          <li>• {pl.supportLabel}</li>
                         </ul>
                       </button>
                     );
                   })}
                 </div>
-                <p className="text-[11px] text-charcoal/65">{siteConfig.gstNote}</p>
+                <p className="text-[11px] text-charcoal/65">{siteConfig.gstNote} No payment needed to try — pay only when you publish.</p>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-champagne/50 text-xs sm:text-[13px] text-charcoal/85">
-                  {siteConfig.pricing[selectedPlan].features.map((feat, i) => (
+                  {selectedPlanFeatures.map((feat, i) => (
                     <li key={i} className="flex items-start gap-2">
                       <Check size={14} className="mt-0.5 shrink-0 text-[#0E4D4F]" />
                       <span>{feat}</span>
@@ -339,34 +348,46 @@ export default function InvitationPreview() {
               </div>
 
               {/* Primary CTAs */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  to={`/buy/${template.id}?plan=${selectedPlan}`}
-                  onClick={() => trackEvent('plan_clicked', { plan: selectedPlan, template: template.id })}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#512D38] via-[#6B3D4A] to-[#8C3A50] px-7 py-3 text-xs sm:text-sm font-semibold text-[#FAF7F2] shadow-lg transition hover:brightness-110 border border-[#B69A70]/50"
-                >
-                  <Edit3 size={15} className="text-[#E3D3AE]" />
-                  <span>
-                    Use this design · {siteConfig.plans[selectedPlan].name} ({siteConfig.plans[selectedPlan].priceDisplay})
-                  </span>
-                </Link>
+              <div className="space-y-2 pt-1">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link
+                    to={startDraftHref}
+                    onClick={() => trackEvent('plan_clicked', { plan: selectedPlan, template: template.id })}
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#512D38] via-[#6B3D4A] to-[#8C3A50] px-7 py-3 text-xs sm:text-sm font-semibold text-[#FAF7F2] shadow-lg transition hover:brightness-110 border border-[#B69A70]/50"
+                  >
+                    <Edit3 size={15} className="text-[#E3D3AE]" />
+                    <span>
+                      Start free draft · {siteConfig.plans[selectedPlan].name} ({siteConfig.plans[selectedPlan].priceDisplay})
+                    </span>
+                  </Link>
 
-                <Link
-                  to={`/demo/${template.id}`}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#0E4D4F] px-6 py-3 text-xs sm:text-sm font-semibold text-[#FAF7F2] shadow-lg transition hover:bg-[#093839]"
-                >
-                  <Play size={15} className="text-[#E3D3AE] fill-current" />
-                  <span>Open live demo</span>
-                </Link>
+                  <Link
+                    to="/#pricing"
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-[#512D38]/30 bg-white px-6 py-3 text-xs sm:text-sm font-semibold text-[#512D38] transition hover:bg-[#FAF7F2]"
+                  >
+                    <span>Compare plans</span>
+                  </Link>
 
-                <button
-                  type="button"
-                  onClick={() => scrollToLiveSection('live-invite-stage')}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-champagne bg-white px-5 py-3 text-xs font-semibold text-wine transition hover:bg-ivory cursor-pointer"
-                >
-                  <Eye size={14} className="text-gold" />
-                  <span>Test with your names</span>
-                </button>
+                  <Link
+                    to={`/demo/${template.id}`}
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#0E4D4F] px-6 py-3 text-xs sm:text-sm font-semibold text-[#FAF7F2] shadow-lg transition hover:bg-[#093839]"
+                  >
+                    <Play size={15} className="text-[#E3D3AE] fill-current" />
+                    <span>Open live demo</span>
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={() => scrollToLiveSection('live-invite-stage')}
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-champagne bg-white px-5 py-3 text-xs font-semibold text-wine transition hover:bg-ivory cursor-pointer"
+                  >
+                    <Eye size={14} className="text-gold" />
+                    <span>Test with your names</span>
+                  </button>
+                </div>
+                <p className="text-xs text-charcoal/65">
+                  No payment needed to try — edit details, preview your invite, and pay only when you publish.
+                </p>
               </div>
             </div>
           </div>
@@ -556,17 +577,16 @@ export default function InvitationPreview() {
         </div>
       </div>
 
-      {/* Floating Bottom Right Action: Buy This Template Button */}
+      {/* Floating Bottom Right Action: Start free draft Button */}
       <div className="fixed bottom-6 right-6 z-40 pointer-events-none">
-        {/* Buy This Template Trigger Button */}
-        <button
-          type="button"
-          onClick={() => setShowBuyModal(true)}
+        <Link
+          to={startDraftHref}
+          onClick={() => trackEvent('plan_clicked', { plan: selectedPlan, template: template.id })}
           className="pointer-events-auto px-7 py-3.5 rounded-full bg-gradient-to-r from-[#512D38] via-[#6B3D4A] to-[#8C3A50] hover:from-[#3E212A] hover:to-[#732F42] text-[#FAF7F2] font-body font-semibold text-xs sm:text-sm shadow-2xl hover:scale-105 active:scale-95 flex items-center gap-2 border border-[#B69A70]/50 transition-all cursor-pointer"
         >
-          <ShoppingBag size={15} className="text-[#B69A70]" />
-          <span>Buy this template</span>
-        </button>
+          <Edit3 size={15} className="text-[#B69A70]" />
+          <span>Start free draft</span>
+        </Link>
       </div>
 
       {/* ─── EXACT MODAL FROM SCREENSHOT 1 ─── */}

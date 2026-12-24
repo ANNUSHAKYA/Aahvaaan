@@ -124,8 +124,8 @@ export default function Contact() {
   return (
     <div className="pt-20">
       <SEO
-        title="Contact Us & Book Your Invitation | Aahvaaan"
-        description="Get in touch with Aahvaaan by Vow & Vision. Book your bespoke digital wedding invitation, discuss custom requirements, or chat on WhatsApp."
+        title="Contact Us | Aahvaaan"
+        description="Get in touch with Aahvaaan by Vow & Vision. Discuss custom requirements, copyright takedown requests, or chat on WhatsApp."
         url="https://www.aahvaaan.com/contact"
       />
       {/* Header */}
@@ -379,9 +379,9 @@ export default function Contact() {
               </div>
 
               <div className="bg-champagne/30 rounded-xl p-6 border border-champagne/50">
-                <h3 className="font-heading text-lg font-bold text-wine mb-2">Dedicated Turnaround</h3>
+                <h3 className="font-heading text-lg font-bold text-wine mb-2">Free Draft &amp; Support</h3>
                 <p className="font-body text-xs text-charcoal/70 leading-relaxed">
-                  We typically deliver the first personalised preview link within <strong className="text-wine">24 to 48 hours</strong> after receiving your wedding details.
+                  Create a free draft and preview it live right away — no payment needed to try. Starter support replies within 48 hours, Signature within 24 hours, and Luxury includes a 1-on-1 WhatsApp setup call.
                 </p>
               </div>
 
@@ -390,19 +390,19 @@ export default function Contact() {
                 <ol className="space-y-2.5 font-body text-xs text-charcoal/70">
                   <li className="flex gap-2">
                     <span className="text-gold font-bold">1.</span>
-                    Select your template & package
+                    Pick a design &amp; start your free draft
                   </li>
                   <li className="flex gap-2">
                     <span className="text-gold font-bold">2.</span>
-                    Send details over WhatsApp
+                    Add couple names, events, photos &amp; music
                   </li>
                   <li className="flex gap-2">
                     <span className="text-gold font-bold">3.</span>
-                    Review your live private preview link
+                    Preview live in English &amp; Hindi
                   </li>
                   <li className="flex gap-2">
                     <span className="text-gold font-bold">4.</span>
-                    Finalise and share with guests worldwide
+                    Pay when you publish &amp; share on WhatsApp
                   </li>
                 </ol>
               </div>

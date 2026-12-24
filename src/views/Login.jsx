@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Link, useNavigate, useLocation } from '../lib/router-compat';
+import { Link, useNavigate, useLocation, useSearchParams } from '../lib/router-compat';
 import { motion } from 'framer-motion';
 import { AlertCircle, Eye, EyeOff, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -11,7 +11,17 @@ export default function Login() {
   const { signIn, signInWithGoogle, signInWithOtp } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from?.pathname || '/dashboard';
+  const [searchParams] = useSearchParams();
+  const rawNext =
+    searchParams?.get('next') ||
+    searchParams?.get('from') ||
+    location.state?.from?.pathname ||
+    '/dashboard';
+  const from = rawNext.startsWith('/') ? rawNext : '/dashboard';
+  const signupHref =
+    rawNext && rawNext !== '/dashboard'
+      ? `/signup?next=${encodeURIComponent(from)}`
+      : '/signup';
 
   const [authMode, setAuthMode] = useState('password'); // 'password' | 'otp'
   const [form, setForm] = useState({ email: '', password: '' });
@@ -28,7 +38,7 @@ export default function Login() {
 
     try {
       if (authMode === 'otp') {
-        await signInWithOtp(form.email.trim());
+        await signInWithOtp(form.email.trim(), from);
         setOtpSent(true);
       } else {
         await signIn({ email: form.email.trim(), password: form.password });
@@ -46,7 +56,7 @@ export default function Login() {
     setError(null);
     setGoogleLoading(true);
     try {
-      await signInWithGoogle();
+      await signInWithGoogle(from);
     } catch (err) {
       console.error('Google OAuth error:', err);
       setError(err.message || 'Google sign-in failed. Please try with email/password.');
@@ -240,7 +250,7 @@ export default function Login() {
           {/* Links Below Button */}
           <div className="mt-5 flex items-center justify-between text-xs font-body">
             <Link
-              to="/signup"
+              to={signupHref}
               className="text-wine hover:text-wine-dark font-medium transition-colors"
             >
               Create an account
