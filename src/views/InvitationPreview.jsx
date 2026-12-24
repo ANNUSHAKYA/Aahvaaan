@@ -16,45 +16,6 @@ import { TEMPLATES } from '@/lib/templates';
 import { rememberSelectedTemplate, trackEvent } from '@/lib/analytics/track';
 import { useAuth } from '../context/AuthContext';
 
-const GULBAHAAR_CHAPTERS = [
-  ['Palace Doors', 'Tap to Open', 'gb-cover'],
-  ['Rose Garden', 'Your Names at Sunset', 'gb-home'],
-  ['Silk Scroll', 'Both Families', 'gb-scroll'],
-  ['The Big Day', 'Rolling Date & Elephants', 'gb-date'],
-  ['Wishing Fountain', 'Toss a Coin', 'gb-fount'],
-  ['Our Story', 'Photos on a Garland', 'gb-wall'],
-  ['Celebrations', 'A Window for Each', 'gb-cers'],
-  ['Seven Lamps', 'Seven Vows', 'gb-lamps'],
-  ['Venue', 'Maps & Travel', 'gb-venue'],
-  ['Flower Swing', 'A Seat Saved for You', 'gb-seat'],
-  ['RSVP', 'Reply for Every Event', 'gb-rsvp'],
-].map(([title, subtitle, anchor], i) => {
-  const num = String(i + 1).padStart(2, '0');
-  return {
-    num,
-    title,
-    subtitle,
-    anchor,
-    thumb: `/templates/gulbahaar/thumb-${num}.webp`,
-    accent: i % 2 ? '#6B0F3C' : '#D11A66',
-  };
-});
-
-const MOR_PANKH_CHAPTERS = [
-  { num: '01', title: 'Cover Screen', subtitle: 'Light the Palace', thumb: '/templates/mor-pankh/palace/thumb-01.webp', accent: '#0E4D4F', anchor: 'section-cover' },
-  { num: '02', title: 'Invitation', subtitle: 'Hindi & English', thumb: '/templates/mor-pankh/palace/thumb-02.webp', accent: '#B69A70', anchor: 'section-invitation' },
-  { num: '03', title: 'Save the Date', subtitle: 'Scratch to Reveal', thumb: '/templates/mor-pankh/palace/thumb-03.webp', accent: '#0E4D4F', anchor: 'section-date' },
-  { num: '04', title: 'Groom & Bride', subtitle: 'Family Portraits', thumb: '/templates/mor-pankh/palace/thumb-04.webp', accent: '#9E2A5B', anchor: 'section-couple' },
-  { num: '05', title: 'Our Story', subtitle: 'Turning Photo Ring', thumb: '/templates/mor-pankh/palace/thumb-05.webp', accent: '#0E4D4F', anchor: 'section-gallery' },
-  { num: '06', title: 'Haldi & Sangeet', subtitle: 'Turmeric & Dhol Scenes', thumb: '/templates/mor-pankh/palace/thumb-06.webp', accent: '#B69A70', anchor: 'section-haldi-sangeet' },
-  { num: '07', title: 'Vivaah & Reception', subtitle: 'Sacred Fire & Fireworks', thumb: '/templates/mor-pankh/palace/thumb-07.webp', accent: '#0E4D4F', anchor: 'section-vivaah-reception' },
-  { num: '08', title: 'Venue & Journey', subtitle: 'Maps, Travel & Stays', thumb: '/templates/mor-pankh/palace/thumb-08.webp', accent: '#B69A70', anchor: 'section-venue' },
-  { num: '09', title: 'Compliments', subtitle: 'Four Family Blocks', thumb: '/templates/mor-pankh/palace/thumb-09.webp', accent: '#0E4D4F', anchor: 'section-compliments' },
-  { num: '10', title: 'Note From Us', subtitle: 'Personal Couple Letter', thumb: '/templates/mor-pankh/palace/thumb-10.webp', accent: '#9E2A5B', anchor: 'section-note' },
-  { num: '11', title: 'RSVP Card', subtitle: 'Per-Event Guest Reply', thumb: '/templates/mor-pankh/palace/thumb-11.webp', accent: '#0E4D4F', anchor: 'section-rsvp' },
-  { num: '12', title: 'Final Greeting', subtitle: 'Release a Lantern', thumb: '/templates/mor-pankh/palace/thumb-12.webp', accent: '#9E2A5B', anchor: 'section-final-greeting' },
-];
-
 export default function InvitationPreview() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
@@ -153,19 +114,6 @@ export default function InvitationPreview() {
       isMounted = false;
     };
   }, [template.id]);
-
-  const isGulbahaar = template.id === 'gulbahaar';
-  const chapters = isGulbahaar ? GULBAHAAR_CHAPTERS : MOR_PANKH_CHAPTERS;
-  const hasThumbs = isGulbahaar || template.id === 'mor-pankh';
-  const openChapter = (anchor) => {
-    if (!isGulbahaar) {
-      scrollToLiveSection(anchor);
-      return;
-    }
-    // The Gulbahaar preview runs in its own frame and scrolls itself.
-    window.dispatchEvent(new CustomEvent('gulbahaar:goto', { detail: anchor }));
-    scrollToLiveSection();
-  };
 
   const basePrice = siteConfig.plans.signature.priceInr;
   const addonCost = guestAddon === '50' ? 499 : guestAddon === '500' ? 999 : 0;
@@ -389,60 +337,6 @@ export default function InvitationPreview() {
                   No payment needed to try — edit details, preview your invite, and pay only when you publish.
                 </p>
               </div>
-            </div>
-          </div>
-
-          {/* Selected Visual Previews of the Sections */}
-          <div className="mt-10 pt-8 border-t border-champagne/60">
-            <div className="flex items-center justify-between gap-4 mb-4">
-              <h2 className="font-heading text-lg sm:text-xl font-bold text-wine">
-                Inside the {chapters.length}-Section Invitation
-              </h2>
-              <span className="text-xs text-charcoal/60">Click any chapter to jump in Live Preview</span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-              {chapters.map((sec) => (
-                <button
-                  key={sec.num}
-                  type="button"
-                  onClick={() => openChapter(sec.anchor)}
-                  className="group overflow-hidden rounded-2xl border border-champagne/70 bg-white text-left transition hover:-translate-y-0.5 hover:border-[#0E4D4F]/60 hover:shadow-md cursor-pointer"
-                >
-                  {hasThumbs && (
-                    <div className="relative aspect-[5/7] w-full overflow-hidden bg-[#082D2E]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={sec.thumb}
-                        alt={`${sec.title} preview`}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-                      />
-                      <span
-                        className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider text-white shadow"
-                        style={{ backgroundColor: sec.accent }}
-                      >
-                        {sec.num}
-                      </span>
-                    </div>
-                  )}
-                  <div className="p-2.5">
-                    {!hasThumbs && (
-                      <span
-                        className="inline-block rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider text-white mb-1.5"
-                        style={{ backgroundColor: sec.accent }}
-                      >
-                        {sec.num}
-                      </span>
-                    )}
-                    <div className="font-heading text-xs sm:text-sm font-bold text-wine group-hover:text-[#0E4D4F] leading-tight">
-                      {sec.title}
-                    </div>
-                    <div className="mt-0.5 text-[11px] text-charcoal/65 leading-snug line-clamp-1">
-                      {sec.subtitle}
-                    </div>
-                  </div>
-                </button>
-              ))}
             </div>
           </div>
         </div>
