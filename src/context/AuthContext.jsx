@@ -132,22 +132,30 @@ export function AuthProvider({ children }) {
     return data;
   };
 
-  // 2. Email + Password Sign In
+  // 2. Email + Password Sign In (rate-limited server endpoint)
   const signIn = async ({ email, password }) => {
     if (!isSupabaseConfigured) {
       throw new Error('Supabase is not configured yet. Please check your .env.');
     }
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'password', email, password }),
     });
-
-    if (error) throw error;
-    if (data?.user) {
-      await fetchProfile(data.user.id);
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(json?.error || 'Login failed. Please try again.');
     }
-    return data;
+
+    const { data: sessionRes } = await supabase.auth.getSession();
+    const currentUser = sessionRes?.session?.user || null;
+    if (currentUser) {
+      setSession(sessionRes.session);
+      setUser(currentUser);
+      await fetchProfile(currentUser.id);
+    }
+    return json;
   };
 
   // 3. Continue with Google OAuth
@@ -172,7 +180,7 @@ export function AuthProvider({ children }) {
     return data;
   };
 
-  // 3b. Sign in with Email OTP / Magic Link
+  // 3b. Sign in with Email OTP / Magic Link (rate-limited server endpoint)
   const signInWithOtp = async (email, next = '/dashboard') => {
     if (!isSupabaseConfigured) {
       throw new Error('Supabase is not configured yet. Please check your .env.');
@@ -183,15 +191,20 @@ export function AuthProvider({ children }) {
       document.cookie = `aahvaaan_auth_next=${encodeURIComponent(safeNext)}; Path=/; Max-Age=600; SameSite=Lax`;
     }
 
-    const { data, error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'otp',
+        email,
         emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`,
-      },
+      }),
     });
-
-    if (error) throw error;
-    return data;
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(json?.error || 'Could not send login link.');
+    }
+    return json?.data || json;
   };
 
   // 4. Request Password Reset Link via Email

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '../../../../../lib/supabase/server';
+import { enforceRateLimit, rateLimitedResponse } from '@/lib/security/rateLimit';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_SIZE_BYTES = 3 * 1024 * 1024; // 3 MB
@@ -14,6 +15,17 @@ export async function POST(
 
   if (authErr || !user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const rl = await enforceRateLimit({
+    req,
+    bucket: 'upload_photos',
+    keySuffix: user.id,
+    maxHits: 30,
+    windowSeconds: 900,
+  });
+  if (!rl.allowed) {
+    return rateLimitedResponse(rl.retryAfterSeconds, 'Upload rate limit reached. Please wait a few minutes.');
   }
 
   const invitationId = params.id;

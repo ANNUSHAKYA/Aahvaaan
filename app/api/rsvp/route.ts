@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient as createSupabaseAdmin } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
+import { enforceRateLimit, rateLimitedResponse } from '@/lib/security/rateLimit';
 
 const RsvpBodySchema = z.object({
   invitation_slug: z.string().min(1).max(64),
@@ -110,6 +111,18 @@ export async function POST(req: NextRequest) {
   // Honeypot check: silently succeed without saving spam
   if (data.website && data.website.trim().length > 0) {
     return NextResponse.json({ ok: true, is_update: false });
+  }
+
+  // Edge/distributed API rate limit before touching invitation RPC
+  const rlApi = await enforceRateLimit({
+    req,
+    bucket: 'rsvp_submit',
+    keySuffix: data.invitation_slug,
+    maxHits: 10,
+    windowSeconds: 900,
+  });
+  if (!rlApi.allowed) {
+    return rateLimitedResponse(rlApi.retryAfterSeconds, 'Too many RSVP submissions. Please try again later.');
   }
 
   const supabase = createClient();

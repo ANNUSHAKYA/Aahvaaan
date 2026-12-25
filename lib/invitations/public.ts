@@ -1,6 +1,18 @@
-import { createClient as createSupabaseAdmin } from '@supabase/supabase-js';
-import { createClient } from '@/lib/supabase/server';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { resolveTemplateSlug } from '@/lib/templates';
+
+function createPublicAnonClient() {
+  const supabaseUrl =
+    process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    'https://nvoynqxwkbtzdlgbjvfl.supabase.co';
+  const supabaseAnonKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im52b3lucXh3a2J0emRsZ2JqdmZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0MzAzMzIsImV4cCI6MjExMTAwNjMzMn0.Y0zB8XKG8fC2_Pb1pdTNXi9-sbOxfcjVuZrmbw6T6VM';
+
+  return createSupabaseClient(supabaseUrl, supabaseAnonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
 
 export interface PublicEvent {
   id?: string;
@@ -170,7 +182,7 @@ async function signPrivatePhotos(photos: unknown): Promise<string[]> {
     return rawList.filter((p) => p.startsWith('http://') || p.startsWith('https://') || p.startsWith('/'));
   }
 
-  const admin = createSupabaseAdmin(supabaseUrl, serviceKey, {
+  const admin = createSupabaseClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
@@ -230,7 +242,7 @@ async function signPrivateMusic(meta: PublicInvitation['music_meta']): Promise<P
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !serviceKey) return meta;
 
-  const admin = createSupabaseAdmin(supabaseUrl, serviceKey, {
+  const admin = createSupabaseClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const { data } = await admin.storage
@@ -245,7 +257,7 @@ async function signPrivateMusic(meta: PublicInvitation['music_meta']): Promise<P
 export async function fetchPublicInvitation(slug: string): Promise<PublicInvitation | null> {
   if (!slug) return null;
 
-  const supabase = createClient();
+  const supabase = createPublicAnonClient();
   const { data, error } = await supabase.rpc('get_public_invitation', {
     p_slug: slug,
   });
@@ -280,7 +292,7 @@ export async function fetchPublicInvitation(slug: string): Promise<PublicInvitat
 export async function fetchPublicGuestInvitation(guestSlug: string): Promise<PublicInvitation | null> {
   if (!guestSlug) return null;
 
-  const supabase = createClient();
+  const supabase = createPublicAnonClient();
   const { data, error } = await supabase.rpc('get_public_guest', {
     p_guest_slug: guestSlug,
   });

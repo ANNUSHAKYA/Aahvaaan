@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { ALLOWED_AUDIO_TYPES, MAX_AUDIO_SIZE_BYTES } from '@/lib/music/constants';
 import { getPlanConfig } from '@/lib/siteConfig';
+import { enforceRateLimit, rateLimitedResponse } from '@/lib/security/rateLimit';
 
 export async function POST(
   req: NextRequest,
@@ -11,6 +12,17 @@ export async function POST(
   const { data: { user }, error: authErr } = await supabase.auth.getUser();
   if (authErr || !user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const rl = await enforceRateLimit({
+    req,
+    bucket: 'upload_music',
+    keySuffix: user.id,
+    maxHits: 15,
+    windowSeconds: 900,
+  });
+  if (!rl.allowed) {
+    return rateLimitedResponse(rl.retryAfterSeconds, 'Audio upload limit reached. Please wait a few minutes.');
   }
 
   const invitationId = params.id;
@@ -129,6 +141,17 @@ export async function DELETE(
   const { data: { user }, error: authErr } = await supabase.auth.getUser();
   if (authErr || !user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const rl = await enforceRateLimit({
+    req,
+    bucket: 'upload_music',
+    keySuffix: user.id,
+    maxHits: 15,
+    windowSeconds: 900,
+  });
+  if (!rl.allowed) {
+    return rateLimitedResponse(rl.retryAfterSeconds, 'Audio upload limit reached. Please wait a few minutes.');
   }
 
   const { path } = await req.json().catch(() => ({}));

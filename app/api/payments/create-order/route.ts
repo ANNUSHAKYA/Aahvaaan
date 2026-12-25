@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import siteConfig, { getPlanConfig, type PlanId } from '@/lib/siteConfig';
 import { resolveTemplateSlug } from '@/lib/templates';
 import { fulfillPaidOrder } from '@/lib/payments/addons';
+import { enforceRateLimit, rateLimitedResponse } from '@/lib/security/rateLimit';
 
 const CreateOrderSchema = z.object({
   invitationId: z.string().uuid().optional(),
@@ -34,6 +35,17 @@ export async function POST(req: NextRequest) {
   } = await supabase.auth.getUser();
   if (authErr || !user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const rl = await enforceRateLimit({
+    req,
+    bucket: 'create_order',
+    keySuffix: user.id,
+    maxHits: 10,
+    windowSeconds: 900,
+  });
+  if (!rl.allowed) {
+    return rateLimitedResponse(rl.retryAfterSeconds, 'Too many checkout attempts. Please wait a few minutes and try again.');
   }
 
   const body = await req.json().catch(() => null);

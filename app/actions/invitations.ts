@@ -270,6 +270,41 @@ export async function saveDraft(invitationId: string, rawData: unknown) {
   return { ok: true };
 }
 
+async function revalidatePublicInvitationPaths(
+  supabase: ReturnType<typeof createClient>,
+  invitationId: string,
+  slug?: string | null
+) {
+  let invSlug = slug || null;
+  if (!invSlug) {
+    const { data: invRow } = await supabase
+      .from('invitations')
+      .select('slug')
+      .eq('id', invitationId)
+      .maybeSingle();
+    invSlug = invRow?.slug || null;
+  }
+
+  if (invSlug) {
+    revalidatePath(`/i/${invSlug}`);
+    revalidatePath(`/i/${invSlug}/opengraph-image`);
+  }
+
+  const { data: guestRows } = await supabase
+    .from('guests')
+    .select('slug')
+    .eq('invitation_id', invitationId);
+
+  if (Array.isArray(guestRows)) {
+    for (const g of guestRows) {
+      if (g?.slug) {
+        revalidatePath(`/n/${g.slug}`);
+        revalidatePath(`/n/${g.slug}/opengraph-image`);
+      }
+    }
+  }
+}
+
 /**
  * Publish an invitation: copy draft → invitation, set status and timestamps.
  * Blocked behind PAYMENTS_ENABLED env flag (stub: false = allow in test mode).
@@ -280,7 +315,7 @@ export async function publishInvitation(invitationId: string, chosenPlanId?: Pla
   // Check ownership
   const { data: inv, error: fetchErr } = await supabase
     .from('invitations')
-    .select('id, owner_id, status, plan, live_updates_used, edit_window_ends_at')
+    .select('id, slug, owner_id, status, plan, live_updates_used, edit_window_ends_at')
     .eq('id', invitationId)
     .eq('owner_id', user.id)
     .single();
@@ -352,6 +387,7 @@ export async function publishInvitation(invitationId: string, chosenPlanId?: Pla
 
   revalidatePath('/dashboard');
   revalidatePath(`/dashboard/invitations/${invitationId}/edit`);
+  await revalidatePublicInvitationPaths(supabase, invitationId, inv.slug);
   return { ok: true };
 }
 
@@ -363,7 +399,7 @@ export async function updateLive(invitationId: string) {
 
   const { data: inv, error: fetchErr } = await supabase
     .from('invitations')
-    .select('id, owner_id, status, plan, live_updates_used, extra_live_updates, editing_locked, edit_window_ends_at')
+    .select('id, slug, owner_id, status, plan, live_updates_used, extra_live_updates, editing_locked, edit_window_ends_at')
     .eq('id', invitationId)
     .eq('owner_id', user.id)
     .single();
@@ -420,6 +456,7 @@ export async function updateLive(invitationId: string) {
   if (upErr) return { error: upErr.message };
 
   revalidatePath(`/dashboard/invitations/${invitationId}/edit`);
+  await revalidatePublicInvitationPaths(supabase, invitationId, inv.slug);
   return {
     ok: true,
     updatesRemaining:
@@ -443,6 +480,7 @@ export async function archiveInvitation(invitationId: string) {
 
   revalidatePath('/dashboard');
   revalidatePath(`/dashboard/invitations/${invitationId}/edit`);
+  await revalidatePublicInvitationPaths(supabase, invitationId);
   return { ok: true };
 }
 
