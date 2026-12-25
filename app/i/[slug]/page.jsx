@@ -5,6 +5,10 @@ import { fetchPublicInvitation } from '@/lib/invitations/public';
 
 export const revalidate = 60;
 
+export async function generateStaticParams() {
+  return [];
+}
+
 function formatCityAndDate(weddingDate, venueName, venueAddress) {
   let dateLabel = 'upcoming celebrations';
   if (weddingDate) {
