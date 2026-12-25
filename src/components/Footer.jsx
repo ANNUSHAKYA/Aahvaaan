@@ -71,9 +71,9 @@ export default function Footer() {
 
           {/* Column 1: Explore */}
           <div>
-            <h4 className="text-xs uppercase tracking-widest font-bold text-gold-light mb-4">
+            <h2 className="text-xs uppercase tracking-widest font-bold text-gold-light mb-4">
               EXPLORE
-            </h4>
+            </h2>
             <ul className="space-y-2.5 text-xs text-white/70">
               <li>
                 <Link to="/templates" className="hover:text-gold transition-colors">
@@ -81,33 +81,43 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <a href="/#features" className="hover:text-gold transition-colors">
-                  Features
-                </a>
+                <Link to="/demo" className="hover:text-gold transition-colors">
+                  Live Demo
+                </Link>
               </li>
               <li>
-                <a href="/#send" className="hover:text-gold transition-colors">
-                  Sending
-                </a>
+                <Link to="/how-it-works" className="hover:text-gold transition-colors">
+                  How It Works
+                </Link>
               </li>
               <li>
-                <a href="/#faqs" className="hover:text-gold transition-colors">
+                <Link to="/pricing" className="hover:text-gold transition-colors">
+                  Pricing
+                </Link>
+              </li>
+              <li>
+                <Link to="/blog" className="hover:text-gold transition-colors">
+                  Wedding Guides
+                </Link>
+              </li>
+              <li>
+                <Link to="/faq" className="hover:text-gold transition-colors">
                   FAQs
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
 
           {/* Column 2: Company */}
           <div>
-            <h4 className="text-xs uppercase tracking-widest font-bold text-gold-light mb-4">
+            <h2 className="text-xs uppercase tracking-widest font-bold text-gold-light mb-4">
               COMPANY
-            </h4>
+            </h2>
             <ul className="space-y-2.5 text-xs text-white/70">
               <li>
-                <a href="/#about" className="hover:text-gold transition-colors">
+                <Link to="/about" className="hover:text-gold transition-colors">
                   About us
-                </a>
+                </Link>
               </li>
               <li>
                 <Link to="/contact" className="hover:text-gold transition-colors">
@@ -134,9 +144,9 @@ export default function Footer() {
 
           {/* Column 3: Account (Hide "My invitations" & "Profile & settings" unless logged in) */}
           <div>
-            <h4 className="text-xs uppercase tracking-widest font-bold text-gold-light mb-4">
+            <h2 className="text-xs uppercase tracking-widest font-bold text-gold-light mb-4">
               ACCOUNT
-            </h4>
+            </h2>
             <ul className="space-y-2.5 text-xs text-white/70">
               {user ? (
                 <>

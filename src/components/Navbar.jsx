@@ -134,7 +134,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Links in Center */}
-          <div className="hidden md:flex items-center gap-6 lg:gap-8 text-xs font-semibold font-body text-charcoal/70">
+          <div className="hidden md:flex items-center gap-6 lg:gap-7 text-xs font-semibold font-body text-charcoal/70">
             <Link to="/templates" className="hover:text-wine transition-colors">
               Templates
             </Link>
@@ -152,20 +152,15 @@ export default function Navbar() {
             >
               Sending
             </a>
-            <a
-              href="#faqs"
-              onClick={handleScrollTo('faqs')}
-              className="hover:text-wine transition-colors cursor-pointer"
-            >
+            <Link to="/blog" className="hover:text-wine transition-colors">
+              Guides
+            </Link>
+            <Link to="/faq" className="hover:text-wine transition-colors">
               FAQs
-            </a>
-            <a
-              href="#about"
-              onClick={handleScrollTo('about')}
-              className="hover:text-wine transition-colors cursor-pointer"
-            >
-              About us
-            </a>
+            </Link>
+            <Link to="/about" className="hover:text-wine transition-colors">
+              About
+            </Link>
           </div>
 
           {/* Right Action Button */}
@@ -238,20 +233,27 @@ export default function Navbar() {
                 >
                   Sending
                 </a>
-                <a
-                  href="#faqs"
-                  onClick={handleScrollTo('faqs')}
+                <Link
+                  to="/blog"
+                  onClick={() => setIsOpen(false)}
+                  className="block py-2 px-3 rounded-xl hover:bg-ivory hover:text-wine transition-colors"
+                >
+                  Wedding Guides
+                </Link>
+                <Link
+                  to="/faq"
+                  onClick={() => setIsOpen(false)}
                   className="block py-2 px-3 rounded-xl hover:bg-ivory hover:text-wine transition-colors"
                 >
                   FAQs
-                </a>
-                <a
-                  href="#about"
-                  onClick={handleScrollTo('about')}
+                </Link>
+                <Link
+                  to="/about"
+                  onClick={() => setIsOpen(false)}
                   className="block py-2 px-3 rounded-xl hover:bg-ivory hover:text-wine transition-colors"
                 >
                   About us
-                </a>
+                </Link>
               </div>
 
               <div className="pt-2 border-t border-champagne/60 flex flex-col gap-2">

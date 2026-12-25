@@ -281,9 +281,9 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
                         <p className="text-gold-light text-xs font-heading tracking-[0.2em] uppercase font-medium">
                           || श्री गणेशाय नमः ||
                         </p>
-                        <h3 className="font-heading text-xl sm:text-2xl lg:text-3xl font-bold tracking-wide text-white drop-shadow-lg leading-tight mt-0.5">
+                        <p className="font-heading text-xl sm:text-2xl lg:text-3xl font-bold tracking-wide text-white drop-shadow-lg leading-tight mt-0.5">
                           Ananya &amp; Kabir
-                        </h3>
+                        </p>
                         <p className="text-xs sm:text-sm text-champagne/90 font-light mt-0.5 sm:mt-1">
                           Rajmahal Gardens, Jaipur (sample)
                         </p>
@@ -329,13 +329,16 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
       {/* ════════════════ HOW IT WORKS STRIP (3 Steps - Phase 5 Requirement 4) ════════════════ */}
       <section id="how-it-works" className="py-14 sm:py-16 bg-[#FAF4EE] border-y border-champagne/60 relative scroll-mt-20">
         <div className="container-custom mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
-          <div className="text-center mb-10">
+          <div className="text-center mb-10 max-w-3xl mx-auto">
             <span className="text-[11px] uppercase font-bold tracking-[0.25em] text-gold block mb-1">
               Simple 3-Step Process
             </span>
-            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-wine tracking-tight">
+            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-wine tracking-tight mb-3">
               How it works
             </h2>
+            <p className="font-body text-[15px] sm:text-base text-charcoal/80 leading-relaxed">
+              Aahvaaan (by {siteConfig.businessName}) creates interactive digital wedding invitations inspired by Indian traditions and modern multi-function celebrations. Explore thoughtfully designed themes, personalise couple details, English &amp; Hindi text, events, music, Google Maps links, and guest RSVPs, then share one mobile-ready link on WhatsApp.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 relative">
@@ -518,9 +521,9 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
                   <MapPin size={22} className="text-[#512D38] stroke-[2.2]" />
                 </div>
               </div>
-              <h4 className="font-heading text-lg sm:text-xl font-bold text-wine mb-2">
+              <h3 className="font-heading text-lg sm:text-xl font-bold text-wine mb-2">
                 One-tap Maps
-              </h4>
+              </h3>
               <p className="font-body text-[14px] sm:text-[15px] text-charcoal/75 leading-relaxed">
                 The venue opens straight in the guest's maps app.
               </p>
@@ -538,9 +541,9 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
                   <Users size={22} className="text-[#512D38] stroke-[2.2]" />
                 </div>
               </div>
-              <h4 className="font-heading text-lg sm:text-xl font-bold text-wine mb-2">
+              <h3 className="font-heading text-lg sm:text-xl font-bold text-wine mb-2">
                 RSVP inbox
-              </h4>
+              </h3>
               <p className="font-body text-[14px] sm:text-[15px] text-charcoal/75 leading-relaxed">
                 Replies land in one dashboard.
               </p>
@@ -558,9 +561,9 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
                   <Calendar size={22} className="text-[#512D38] stroke-[2.2]" />
                 </div>
               </div>
-              <h4 className="font-heading text-lg sm:text-xl font-bold text-wine mb-2">
+              <h3 className="font-heading text-lg sm:text-xl font-bold text-wine mb-2">
                 Save the date
-              </h4>
+              </h3>
               <p className="font-body text-[14px] sm:text-[15px] text-charcoal/75 leading-relaxed">
                 One tap puts the wedding on any phone calendar.
               </p>
@@ -578,9 +581,9 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
                   <Edit3 size={22} className="text-[#512D38] stroke-[2.2]" />
                 </div>
               </div>
-              <h4 className="font-heading text-lg sm:text-xl font-bold text-wine mb-2">
+              <h3 className="font-heading text-lg sm:text-xl font-bold text-wine mb-2">
                 Edit after sharing
-              </h4>
+              </h3>
               <p className="font-body text-[14px] sm:text-[15px] text-charcoal/75 leading-relaxed">
                 Update details without resending the link.
               </p>
@@ -598,9 +601,9 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
                   <Flame size={22} className="text-[#512D38] stroke-[2.2]" />
                 </div>
               </div>
-              <h4 className="font-heading text-lg sm:text-xl font-bold text-wine mb-2">
+              <h3 className="font-heading text-lg sm:text-xl font-bold text-wine mb-2">
                 Diya reveal &amp; music
-              </h4>
+              </h3>
               <p className="font-body text-[14px] sm:text-[15px] text-charcoal/75 leading-relaxed">
                 A tap-to-light diya reveals the date, with wedding music.
               </p>
@@ -613,9 +616,9 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
                   <Mail size={22} className="text-[#512D38] stroke-[2.2]" />
                 </div>
               </div>
-              <h4 className="font-heading text-lg sm:text-xl font-bold text-wine mb-2">
+              <h3 className="font-heading text-lg sm:text-xl font-bold text-wine mb-2">
                 Named envelopes
-              </h4>
+              </h3>
               <p className="font-body text-[14px] sm:text-[15px] text-charcoal/75 leading-relaxed">
                 Each family opens an envelope with their own name on it.
               </p>
@@ -997,10 +1000,20 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
 
       {/* ════════════════ 6. FAQS SECTION (Always in DOM for SEO) ════════════════ */}
       <section id="faqs" className="py-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto scroll-mt-20">
-        <div className="text-center mb-12">
+        <div className="text-center mb-10">
           <h2 className="inline-block px-8 py-2.5 rounded-full bg-wine/10 text-wine font-heading text-2xl sm:text-3xl font-bold">
             Frequently Asked Questions
           </h2>
+        </div>
+
+        {/* Direct-Answer Definition for AEO / Guests */}
+        <div className="mb-6 rounded-2xl border border-champagne/80 bg-white p-5 sm:p-6 shadow-xs">
+          <h3 className="font-heading text-lg sm:text-xl font-bold text-wine mb-1.5">
+            What is a digital wedding invitation?
+          </h3>
+          <p className="font-body text-[15px] sm:text-base text-charcoal/80 leading-relaxed">
+            A digital wedding invitation is an online invitation that couples can share with guests through messaging apps like WhatsApp, email, or a direct link. On Aahvaaan, your invite includes ceremony schedules, Google Maps venue directions, wedding music, photo galleries, bilingual English and Hindi switching, named family envelopes, and real-time RSVP tracking.
+          </p>
         </div>
 
         <div className="space-y-3">
@@ -1014,6 +1027,16 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
               onToggle={() => setOpenFaqIndex(openFaqIndex === index ? -1 : index)}
             />
           ))}
+        </div>
+
+        <div className="mt-8 text-center flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm font-semibold">
+          <Link to="/faq" className="text-wine hover:text-gold underline underline-offset-4 transition-colors">
+            View full FAQ &amp; answers
+          </Link>
+          <span className="text-champagne">•</span>
+          <Link to="/blog" className="text-wine hover:text-gold underline underline-offset-4 transition-colors">
+            Read Indian wedding invitation guides
+          </Link>
         </div>
       </section>
 
@@ -1066,6 +1089,10 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
                   <Mail size={14} className="text-gold" />
                   <span>Shared via WhatsApp</span>
                 </div>
+                <span>•</span>
+                <Link to="/about" className="underline underline-offset-4 hover:text-white transition-colors font-semibold">
+                  More about Aahvaaan
+                </Link>
               </div>
             </div>
           </div>

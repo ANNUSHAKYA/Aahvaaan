@@ -2,6 +2,7 @@ import InvitationPreview from '../../../src/views/InvitationPreview';
 import RootLayoutShell from '../../shell';
 import templates from '../../../src/data/templates';
 import siteConfig, { getTemplateSeoMeta } from '../../../lib/siteConfig';
+import { buildBreadcrumbSchema } from '../../../lib/seo';
 
 export async function generateMetadata({ params }) {
   const tmpl =
@@ -70,11 +71,21 @@ export default function TemplatePreviewPage({ params }) {
     },
   };
 
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Templates', path: '/templates' },
+    { name: tmpl.name, path: `/templates/${tmpl.id}` },
+  ]);
+
   return (
     <RootLayoutShell>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
       <InvitationPreview />
     </RootLayoutShell>

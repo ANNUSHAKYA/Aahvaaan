@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { Link } from '../lib/router-compat';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -59,6 +61,7 @@ export default function Pricing() {
       <section className="section-padding bg-champagne/30">
         <div className="container-custom mx-auto">
           <SectionHeading
+            as="h1"
             subtitle="Transparent Pricing"
             title="Choose Your Perfect Package"
             description="Every package includes an interactive, mobile-friendly digital wedding invitation crafted with authentic heritage motifs. Clear one-time prices with no hidden charges."

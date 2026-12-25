@@ -132,6 +132,7 @@ export default function Contact() {
       <section className="section-padding bg-champagne/30 pb-8">
         <div className="container-custom mx-auto">
           <SectionHeading
+            as="h1"
             subtitle="Let's Connect"
             title="Create Your Dream Invitation"
             description="Have questions or bespoke wedding invitation requirements? Reach out directly and our design team will guide you every step of the way."

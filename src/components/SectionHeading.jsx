@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion';
 
-export default function SectionHeading({ subtitle, title, description, light = false, align = 'center' }) {
+export default function SectionHeading({ subtitle, title, description, light = false, align = 'center', as = 'h2' }) {
   const alignClass = align === 'left' ? 'text-left' : 'text-center';
+  const HeadingTag = as === 'h1' ? 'h1' : 'h2';
 
   return (
     <motion.div
@@ -16,9 +17,9 @@ export default function SectionHeading({ subtitle, title, description, light = f
           {subtitle}
         </span>
       )}
-      <h2 className={`heading-lg ${light ? 'text-white' : ''} mb-4`}>
+      <HeadingTag className={`heading-lg ${light ? 'text-white' : ''} mb-4`}>
         {title}
-      </h2>
+      </HeadingTag>
       {align === 'center' && <div className={`gold-divider mb-4 ${light ? 'bg-gold-light' : ''}`} />}
       {description && (
         <p className={`font-body text-base max-w-2xl ${align === 'center' ? 'mx-auto' : ''} ${light ? 'text-white/70' : 'text-charcoal/70'} leading-relaxed`}>

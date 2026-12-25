@@ -164,20 +164,18 @@ export default function Invitations() {
             </motion.div>
           ))}
 
-          {/* Empty state / Coming soon cards for Floral & Minimal */}
-          {(activeFilter === 'All' || activeFilter === 'Floral' || activeFilter === 'Minimal') && (
+          {/* Empty state / Coming soon card only when filtering for Minimal (since Gulbahaar covers Floral) */}
+          {activeFilter === 'Minimal' && (
             <div className="bg-white/65 rounded-3xl border border-dashed border-champagne p-6 flex flex-col justify-between items-center text-center min-h-[340px]">
               <div className="my-auto space-y-3">
                 <div className="w-14 h-14 rounded-full bg-ivory border border-gold/40 flex items-center justify-center mx-auto text-gold shadow-xs">
                   <Sparkles size={22} />
                 </div>
                 <h3 className="font-heading text-xl font-bold text-charcoal/80">
-                  {activeFilter === 'Minimal' ? 'Minimal Ivory Edition' : 'Gulab Bagh (Floral)'}
+                  Minimal Ivory Edition
                 </h3>
                 <p className="font-body text-xs text-charcoal/65 max-w-xs mx-auto">
-                  {activeFilter === 'Minimal'
-                    ? 'Clean editorial serif layout with subtle gold hairlines for intimate ceremonies.'
-                    : 'Soft blush floras, botanical borders, and daytime garden ceremony aesthetics.'}
+                  Clean editorial serif layout with subtle gold hairlines for intimate ceremonies.
                 </p>
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/15 border border-gold/40 text-wine text-[11px] font-semibold uppercase tracking-wider">
                   <Clock size={12} className="text-gold" />

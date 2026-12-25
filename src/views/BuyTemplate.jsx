@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useParams, useSearchParams, Link, useNavigate } from '../lib/router-compat';

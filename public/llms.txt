@@ -1,0 +1,40 @@
+# Aahvaaan (by Vow & Vision)
+
+> Aahvaaan creates interactive, mobile-first digital wedding invitations crafted specifically for Indian weddings and multi-function celebrations, designed for sharing over WhatsApp.
+
+## Core Platform Details
+- Brand Name: Aahvaaan by Vow & Vision
+- Website: https://www.aahvaaan.com
+- Support Email: hello@aahvaaan.com
+- Instagram: https://instagram.com/aahvaaan.invites
+- Pricing Currency: INR (inclusive of GST)
+
+## Verified Capabilities
+- Interactive opening rituals: Diya reveal and carved wooden palace gate reveal
+- Bilingual content: English and Hindi (`EN | हिं`) toggle across couple names, shlokas, family notes, ceremony headings, and venue names
+- Multi-ceremony support: Haldi, Mehendi, Sangeet, Baraat, Vivaah, and Reception with event-specific scenes, dress codes, venue Google Maps links, and `.ics` Add-to-Calendar downloads (Asia/Kolkata timezone)
+- Sharing modes: Open link for WhatsApp groups plus individual Named Family Links that greet each household on opening
+- Music: Curated wedding music library (and custom rights-confirmed audio upload on Signature and Luxury plans), starting only after guest tap
+- Host dashboard: Free interactive draft editor and preview before payment, real-time RSVP inbox per event, analytics overview, and post-publish live updates within plan limits
+
+## Plans (INR, Inclusive of GST)
+- Starter (₹999): All designs, open link, 1 named family link, 1 live update, 3-month edit window, curated music, RSVP dashboard, email/WhatsApp reply within 48 hours
+- Signature (₹1,749): All designs, open link, 10 named family links, 5 live updates, 9-month edit window, custom audio upload, RSVP dashboard, support within 24 hours
+- Luxury (₹2,999): All designs, open link, 25 named family links, unlimited live updates, 9-month edit window, custom audio upload, 1-on-1 WhatsApp setup call, custom palette & typography guidance
+
+## Templates
+- Mor Pankh: https://www.aahvaaan.com/templates/mor-pankh (Demo: https://www.aahvaaan.com/demo/mor-pankh)
+- Rajwada Sandhya: https://www.aahvaaan.com/templates/rajwada-sandhya (Demo: https://www.aahvaaan.com/demo/rajwada-sandhya)
+- Gulbahaar: https://www.aahvaaan.com/templates/gulbahaar (Demo: https://www.aahvaaan.com/demo/gulbahaar)
+
+## Primary Public Pages
+- Home: https://www.aahvaaan.com/
+- Templates Gallery: https://www.aahvaaan.com/templates
+- Interactive Demo: https://www.aahvaaan.com/demo
+- Pricing & Plan Comparison: https://www.aahvaaan.com/pricing
+- How It Works: https://www.aahvaaan.com/how-it-works
+- FAQs: https://www.aahvaaan.com/faq
+- Wedding Guides Blog: https://www.aahvaaan.com/blog
+- About Us: https://www.aahvaaan.com/about
+- Contact: https://www.aahvaaan.com/contact
+- Terms / Privacy / Refund: https://www.aahvaaan.com/terms , https://www.aahvaaan.com/privacy , https://www.aahvaaan.com/refund
