@@ -43,9 +43,9 @@ export async function updateSession(request: NextRequest) {
     request.nextUrl.pathname.startsWith('/dashboard/');
 
   if (!user && isDashboardRoute) {
-    const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = '/login';
-    redirectUrl.searchParams.set('from', request.nextUrl.pathname);
+    const target = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+    const redirectUrl = new URL('/login', request.url);
+    redirectUrl.searchParams.set('next', target);
     return NextResponse.redirect(redirectUrl);
   }
 

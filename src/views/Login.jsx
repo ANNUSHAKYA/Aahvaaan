@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation, useSearchParams } from '../lib/router-compat';
 import { motion } from 'framer-motion';
 import { AlertCircle, Eye, EyeOff, X } from 'lucide-react';
@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import AuthIllustration from '../components/auth/AuthIllustration';
 
 export default function Login() {
-  const { signIn, signInWithGoogle, signInWithOtp } = useAuth();
+  const { user, loading: authLoading, signIn, signInWithGoogle, signInWithOtp } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -17,7 +17,7 @@ export default function Login() {
     searchParams?.get('from') ||
     location.state?.from?.pathname ||
     '/dashboard';
-  const from = rawNext.startsWith('/') ? rawNext : '/dashboard';
+  const from = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/dashboard';
   const signupHref =
     rawNext && rawNext !== '/dashboard'
       ? `/signup?next=${encodeURIComponent(from)}`
@@ -30,6 +30,23 @@ export default function Login() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState(null);
   const [otpSent, setOtpSent] = useState(false);
+
+  useEffect(() => {
+    const queryErr = searchParams?.get('error_description') || searchParams?.get('error');
+    let hashErr = '';
+    if (typeof window !== 'undefined' && window.location.hash) {
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      hashErr = hashParams.get('error_description') || hashParams.get('error') || '';
+    }
+    const msg = queryErr || hashErr;
+    if (msg) setError(msg);
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      navigate(from, { replace: true });
+    }
+  }, [authLoading, user, from, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

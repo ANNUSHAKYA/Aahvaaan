@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from '../lib/router-compat';
 import { motion } from 'framer-motion';
 import { AlertCircle, Eye, EyeOff, CheckCircle2, X } from 'lucide-react';
@@ -9,11 +9,11 @@ import AuthIllustration from '../components/auth/AuthIllustration';
 import { trackEvent } from '@/lib/analytics/track';
 
 export default function Signup() {
-  const { signUp, signInWithGoogle } = useAuth();
+  const { user, loading: authLoading, signUp, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const rawNext = searchParams?.get('next') || searchParams?.get('from') || '/dashboard';
-  const nextDestination = rawNext.startsWith('/') ? rawNext : '/dashboard';
+  const nextDestination = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/dashboard';
   const loginHref =
     rawNext && rawNext !== '/dashboard'
       ? `/login?next=${encodeURIComponent(nextDestination)}`
@@ -33,6 +33,17 @@ export default function Signup() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
+
+  useEffect(() => {
+    const queryErr = searchParams?.get('error_description') || searchParams?.get('error');
+    if (queryErr) setError(queryErr);
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      navigate(nextDestination, { replace: true });
+    }
+  }, [authLoading, user, nextDestination, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
