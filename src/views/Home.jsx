@@ -639,72 +639,72 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
         </div>
 
         {/* Mockup Preview Cards: Open link & Named link */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto items-stretch">
           {/* Card 1: Open link */}
-          <div className="bg-[#FAF7F2] rounded-[36px] p-6 sm:p-8 border border-champagne/60 text-center shadow-xs flex flex-col items-center hover:shadow-md transition-shadow">
-            <h3 className="font-heading text-2xl font-bold text-wine mb-1">
+          <div className="bg-[#FAF7F2] rounded-[36px] p-6 sm:p-8 border border-champagne/60 text-center shadow-xs flex flex-col items-center h-full hover:shadow-md transition-shadow">
+            <h3 className="font-heading text-2xl font-bold text-wine mb-2">
               Open link
             </h3>
-            <p className="font-body text-[15px] sm:text-base text-charcoal/75 mb-5 max-w-xs">
-              One link for your entire guest list. Drop it into family groups and let everyone in.
+            <p className="font-body text-[15px] sm:text-base text-charcoal/75 mb-5 max-w-xs min-h-[3.25rem] flex items-center justify-center">
+              One link for your whole guest list. Drop it into family groups and invite everyone.
             </p>
 
-            {/* URL Box (Live Demo Link Chip) */}
+            {/* URL Box */}
             <Link
               to="/demo"
-              className="w-full max-w-xs py-2 px-4 rounded-full bg-white border border-champagne text-xs font-mono text-wine hover:border-wine transition-colors mb-6 truncate shadow-2xs block"
+              className="w-full max-w-[270px] h-9 px-4 rounded-full bg-white border border-champagne text-xs font-mono text-wine hover:border-wine transition-colors mb-6 shadow-2xs flex items-center justify-center whitespace-nowrap"
             >
-              www.aahvaaan.com/demo
+              aahvaaan.com/i/ananya-kabir
             </Link>
 
-            {/* Real Screenshot from /demo (Open Link View) */}
+            {/* Phone Mockup: Open Link View */}
             <Link
               to="/demo"
-              className="w-60 sm:w-64 aspect-[9/17] bg-slate-900 rounded-[40px] p-2.5 shadow-2xl border-2 border-slate-700 relative flex flex-col overflow-hidden group"
+              className="mt-auto w-60 sm:w-64 aspect-[450/742] bg-slate-900 rounded-[40px] p-2.5 shadow-2xl border-2 border-slate-700 relative flex flex-col overflow-hidden group"
             >
               <div className="w-20 h-4 bg-slate-900 rounded-full mx-auto mb-1 z-30" />
               <div className="flex-1 rounded-[32px] overflow-hidden relative border border-gold/40 bg-[#082D2E]">
                 <Image
                   src={siteConfig.media.openLinkScreenshot}
-                  alt="Live screenshot of open link wedding invitation from /demo"
+                  alt="Mor Pankh open link wedding invitation preview for Kabir and Ananya"
                   fill
                   sizes="(max-width: 640px) 240px, 256px"
-                  className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                  className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
                 />
               </div>
             </Link>
           </div>
 
           {/* Card 2: Named link */}
-          <div className="bg-[#FAF7F2] rounded-[36px] p-6 sm:p-8 border border-champagne/60 text-center shadow-xs flex flex-col items-center hover:shadow-md transition-shadow">
-            <h3 className="font-heading text-2xl font-bold text-wine mb-1">
+          <div className="bg-[#FAF7F2] rounded-[36px] p-6 sm:p-8 border border-champagne/60 text-center shadow-xs flex flex-col items-center h-full hover:shadow-md transition-shadow">
+            <h3 className="font-heading text-2xl font-bold text-wine mb-2">
               Named link
             </h3>
-            <p className="font-body text-[15px] sm:text-base text-charcoal/75 mb-5 max-w-xs">
-              A link made for one household. When it opens, the envelope greets them by name.
+            <p className="font-body text-[15px] sm:text-base text-charcoal/75 mb-5 max-w-xs min-h-[3.25rem] flex items-center justify-center">
+              A personal link for each household that opens by greeting them by name.
             </p>
 
-            {/* URL Box (Live Named Demo Chip) */}
+            {/* URL Box */}
             <Link
               to="/demo"
-              className="w-full max-w-xs py-2 px-4 rounded-full bg-white border border-champagne text-xs font-mono text-wine hover:border-wine transition-colors mb-6 truncate shadow-2xs block"
+              className="w-full max-w-[270px] h-9 px-4 rounded-full bg-white border border-champagne text-xs font-mono text-wine hover:border-wine transition-colors mb-6 shadow-2xs flex items-center justify-center whitespace-nowrap"
             >
-              www.aahvaaan.com/demo (Namaste, Sharma Family)
+              aahvaaan.com/n/sharma-family
             </Link>
 
-            {/* Real Screenshot from /demo (Named Envelope Greeting View) */}
+            {/* Phone Mockup: Named Envelope Greeting View */}
             <Link
               to="/demo"
-              className="w-60 sm:w-64 aspect-[9/17] bg-slate-900 rounded-[40px] p-2.5 shadow-2xl border-2 border-slate-700 relative flex flex-col overflow-hidden group"
+              className="mt-auto w-60 sm:w-64 aspect-[450/742] bg-slate-900 rounded-[40px] p-2.5 shadow-2xl border-2 border-slate-700 relative flex flex-col overflow-hidden group"
             >
               <div className="w-20 h-4 bg-slate-900 rounded-full mx-auto mb-1 z-30" />
-              <div className="flex-1 rounded-[32px] overflow-hidden relative border border-gold/40 bg-[#082D2E]">
+              <div className="flex-1 rounded-[32px] overflow-hidden relative border border-gold/40 bg-[#F5EFE2]">
                 <Image
                   src={siteConfig.media.namedEnvelopeScreenshot}
-                  alt="Live screenshot of personalized Sharma Family wedding invitation from /demo"
+                  alt="Mor Pankh personalized named link invitation greeting Namaste, Sharma Family"
                   fill
                   sizes="(max-width: 640px) 240px, 256px"
-                  className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                  className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
                 />
               </div>
             </Link>
