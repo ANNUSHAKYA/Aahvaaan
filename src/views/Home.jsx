@@ -644,7 +644,7 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
         {/* Mockup Preview Cards: Open link & Named link */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto items-stretch">
           {/* Card 1: Open link */}
-          <div className="bg-[#FAF7F2] rounded-[36px] p-6 sm:p-8 border border-champagne/60 text-center shadow-xs flex flex-col items-center h-full hover:shadow-md transition-shadow">
+          <div className="bg-[#FAF7F2] rounded-[36px] p-5 sm:p-7 border border-champagne/60 text-center shadow-xs flex flex-col items-center h-full hover:shadow-md transition-shadow">
             <h3 className="font-heading text-2xl font-bold text-wine mb-2">
               Open link
             </h3>
@@ -663,15 +663,15 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
             {/* Phone Mockup: Open Link View */}
             <Link
               to="/demo"
-              className="mt-auto w-60 sm:w-64 aspect-[450/742] bg-slate-900 rounded-[40px] p-2.5 shadow-2xl border-2 border-slate-700 relative flex flex-col overflow-hidden group"
+              className="mt-auto w-[276px] sm:w-[318px] lg:w-[340px] aspect-[2/3] bg-slate-900 rounded-[44px] p-2 shadow-2xl border-2 border-slate-700 relative flex flex-col overflow-hidden group"
             >
-              <div className="w-20 h-4 bg-slate-900 rounded-full mx-auto mb-1 z-30" />
-              <div className="flex-1 rounded-[32px] overflow-hidden relative border border-gold/40 bg-[#082D2E]">
+              <div className="w-16 h-3 bg-slate-900 rounded-full mx-auto mb-1 z-30" />
+              <div className="flex-1 rounded-[36px] overflow-hidden relative border border-gold/40 bg-[#FAF3E8]">
                 <Image
                   src={siteConfig.media.openLinkScreenshot}
-                  alt="Mor Pankh open link wedding invitation preview for Kabir and Ananya"
+                  alt="Royal velvet arch open link wedding invitation preview for Ananya and Kabir"
                   fill
-                  sizes="(max-width: 640px) 240px, 256px"
+                  sizes="(max-width: 640px) 276px, (max-width: 1024px) 318px, 340px"
                   className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
                 />
               </div>
@@ -679,7 +679,7 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
           </div>
 
           {/* Card 2: Named link */}
-          <div className="bg-[#FAF7F2] rounded-[36px] p-6 sm:p-8 border border-champagne/60 text-center shadow-xs flex flex-col items-center h-full hover:shadow-md transition-shadow">
+          <div className="bg-[#FAF7F2] rounded-[36px] p-5 sm:p-7 border border-champagne/60 text-center shadow-xs flex flex-col items-center h-full hover:shadow-md transition-shadow">
             <h3 className="font-heading text-2xl font-bold text-wine mb-2">
               Named link
             </h3>
@@ -698,15 +698,15 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
             {/* Phone Mockup: Named Envelope Greeting View */}
             <Link
               to="/demo"
-              className="mt-auto w-60 sm:w-64 aspect-[450/742] bg-slate-900 rounded-[40px] p-2.5 shadow-2xl border-2 border-slate-700 relative flex flex-col overflow-hidden group"
+              className="mt-auto w-[276px] sm:w-[318px] lg:w-[340px] aspect-[2/3] bg-slate-900 rounded-[44px] p-2 shadow-2xl border-2 border-slate-700 relative flex flex-col overflow-hidden group"
             >
-              <div className="w-20 h-4 bg-slate-900 rounded-full mx-auto mb-1 z-30" />
-              <div className="flex-1 rounded-[32px] overflow-hidden relative border border-gold/40 bg-[#F5EFE2]">
+              <div className="w-16 h-3 bg-slate-900 rounded-full mx-auto mb-1 z-30" />
+              <div className="flex-1 rounded-[36px] overflow-hidden relative border border-gold/40 bg-[#FAF3E8]">
                 <Image
                   src={siteConfig.media.namedEnvelopeScreenshot}
-                  alt="Mor Pankh personalized named link invitation greeting Namaste, Sharma Family"
+                  alt="Royal velvet arch personalized named link invitation greeting Namaste, Sharma Family"
                   fill
-                  sizes="(max-width: 640px) 240px, 256px"
+                  sizes="(max-width: 640px) 276px, (max-width: 1024px) 318px, 340px"
                   className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
                 />
               </div>

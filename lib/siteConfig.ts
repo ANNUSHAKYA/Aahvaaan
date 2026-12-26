@@ -394,8 +394,8 @@ export const siteConfig: SiteConfig = {
     heroPoster: '/hero-couple.webp',
     heroVideoMp4: '/hero-demo.mp4',
     heroVideoWebm: '/hero-demo.webm',
-    openLinkScreenshot: '/images/demo-open-link.webp',
-    namedEnvelopeScreenshot: '/images/demo-named-envelope.webp',
+    openLinkScreenshot: '/images/phone-open-link-v2.webp',
+    namedEnvelopeScreenshot: '/images/phone-named-link-v2.webp',
   },
 
   addons: {
