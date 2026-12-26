@@ -399,8 +399,8 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
           </p>
         </div>
 
-        {/* All Templates 3-Card Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        {/* All Templates Centered Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-4xl mx-auto">
           {templates.map((tmpl) => (
             <div
               key={tmpl.id}

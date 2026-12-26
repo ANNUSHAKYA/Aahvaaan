@@ -10,7 +10,7 @@
 - Pricing Currency: INR (inclusive of GST)
 
 ## Verified Capabilities
-- Interactive opening rituals: Diya reveal and carved wooden palace gate reveal
+- Interactive opening rituals: Diya reveal and carved wooden palace doors
 - Bilingual content: English and Hindi (`EN | हिं`) toggle across couple names, shlokas, family notes, ceremony headings, and venue names
 - Multi-ceremony support: Haldi, Mehendi, Sangeet, Baraat, Vivaah, and Reception with event-specific scenes, dress codes, venue Google Maps links, and `.ics` Add-to-Calendar downloads (Asia/Kolkata timezone)
 - Sharing modes: Open link for WhatsApp groups plus individual Named Family Links that greet each household on opening
@@ -24,7 +24,6 @@
 
 ## Templates
 - Mor Pankh: https://www.aahvaaan.com/templates/mor-pankh (Demo: https://www.aahvaaan.com/demo/mor-pankh)
-- Rajwada Sandhya: https://www.aahvaaan.com/templates/rajwada-sandhya (Demo: https://www.aahvaaan.com/demo/rajwada-sandhya)
 - Gulbahaar: https://www.aahvaaan.com/templates/gulbahaar (Demo: https://www.aahvaaan.com/demo/gulbahaar)
 
 ## Primary Public Pages

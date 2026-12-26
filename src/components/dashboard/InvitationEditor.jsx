@@ -35,11 +35,6 @@ const MorPankhInvitation = dynamic(
   { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-stone-400 text-sm">Loading preview…</div> }
 );
 
-const ShahiRajwadaTemplate = dynamic(
-  () => import('@/src/components/templates/shahi-rajwada/ShahiRajwadaTemplate'),
-  { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-stone-400 text-sm">Loading preview…</div> }
-);
-
 const GulbahaarInvitation = dynamic(
   () => import('@/src/components/invitation/templates/gulbahaar/GulbahaarInvitation'),
   { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-stone-400 text-sm">Loading preview…</div> }
@@ -94,8 +89,7 @@ function CopyBtn({ text }) {
 // ─── Step components ──────────────────────────────────────────────────────────
 
 function StepCouple({ data, onChange }) {
-  const rawTemplate = data.template_id || 'mor-pankh';
-  const currentTemplate = rawTemplate === 'shahi-rajwada' ? 'rajwada-sandhya' : rawTemplate;
+  const currentTemplate = data.template_id === 'gulbahaar' ? 'gulbahaar' : 'mor-pankh';
   const hindi = data.hindi || {};
   const updateHindi = (field, value) =>
     onChange({ ...data, hindi: { ...hindi, [field]: value } });
@@ -134,35 +128,6 @@ function StepCouple({ data, onChange }) {
                 )}
               </div>
               <p className="text-[11px] text-stone-500">Peacock Teal & Antique Gold</p>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onChange({ ...data, template_id: 'rajwada-sandhya' })}
-            className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-all ${
-              currentTemplate === 'rajwada-sandhya'
-                ? 'border-[#5A0E24] bg-[#5A0E24]/5 ring-1 ring-[#5A0E24]'
-                : 'border-stone-200 bg-white hover:border-stone-300'
-            }`}
-          >
-            <div className="relative w-14 h-14 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
-              <NextImage
-                src="/templates/shahi-rajwada/hero-mandap.webp"
-                alt="Rajwada Sandhya"
-                fill
-                sizes="56px"
-                className="object-cover"
-              />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-semibold text-[#5A0E24]">Rajwada Sandhya</span>
-                {currentTemplate === 'rajwada-sandhya' && (
-                  <Check className="w-3.5 h-3.5 text-[#5A0E24]" />
-                )}
-              </div>
-              <p className="text-[11px] text-stone-500">Royal Maroon & Rajwada Gold</p>
             </div>
           </button>
 
@@ -1009,7 +974,7 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
     musicChoice: data.music_choice || undefined,
     musicMeta: data.music_meta || undefined,
     morPankhDetails: data.mor_pankh_details || undefined,
-    template_slug: data.template_id === 'shahi-rajwada' ? 'rajwada-sandhya' : (data.template_id || 'mor-pankh'),
+    template_slug: data.template_id === 'gulbahaar' ? 'gulbahaar' : 'mor-pankh',
   };
 
   return (
@@ -1297,15 +1262,9 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
               <Eye className="h-3.5 w-3.5 text-stone-400" />
               <span className="text-xs font-medium text-stone-500">Live preview</span>
             </div>
-            {(data.template_id === 'rajwada-sandhya' || data.template_id === 'shahi-rajwada') ? (
-              <div className="p-2 scale-[0.6] origin-top-left w-[167%] pointer-events-none">
-                <ShahiRajwadaTemplate content={previewContent} isPreview />
-              </div>
-            ) : (
               <div className="min-h-0 flex-1 overflow-y-auto">
                 <MorPankhInvitation content={previewContent} isPreview />
               </div>
-            )}
           </div>
         </div>
         )}

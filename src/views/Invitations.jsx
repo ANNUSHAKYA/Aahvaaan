@@ -88,7 +88,7 @@ export default function Invitations() {
         </div>
 
         {/* Template Catalog Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7 max-w-4xl mx-auto">
           {filteredTemplates.map((template, index) => (
             <motion.div
               key={template.id}

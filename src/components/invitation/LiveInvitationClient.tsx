@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo } from 'react';
 import MorPankhInvitation from '@/src/components/invitation/templates/MorPankhInvitation';
-import ShahiRajwadaTemplate from '@/src/components/templates/shahi-rajwada/ShahiRajwadaTemplate';
 import GulbahaarInvitation from '@/src/components/invitation/templates/gulbahaar/GulbahaarInvitation';
 import InvitationMotionShell from '@/src/components/invitation/shared/InvitationMotionShell';
 import GuestRsvpForm from '@/src/components/invitation/GuestRsvpForm';
@@ -92,27 +91,12 @@ export default function LiveInvitationClient({
   );
 
   const canonicalSlug = resolveTemplateSlug(invitation.template_slug);
-  const isRajwada = canonicalSlug === 'rajwada-sandhya';
   const theme = getTemplateTheme(canonicalSlug);
 
   if (canonicalSlug === 'gulbahaar') {
     return (
       <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={false}>
         <GulbahaarInvitation content={gulbahaarContent} invitation={invitation} />
-      </InvitationMotionShell>
-    );
-  }
-
-  if (isRajwada) {
-    return (
-      <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={true}>
-        <ShahiRajwadaTemplate
-          theme={theme}
-          content={content}
-          guestName={invitation.guest?.display_name}
-          rsvpComponent={<GuestRsvpForm invitation={invitation} />}
-          isPreview={Boolean(invitation.is_sample)}
-        />
       </InvitationMotionShell>
     );
   }

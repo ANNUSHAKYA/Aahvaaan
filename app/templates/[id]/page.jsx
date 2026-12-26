@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import InvitationPreview from '../../../src/views/InvitationPreview';
 import RootLayoutShell from '../../shell';
 import templates from '../../../src/data/templates';
@@ -5,9 +6,12 @@ import siteConfig, { getTemplateSeoMeta } from '../../../lib/siteConfig';
 import { buildBreadcrumbSchema } from '../../../lib/seo';
 
 export async function generateMetadata({ params }) {
-  const tmpl =
-    templates.find((t) => t.id === params.id || t.alias === params.id || t.aliases?.includes(params.id)) ||
-    templates[0];
+  const tmpl = templates.find(
+    (t) => t.id === params.id || t.alias === params.id || t.aliases?.includes(params.id)
+  );
+  if (!tmpl) {
+    return { title: 'Template Not Found', robots: { index: false, follow: false } };
+  }
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
   const { title, description } = getTemplateSeoMeta(tmpl);
   const ogImageUrl = `${siteUrl}/templates/${tmpl.id}/opengraph-image`;
@@ -44,9 +48,12 @@ export async function generateMetadata({ params }) {
 }
 
 export default function TemplatePreviewPage({ params }) {
-  const tmpl =
-    templates.find((t) => t.id === params.id || t.alias === params.id || t.aliases?.includes(params.id)) ||
-    templates[0];
+  const tmpl = templates.find(
+    (t) => t.id === params.id || t.alias === params.id || t.aliases?.includes(params.id)
+  );
+  if (!tmpl) {
+    notFound();
+  }
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
   const { description } = getTemplateSeoMeta(tmpl);
 

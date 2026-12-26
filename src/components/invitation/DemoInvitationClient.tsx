@@ -4,7 +4,6 @@ import React, { useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import MorPankhInvitation from '@/src/components/invitation/templates/MorPankhInvitation';
-import ShahiRajwadaTemplate from '@/src/components/templates/shahi-rajwada/ShahiRajwadaTemplate';
 import GulbahaarInvitation from '@/src/components/invitation/templates/gulbahaar/GulbahaarInvitation';
 import InvitationMotionShell from '@/src/components/invitation/shared/InvitationMotionShell';
 import GuestRsvpForm from '@/src/components/invitation/GuestRsvpForm';
@@ -18,7 +17,6 @@ export default function DemoInvitationClient({
   invitation: PublicInvitation;
 }) {
   const theme = getTemplateTheme(invitation.template_slug);
-  const isRajwada = theme.id === 'rajwada-sandhya';
   const isGulbahaar = theme.id === 'gulbahaar';
 
   useEffect(() => {
@@ -70,24 +68,16 @@ export default function DemoInvitationClient({
           <span>Live Demo</span>
           <span className="text-white/40 hidden sm:inline">·</span>
           <Link
-            href={isRajwada ? '/demo/mor-pankh' : '/demo/rajwada-sandhya'}
+            href={isGulbahaar ? '/demo/mor-pankh' : '/demo/gulbahaar'}
             className="hidden sm:inline underline underline-offset-2 hover:text-[#F4E7C8]"
           >
-            Try {isRajwada ? 'Mor Pankh' : 'Rajwada Sandhya'}
+            Try {isGulbahaar ? 'Mor Pankh' : 'Gulbahaar'}
           </Link>
         </div>
       </div>
 
       {isGulbahaar ? (
         <GulbahaarInvitation content={content} isDemo />
-      ) : isRajwada ? (
-        <ShahiRajwadaTemplate
-          theme={theme}
-          content={content}
-          guestName={greetingDisplay}
-          rsvpComponent={<GuestRsvpForm invitation={invitation} demoMode />}
-          isPreview={false}
-        />
       ) : (
         <MorPankhInvitation
           template={theme}

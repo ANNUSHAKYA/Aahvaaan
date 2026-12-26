@@ -96,7 +96,6 @@ export default function DashboardView({ invitations, user }) {
               className="rounded-none border border-stone-300 bg-white px-3 py-2 text-xs text-stone-700"
             >
               <option value="mor-pankh">Mor Pankh</option>
-              <option value="rajwada-sandhya">Rajwada Sandhya</option>
               <option value="gulbahaar">Gulbahaar</option>
             </select>
             <select

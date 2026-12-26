@@ -19,7 +19,7 @@ export interface BlogPost {
   heroImage: string;
   heroAlt: string;
   sections: BlogSection[];
-  relatedTemplateIds: Array<'mor-pankh' | 'rajwada-sandhya' | 'gulbahaar'>;
+  relatedTemplateIds: Array<'mor-pankh' | 'gulbahaar'>;
   relatedSlugs: string[];
 }
 
@@ -38,7 +38,7 @@ export const BLOG_POSTS: BlogPost[] = [
       'A digital wedding invitation is an online invitation that couples can share with guests through messaging apps, email, or a direct web link. For Indian weddings, modern web-based invitations go beyond static images or PDFs by presenting multi-function schedules, Google Maps venue pins, background wedding music, bilingual English and Hindi switching, named family envelopes, and real-time RSVP forms in a phone browser with no app download required.',
     heroImage: '/templates/mor-pankh/palace/cover-landscape.webp',
     heroAlt: 'Mor Pankh royal peacock digital wedding invitation cover by Aahvaaan',
-    relatedTemplateIds: ['mor-pankh', 'rajwada-sandhya', 'gulbahaar'],
+    relatedTemplateIds: ['mor-pankh', 'gulbahaar'],
     relatedSlugs: [
       'digital-wedding-invitations-vs-traditional-wedding-cards',
       'how-to-create-a-digital-wedding-invitation-in-india',
@@ -88,7 +88,7 @@ export const BLOG_POSTS: BlogPost[] = [
       'Traditional printed cards carry tactile heritage for elders and close relatives, while digital wedding invitations excel at instant WhatsApp delivery, clickable Google Maps navigation, bilingual switching, live schedule updates, and organised RSVP tracking—often at a fraction of printing and courier costs.',
     heroImage: '/images/demo-open-link.webp',
     heroAlt: 'Interactive mobile digital wedding invitation screen contrasting open link celebration',
-    relatedTemplateIds: ['rajwada-sandhya', 'mor-pankh'],
+    relatedTemplateIds: ['mor-pankh', 'gulbahaar'],
     relatedSlugs: [
       'what-is-a-digital-wedding-invitation',
       'how-much-does-a-digital-wedding-invitation-cost-in-india',
@@ -135,9 +135,9 @@ export const BLOG_POSTS: BlogPost[] = [
     updatedAt: '2026-12-25',
     quickAnswer:
       'Creating a digital wedding invitation involves four clear steps: pick an Indian wedding design theme, customise a free draft with couple details, family names, ceremonies, photos, and music, preview the mobile experience including bilingual English/Hindi view and named links, and publish to share via WhatsApp.',
-    heroImage: '/templates/shahi-rajwada/hero-mandap.webp',
-    heroAlt: 'Rajwada Sandhya royal palace mandap illustration used in digital wedding invitations',
-    relatedTemplateIds: ['mor-pankh', 'rajwada-sandhya', 'gulbahaar'],
+    heroImage: '/templates/mor-pankh/palace/cover-landscape.webp',
+    heroAlt: 'Mor Pankh royal palace wedding invitation illustration used in digital wedding invitations',
+    relatedTemplateIds: ['mor-pankh', 'gulbahaar'],
     relatedSlugs: [
       'what-to-include-in-an-indian-wedding-invitation',
       'how-to-share-wedding-invitations-on-whatsapp',
@@ -147,7 +147,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: 'Step 1: Choose a Cultural Theme That Fits Your Venue',
         paragraphs: [
-          'Start by exploring live interactive demos rather than static thumbnails so you can feel how the opening gate or diya reveal, scroll transitions, and typography read on a smartphone. Heritage venues pair naturally with peacock and palace themes like Mor Pankh or Rajwada Sandhya, while daytime outdoor lawns suit floral styles like Gulbahaar.',
+          'Start by exploring live interactive demos rather than static thumbnails so you can feel how the opening gate or diya reveal, scroll transitions, and typography read on a smartphone. Heritage venues pair naturally with peacock and lakeside palace themes like Mor Pankh, while carved rose-garden courtyard weddings suit Gulbahaar.',
         ],
       },
       {
@@ -191,7 +191,7 @@ export const BLOG_POSTS: BlogPost[] = [
       'The most memorable digital wedding invitations blend cultural ritual with gentle interactivity: tap-to-light diya openings, carved wooden palace gates, dedicated ceremony scene cards, bilingual EN | हिं switching, personalised family greetings, and subtle wedding instrumentals triggered on guest interaction.',
     heroImage: '/templates/gulbahaar/cover-landscape.webp',
     heroAlt: 'Gulbahaar floral rose and jasmine botanical Indian wedding invitation scene',
-    relatedTemplateIds: ['gulbahaar', 'mor-pankh', 'rajwada-sandhya'],
+    relatedTemplateIds: ['gulbahaar', 'mor-pankh'],
     relatedSlugs: [
       'traditional-indian-wedding-invitation-design-ideas',
       'how-to-choose-the-right-digital-wedding-invitation-template',
@@ -238,7 +238,7 @@ export const BLOG_POSTS: BlogPost[] = [
       'A complete Indian wedding invitation includes an auspicious invocation (such as Ganesh Vandana), both sets of parents’ and grandparents’ names, the couple’s names, individual ceremony dates, timings, venues, Google Maps links, dress codes, family compliment blocks, travel/stay guidance, RSVP options, and host contact numbers.',
     heroImage: '/images/demo-named-envelope.webp',
     heroAlt: 'Personalised named Indian wedding invitation welcome screen for Sharma Family',
-    relatedTemplateIds: ['mor-pankh', 'rajwada-sandhya'],
+    relatedTemplateIds: ['mor-pankh', 'gulbahaar'],
     relatedSlugs: [
       'wedding-invitation-wording-examples-in-english-and-hindi',
       'wedding-invitation-checklist-for-indian-couples',
@@ -285,7 +285,7 @@ export const BLOG_POSTS: BlogPost[] = [
       'To invite guests cleanly across multiple wedding functions digitally, display each ceremony (Haldi, Mehendi, Sangeet, Vivaah, Reception) on its own dated card with venue maps, pair WhatsApp group links with personalised named household links, and collect per-event RSVP checkboxes so catering and seating stay accurate.',
     heroImage: '/templates/mor-pankh/palace/cer-haldi.webp',
     heroAlt: 'Haldi ceremony illustrated scene card inside an Indian digital wedding invitation',
-    relatedTemplateIds: ['mor-pankh', 'rajwada-sandhya', 'gulbahaar'],
+    relatedTemplateIds: ['mor-pankh', 'gulbahaar'],
     relatedSlugs: [
       'how-to-share-wedding-invitations-on-whatsapp',
       'what-to-include-in-an-indian-wedding-invitation',
@@ -324,9 +324,9 @@ export const BLOG_POSTS: BlogPost[] = [
     updatedAt: '2026-12-25',
     quickAnswer:
       'Effective Indian wedding invitation wording balances warmth and clarity: open with a brief family blessing ("Together with our families" or "|| श्री गणेशाय नमः ||"), state the couple names clearly, keep event descriptions joyful and concise, and tailor WhatsApp messages politely to match the recipient household.',
-    heroImage: '/templates/shahi-rajwada/card-vivaah.webp',
-    heroAlt: 'Traditional Indian Vivaah wedding ceremony illustration in maroon and gold',
-    relatedTemplateIds: ['rajwada-sandhya', 'mor-pankh'],
+    heroImage: '/templates/mor-pankh/palace/cer-vivaah.webp',
+    heroAlt: 'Traditional Indian Vivaah wedding ceremony illustration in peacock teal and gold',
+    relatedTemplateIds: ['mor-pankh', 'gulbahaar'],
     relatedSlugs: [
       'how-to-share-wedding-invitations-on-whatsapp',
       'what-to-include-in-an-indian-wedding-invitation',
@@ -412,9 +412,9 @@ export const BLOG_POSTS: BlogPost[] = [
     updatedAt: '2026-12-25',
     quickAnswer:
       'Classic traditional Indian wedding design elements include deep emerald, royal maroon, and warm ivory palettes, antique gold filigree, lotus and peacock illustrations, carved palace gates, hanging marigold garlands, and heritage serif paired with Devanagari script.',
-    heroImage: '/templates/shahi-rajwada/courtyard.webp',
-    heroAlt: 'Rajasthani palace courtyard with marigold torans and fountain illustration',
-    relatedTemplateIds: ['mor-pankh', 'rajwada-sandhya', 'gulbahaar'],
+    heroImage: '/templates/mor-pankh/palace/cer-sangeet.webp',
+    heroAlt: 'Indian heritage palace evening celebration illustration for Sangeet and wedding invitations',
+    relatedTemplateIds: ['mor-pankh', 'gulbahaar'],
     relatedSlugs: [
       'best-digital-wedding-invitation-ideas-for-indian-weddings',
       'how-to-choose-the-right-digital-wedding-invitation-template',
@@ -428,8 +428,7 @@ export const BLOG_POSTS: BlogPost[] = [
         ],
         bullets: [
           'Mor Pankh (Peacock & Lotus Heritage): Deep peacock teal (#0E4D4F) paired with antique gold filigree and moonlit water reflections.',
-          'Rajwada Sandhya (Palace Courtyard): Warm parchment ivory, royal maroon scrolls (#5A0E24), jharokha arches, and carved wooden entrance doors.',
-          'Gulbahaar (Garden & Floral Elegance): Hand-painted roses, jasmine garlands, terrace swings, and dusty rose courtyard borders.',
+          'Gulbahaar (Palace Rose Garden): Carved wooden doors opening onto rose and jasmine courtyard scenes, fountain coins, and sunset gold borders.',
         ],
       },
       {
@@ -454,7 +453,7 @@ export const BLOG_POSTS: BlogPost[] = [
       `In India, digital wedding invitations typically range from basic DIY static graphics, to mid-range interactive web invites like Aahvaaan (from ${plans.starter.priceDisplay} to ${plans.luxury.priceDisplay} inclusive of GST), up to custom agency retainers or printed boxed suites costing much more. Interactive templates give you live updates, maps, music, named guest links, and RSVPs at a transparent one-time price.`,
     heroImage: '/templates/mor-pankh/palace/cer-vivaah.webp',
     heroAlt: 'Mor Pankh Vivaah royal wedding ceremony scene illustration',
-    relatedTemplateIds: ['mor-pankh', 'rajwada-sandhya'],
+    relatedTemplateIds: ['mor-pankh', 'gulbahaar'],
     relatedSlugs: [
       'digital-wedding-invitations-vs-traditional-wedding-cards',
       'how-to-create-a-digital-wedding-invitation-in-india',
@@ -545,7 +544,7 @@ export const BLOG_POSTS: BlogPost[] = [
       'Choose your digital wedding invitation template by matching three things: your wedding setting (palace night vs daytime garden), your wardrobe/decor palette, and the opening ritual your guests will enjoy—testing each candidate in live interactive demo mode on your phone before starting your draft.',
     heroImage: '/templates/mor-pankh/palace/cover-landscape.webp',
     heroAlt: 'Comparison showcase of Aahvaaan royal wedding invitation template architecture',
-    relatedTemplateIds: ['mor-pankh', 'rajwada-sandhya', 'gulbahaar'],
+    relatedTemplateIds: ['mor-pankh', 'gulbahaar'],
     relatedSlugs: [
       'traditional-indian-wedding-invitation-design-ideas',
       'best-digital-wedding-invitation-ideas-for-indian-weddings',
@@ -559,14 +558,13 @@ export const BLOG_POSTS: BlogPost[] = [
         ],
         bullets: [
           'Mor Pankh (Deep Peacock Teal & Antique Gold): Opens with a moonlit lake where guests light a ceremonial diya to awaken a golden palace. Suits grand traditional evenings and lotus/peacock motifs.',
-          'Rajwada Sandhya (Royal Maroon & Parchment Ivory): Opens through carved wooden elephant palace gates with unfurling family scrolls and jharokha arches. Ideal for Rajasthani heritage venues and ceremonial pomp.',
-          'Gulbahaar (Rose, Jasmine & Botanical Ivory): Features painted rose borders, courtyard gardens, and daytime-to-dusk floral charm—great for garden pheras, intimate resorts, and pastel bridal palettes.',
+          'Gulbahaar (Rani Pink, Sunset Gold & Rose Courtyard): Carved palace doors open onto painted rose and jasmine gardens with a coin-toss fountain wish and terrace swings—great for courtyard pheras, resorts, and floral palettes.',
         ],
       },
       {
         heading: 'Test Colourways and Demo Mode First',
         paragraphs: [
-          'You do not have to guess from a thumbnail. Open each template detail page to switch between curated colourways live, or explore `/demo` for Mor Pankh, Rajwada Sandhya, and Gulbahaar on your mobile browser before creating a free draft.',
+          'You do not have to guess from a thumbnail. Open each template detail page to switch between curated colourways live, or explore `/demo` for Mor Pankh and Gulbahaar on your mobile browser before creating a free draft.',
         ],
       },
     ],

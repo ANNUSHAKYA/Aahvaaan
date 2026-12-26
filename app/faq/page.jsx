@@ -41,7 +41,7 @@ const DEDICATED_FAQS = [
   },
   {
     q: 'Can I choose a traditional Indian wedding design?',
-    a: 'Yes. We offer distinct traditional Indian aesthetics—such as Mor Pankh (peacock teal, antique gold, peacock and lotus illustrations) and Rajwada Sandhya (royal maroon, parchment ivory, palace courtyard, and carved elephant gates)—as well as floral options like Gulbahaar.',
+    a: 'Yes. We offer authentic Indian wedding aesthetics including Mor Pankh (deep peacock teal, antique gold, diya palace reveal, and lotus/peacock motifs) as well as Gulbahaar (carved palace doors opening onto a sunset rose garden courtyard).',
   },
   {
     q: 'How do I select a wedding invitation template?',
