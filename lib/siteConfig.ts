@@ -155,6 +155,9 @@ export interface SiteConfig {
   support: {
     replyTime: string;
   };
+  legal: {
+    reviewed: boolean;
+  };
   media: {
     heroPoster: string;
     heroVideoMp4: string;
@@ -390,6 +393,9 @@ export const siteConfig: SiteConfig = {
   features,
   gstNote: 'All prices are inclusive of GST.',
   support: supportConfig,
+  legal: {
+    reviewed: false,
+  },
   media: {
     heroPoster: '/hero-couple.webp',
     heroVideoMp4: '/hero-demo.mp4',
@@ -428,7 +434,7 @@ export const siteConfig: SiteConfig = {
       tagline: `${plans.signature.namedLinks} named envelopes, custom audio & ${plans.signature.liveUpdates} live updates.`,
       description: 'Everything you need for an unforgettable Indian wedding invitation.',
       popular: true,
-      badge: 'Most Popular',
+      badge: 'Best value',
       ctaText: 'Start free draft',
       features: buildPlanFeatureList('signature', features),
     },

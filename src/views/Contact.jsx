@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Send, Phone, Mail, Instagram, MessageCircle, CheckCircle } from 'lucide-react';
-import config from '../data/config';
-import siteConfig from '../../lib/siteConfig';
+import siteConfig, { getWhatsAppUrl } from '../../lib/siteConfig';
 import packages from '../data/pricing';
 import templates from '../data/templates';
 import SectionHeading from '../components/SectionHeading';
@@ -65,7 +64,7 @@ export default function Contact() {
       form.package ? `📦 *Selected Package:* ${form.package}` : '',
       form.requirements ? `\n📝 *Additional Requirements:*\n${form.requirements}` : '',
       ``,
-      `— Sent from ${config.websiteName}`,
+      `— Sent from ${siteConfig.websiteName}`,
     ];
     return lines.filter(Boolean).join('\n');
   };
@@ -78,8 +77,7 @@ export default function Contact() {
       return;
     }
 
-    const message = encodeURIComponent(buildWhatsAppMessage());
-    const whatsappUrl = `https://wa.me/${config.whatsappNumber}?text=${message}`;
+    const whatsappUrl = getWhatsAppUrl(buildWhatsAppMessage());
     window.open(whatsappUrl, '_blank');
     setSubmitted(true);
   };
@@ -106,7 +104,7 @@ export default function Contact() {
               </p>
               <p className="font-body text-sm text-charcoal/60 mb-8">
                 If the WhatsApp window didn't open automatically, please reach us directly at{' '}
-                <a href={`mailto:${config.email}`} className="text-wine underline font-medium">{config.email}</a>.
+                <a href={`mailto:${siteConfig.email}`} className="text-wine underline font-medium">{siteConfig.email}</a>.
               </p>
               <button
                 onClick={() => { setSubmitted(false); setForm(initialForm); }}
@@ -332,7 +330,7 @@ export default function Contact() {
                 <ul className="space-y-4">
                   <li>
                     <a
-                      href={`https://wa.me/${config.whatsappNumber}`}
+                      href={getWhatsAppUrl()}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-3 font-body text-sm text-charcoal hover:text-wine transition-colors"

@@ -46,12 +46,14 @@ export default function DemoInvitationClient({
       audioTrack: invitation.music_meta?.audio_url,
       musicTitle: invitation.music_meta?.title,
       musicMeta: invitation.music_meta,
-      guestName: invitation.guest?.display_name || 'Sharma Family',
+      guestName: invitation.guest?.display_name || undefined,
       morPankhDetails: invitation.mor_pankh_details || {},
     };
   }, [invitation]);
 
-  const greetingDisplay = `Namaste, ${invitation.guest?.display_name || 'Sharma Family'}`;
+  const greetingDisplay = invitation.guest?.display_name
+    ? `Namaste, ${invitation.guest.display_name}`
+    : undefined;
 
   return (
     <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={!isGulbahaar}>

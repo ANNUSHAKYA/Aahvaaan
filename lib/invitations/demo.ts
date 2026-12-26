@@ -12,13 +12,32 @@ export const DEMO_GALLERY_IMAGES = [
   '/templates/shahi-rajwada/card-sangeet.webp',
 ];
 
-export function buildDemoInvitation(templateSlug?: string | null): PublicInvitation & { is_demo: true } {
+export function buildDemoInvitation(
+  templateSlug?: string | null,
+  options?: { openLink?: boolean; slug?: string; guestName?: string }
+): PublicInvitation & { is_demo: true } {
   const canonicalSlug = resolveTemplateSlug(templateSlug);
-  if (canonicalSlug === 'gulbahaar') return buildGulbahaarDemo();
+  if (canonicalSlug === 'gulbahaar') {
+    const base = buildGulbahaarDemo();
+    return options?.openLink
+      ? { ...base, slug: options.slug || base.slug, guest: null }
+      : options?.slug
+        ? { ...base, slug: options.slug }
+        : base;
+  }
+
+  const resolvedGuest = options?.openLink
+    ? null
+    : {
+        id: 'demo-sharma-family',
+        display_name: options?.guestName || 'Sharma Family',
+        slug: options?.slug || 'sharma-family-demo',
+        max_party_size: 6,
+      };
 
   return {
     id: `demo-${canonicalSlug}`,
-    slug: 'demo',
+    slug: options?.slug || 'demo',
     status: 'published',
     bride_name: 'Ananya',
     groom_name: 'Kabir',
@@ -87,12 +106,7 @@ export function buildDemoInvitation(templateSlug?: string | null): PublicInvitat
       venue_name: 'राजमहल गार्डन्स, जयपुर (नमूना)',
     },
     published_at: null,
-    guest: {
-      id: 'demo-sharma-family',
-      display_name: 'Sharma Family',
-      slug: 'sharma-family-demo',
-      max_party_size: 6,
-    },
+    guest: resolvedGuest,
     template_slug: canonicalSlug,
     mor_pankh_details: {
       groomFullName: 'Chi. Kabir Sharma',

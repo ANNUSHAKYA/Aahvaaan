@@ -25,16 +25,18 @@ export default function Terms() {
           </p>
         </div>
 
-        {/* Lawyer Review Notice */}
-        <div className="mb-10 p-4 sm:p-5 rounded-2xl bg-amber-50/90 border border-amber-200/90 text-amber-950 text-xs flex items-start gap-3 shadow-xs">
-          <span className="px-2.5 py-1 rounded-full bg-amber-200 text-amber-900 font-bold uppercase text-[10px] tracking-wide shrink-0">
-            Notice
-          </span>
-          <div className="leading-relaxed">
-            <strong className="block text-amber-900 mb-0.5">Draft, to be reviewed by a lawyer</strong>
-            This document outlines the standard operational terms for Aahvaaan digital wedding invitations. It is currently in draft format and will be finalized with legal counsel.
+        {/* Lawyer Review Notice (shown only until siteConfig.legal.reviewed is true) */}
+        {!siteConfig.legal.reviewed && (
+          <div className="mb-10 p-4 sm:p-5 rounded-2xl bg-amber-50/90 border border-amber-200/90 text-amber-950 text-xs flex items-start gap-3 shadow-xs">
+            <span className="px-2.5 py-1 rounded-full bg-amber-200 text-amber-900 font-bold uppercase text-[10px] tracking-wide shrink-0">
+              Notice
+            </span>
+            <div className="leading-relaxed">
+              <strong className="block text-amber-900 mb-0.5">Draft, to be reviewed by a lawyer</strong>
+              This document outlines the standard operational terms for Aahvaaan digital wedding invitations. It is currently in draft format and will be finalized with legal counsel.
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Content Card */}
         <div className="bg-white rounded-3xl border border-champagne/80 p-6 sm:p-10 shadow-xs space-y-8 text-charcoal/80 text-xs sm:text-sm leading-relaxed">
@@ -79,7 +81,10 @@ export default function Terms() {
 
           <section className="space-y-3">
             <h2 className="font-heading text-xl sm:text-2xl font-bold text-wine">
-              5. Audio Rights &amp; Copyright Takedown <span className="text-xs font-body font-normal text-amber-700">(Draft for lawyer review)</span>
+              5. Audio Rights &amp; Copyright Takedown{' '}
+              {!siteConfig.legal.reviewed && (
+                <span className="text-xs font-body font-normal text-amber-700">(Draft for lawyer review)</span>
+              )}
             </h2>
             <p>
               If you upload custom background audio to an invitation, you represent and warrant that you own the recording or hold all necessary licenses and permissions to reproduce and stream it within your private wedding invitation. Aahvaaan logs the uploading user account, timestamp, and file identifier when you confirm rights before upload.

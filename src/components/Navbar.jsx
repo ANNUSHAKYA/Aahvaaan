@@ -16,23 +16,15 @@ export default function Navbar() {
 
   const displayName = profile?.name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Annu Shakya';
 
-  // Smooth scroll handler for anchor links
+  // Smooth scroll handler ONLY when already on '/'; otherwise Next.js <Link href="/#id"> navigates home cleanly
   const handleScrollTo = (id) => (e) => {
-    e.preventDefault();
     setIsOpen(false);
     if (location.pathname === '/') {
+      e.preventDefault();
       const el = document.getElementById(id);
       if (el) {
         el.scrollIntoView({ behavior: 'smooth' });
       }
-    } else {
-      navigate(`/#${id}`);
-      setTimeout(() => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 120);
     }
   };
 
@@ -138,25 +130,29 @@ export default function Navbar() {
             <Link to="/templates" className="hover:text-wine transition-colors">
               Templates
             </Link>
-            <a
-              href="#features"
+            <Link
+              to="/#features"
               onClick={handleScrollTo('features')}
               className="hover:text-wine transition-colors cursor-pointer"
             >
               Features
-            </a>
-            <a
-              href="#send"
+            </Link>
+            <Link
+              to="/#send"
               onClick={handleScrollTo('send')}
               className="hover:text-wine transition-colors cursor-pointer"
             >
               Sending
-            </a>
+            </Link>
+            <Link
+              to="/#faqs"
+              onClick={handleScrollTo('faqs')}
+              className="hover:text-wine transition-colors cursor-pointer"
+            >
+              FAQs
+            </Link>
             <Link to="/blog" className="hover:text-wine transition-colors">
               Guides
-            </Link>
-            <Link to="/faq" className="hover:text-wine transition-colors">
-              FAQs
             </Link>
             <Link to="/about" className="hover:text-wine transition-colors">
               About
@@ -219,33 +215,33 @@ export default function Navbar() {
                 >
                   Templates
                 </Link>
-                <a
-                  href="#features"
+                <Link
+                  to="/#features"
                   onClick={handleScrollTo('features')}
                   className="block py-2 px-3 rounded-xl hover:bg-ivory hover:text-wine transition-colors"
                 >
                   Features
-                </a>
-                <a
-                  href="#send"
+                </Link>
+                <Link
+                  to="/#send"
                   onClick={handleScrollTo('send')}
                   className="block py-2 px-3 rounded-xl hover:bg-ivory hover:text-wine transition-colors"
                 >
                   Sending
-                </a>
+                </Link>
+                <Link
+                  to="/#faqs"
+                  onClick={handleScrollTo('faqs')}
+                  className="block py-2 px-3 rounded-xl hover:bg-ivory hover:text-wine transition-colors"
+                >
+                  FAQs
+                </Link>
                 <Link
                   to="/blog"
                   onClick={() => setIsOpen(false)}
                   className="block py-2 px-3 rounded-xl hover:bg-ivory hover:text-wine transition-colors"
                 >
                   Wedding Guides
-                </Link>
-                <Link
-                  to="/faq"
-                  onClick={() => setIsOpen(false)}
-                  className="block py-2 px-3 rounded-xl hover:bg-ivory hover:text-wine transition-colors"
-                >
-                  FAQs
                 </Link>
                 <Link
                   to="/about"

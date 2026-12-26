@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { Link } from '../lib/router-compat';
 import { getRememberedTemplate, trackEvent } from '@/lib/analytics/track';
+import siteConfig from '../../lib/siteConfig';
 
 export default function PricingCard({ plan, featured = false }) {
   const [rememberedTpl, setRememberedTpl] = useState(null);
@@ -30,7 +31,7 @@ export default function PricingCard({ plan, featured = false }) {
     >
       {featured && (
         <div className="absolute top-0 left-0 right-0 bg-gold text-white text-center font-body text-xs font-semibold tracking-wider uppercase py-2">
-          ★ Most Popular Choice
+          ★ {plan.badge || siteConfig.pricing.signature.badge}
         </div>
       )}
 

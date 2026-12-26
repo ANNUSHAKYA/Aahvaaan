@@ -7,7 +7,7 @@ export const packages = [
   },
   {
     ...siteConfig.pricing.signature,
-    badge: 'Most Popular',
+    badge: siteConfig.pricing.signature.badge || 'Best value',
   },
   {
     ...siteConfig.pricing.luxury,

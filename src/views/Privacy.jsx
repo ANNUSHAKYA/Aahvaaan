@@ -25,16 +25,18 @@ export default function Privacy() {
           </p>
         </div>
 
-        {/* Lawyer Review Notice */}
-        <div className="mb-10 p-4 sm:p-5 rounded-2xl bg-amber-50/90 border border-amber-200/90 text-amber-950 text-xs flex items-start gap-3 shadow-xs">
-          <span className="px-2.5 py-1 rounded-full bg-amber-200 text-amber-900 font-bold uppercase text-[10px] tracking-wide shrink-0">
-            Notice
-          </span>
-          <div className="leading-relaxed">
-            <strong className="block text-amber-900 mb-0.5">Draft, to be reviewed by a lawyer</strong>
-            This privacy policy sets forth our standards for handling couple and guest data. It is currently a draft document to be finalized with our legal advisors.
+        {/* Lawyer Review Notice (shown only until siteConfig.legal.reviewed is true) */}
+        {!siteConfig.legal.reviewed && (
+          <div className="mb-10 p-4 sm:p-5 rounded-2xl bg-amber-50/90 border border-amber-200/90 text-amber-950 text-xs flex items-start gap-3 shadow-xs">
+            <span className="px-2.5 py-1 rounded-full bg-amber-200 text-amber-900 font-bold uppercase text-[10px] tracking-wide shrink-0">
+              Notice
+            </span>
+            <div className="leading-relaxed">
+              <strong className="block text-amber-900 mb-0.5">Draft, to be reviewed by a lawyer</strong>
+              This privacy policy sets forth our standards for handling couple and guest data. It is currently a draft document to be finalized with our legal advisors.
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Content Card */}
         <div className="bg-white rounded-3xl border border-champagne/80 p-6 sm:p-10 shadow-xs space-y-8 text-charcoal/80 text-xs sm:text-sm leading-relaxed">

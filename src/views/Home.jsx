@@ -33,7 +33,7 @@ const InteractiveDiyaHook = dynamic(
 );
 import templates from '../data/templates';
 import { checkRateLimit, recordRateLimitAction } from '../utils/rateLimiter';
-import siteConfig, { buildPlanComparisonRows, buildHomeFaqs } from '../../lib/siteConfig';
+import siteConfig, { buildPlanComparisonRows, buildHomeFaqs, getWhatsAppUrl } from '../../lib/siteConfig';
 import { getRememberedTemplate, trackEvent } from '@/lib/analytics/track';
 
 // ─── FAQ Accordion Item (Always in DOM for SEO / Crawlers, Toggled via CSS) ───
@@ -654,15 +654,15 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
 
             {/* URL Box */}
             <Link
-              to="/demo"
-              className="w-full max-w-[270px] h-9 px-4 rounded-full bg-white border border-champagne text-xs font-mono text-wine hover:border-wine transition-colors mb-6 shadow-2xs flex items-center justify-center whitespace-nowrap"
+              to="/i/ananya-kabir"
+              className="w-full max-w-[332px] h-9 px-4 rounded-full bg-white border border-champagne text-xs font-mono text-wine hover:border-wine transition-colors mb-6 shadow-2xs flex items-center justify-center whitespace-nowrap"
             >
-              aahvaaan.com/i/ananya-kabir
+              aahvaaan.com/i/ananya-kabir (sample)
             </Link>
 
             {/* Phone Mockup: Open Link View */}
             <Link
-              to="/demo"
+              to="/i/ananya-kabir"
               className="mt-auto w-[276px] sm:w-[318px] lg:w-[340px] aspect-[2/3] bg-slate-900 rounded-[44px] p-2 shadow-2xl border-2 border-slate-700 relative flex flex-col overflow-hidden group"
             >
               <div className="w-16 h-3 bg-slate-900 rounded-full mx-auto mb-1 z-30" />
@@ -689,15 +689,15 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
 
             {/* URL Box */}
             <Link
-              to="/demo"
-              className="w-full max-w-[270px] h-9 px-4 rounded-full bg-white border border-champagne text-xs font-mono text-wine hover:border-wine transition-colors mb-6 shadow-2xs flex items-center justify-center whitespace-nowrap"
+              to="/n/sharma-family"
+              className="w-full max-w-[332px] h-9 px-4 rounded-full bg-white border border-champagne text-xs font-mono text-wine hover:border-wine transition-colors mb-6 shadow-2xs flex items-center justify-center whitespace-nowrap"
             >
-              aahvaaan.com/n/sharma-family
+              aahvaaan.com/n/sharma-family (sample)
             </Link>
 
             {/* Phone Mockup: Named Envelope Greeting View */}
             <Link
-              to="/demo"
+              to="/n/sharma-family"
               className="mt-auto w-[276px] sm:w-[318px] lg:w-[340px] aspect-[2/3] bg-slate-900 rounded-[44px] p-2 shadow-2xl border-2 border-slate-700 relative flex flex-col overflow-hidden group"
             >
               <div className="w-16 h-3 bg-slate-900 rounded-full mx-auto mb-1 z-30" />
@@ -882,10 +882,10 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
             </Link>
           </div>
 
-          {/* Plan 2: Signature (Most Popular) */}
+          {/* Plan 2: Signature */}
           <div className="bg-gradient-to-b from-[#FAF7F2] to-white rounded-3xl p-7 sm:p-8 border-2 border-[#B69A70] shadow-xl relative flex flex-col justify-between lg:-translate-y-2">
             <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-wine text-gold-light border border-gold/60 text-[11px] font-bold uppercase tracking-wider px-4 py-1 rounded-full shadow-md whitespace-nowrap">
-              Most Popular
+              {siteConfig.pricing.signature.badge}
             </div>
             <div>
               <div className="flex items-center justify-between mb-4 pt-1">
@@ -1246,7 +1246,7 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
         </div>
         <div className="flex items-center gap-2">
           <a
-            href={`https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent("Hi, I'd like to know more about Aahvaaan")}`}
+            href={getWhatsAppUrl("Hi, I'd like to know more about Aahvaaan")}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Chat on WhatsApp"

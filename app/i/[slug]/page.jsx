@@ -1,7 +1,11 @@
 import { notFound } from 'next/navigation';
 import LiveInvitationClient from '@/src/components/invitation/LiveInvitationClient';
+import DemoInvitationClient from '@/src/components/invitation/DemoInvitationClient';
 import ArchivedInvitationNotice from '@/src/components/invitation/ArchivedInvitationNotice';
 import { fetchPublicInvitation } from '@/lib/invitations/public';
+import { buildDemoInvitation } from '@/lib/invitations/demo';
+
+const OPEN_DEMO_SLUGS = new Set(['ananya-kabir', 'sample']);
 
 export const revalidate = 60;
 
@@ -28,7 +32,10 @@ function formatCityAndDate(weddingDate, venueName, venueAddress) {
 
 export async function generateMetadata({ params }) {
   const slug = params?.slug;
-  const invitation = await fetchPublicInvitation(slug);
+  const isDemoAlias = OPEN_DEMO_SLUGS.has(slug);
+  const invitation = isDemoAlias
+    ? buildDemoInvitation('mor-pankh', { openLink: true, slug })
+    : await fetchPublicInvitation(slug);
 
   if (!invitation) {
     return {
@@ -84,7 +91,15 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function OpenInviteSlugPage({ params }) {
-  const invitation = await fetchPublicInvitation(params?.slug);
+  const slug = params?.slug;
+  if (OPEN_DEMO_SLUGS.has(slug)) {
+    return (
+      <DemoInvitationClient
+        invitation={buildDemoInvitation('mor-pankh', { openLink: true, slug })}
+      />
+    );
+  }
+  const invitation = await fetchPublicInvitation(slug);
   if (!invitation) {
     notFound();
   }

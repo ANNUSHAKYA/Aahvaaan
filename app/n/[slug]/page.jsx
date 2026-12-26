@@ -1,7 +1,11 @@
 import { notFound } from 'next/navigation';
 import LiveInvitationClient from '@/src/components/invitation/LiveInvitationClient';
+import DemoInvitationClient from '@/src/components/invitation/DemoInvitationClient';
 import ArchivedInvitationNotice from '@/src/components/invitation/ArchivedInvitationNotice';
 import { fetchPublicGuestInvitation } from '@/lib/invitations/public';
+import { buildDemoInvitation } from '@/lib/invitations/demo';
+
+const NAMED_DEMO_SLUGS = new Set(['sharma-family', 'sharma-family-sample']);
 
 export const revalidate = 60;
 
@@ -28,7 +32,10 @@ function formatCityAndDate(weddingDate, venueName, venueAddress) {
 
 export async function generateMetadata({ params }) {
   const slug = params?.slug;
-  const invitation = await fetchPublicGuestInvitation(slug);
+  const isDemoAlias = NAMED_DEMO_SLUGS.has(slug);
+  const invitation = isDemoAlias
+    ? buildDemoInvitation('mor-pankh', { slug, guestName: 'Sharma Family' })
+    : await fetchPublicGuestInvitation(slug);
 
   if (!invitation) {
     return {
@@ -85,7 +92,15 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function NamedInviteSlugPage({ params }) {
-  const invitation = await fetchPublicGuestInvitation(params?.slug);
+  const slug = params?.slug;
+  if (NAMED_DEMO_SLUGS.has(slug)) {
+    return (
+      <DemoInvitationClient
+        invitation={buildDemoInvitation('mor-pankh', { slug, guestName: 'Sharma Family' })}
+      />
+    );
+  }
+  const invitation = await fetchPublicGuestInvitation(slug);
   if (!invitation) {
     notFound();
   }

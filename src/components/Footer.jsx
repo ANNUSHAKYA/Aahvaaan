@@ -101,8 +101,23 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/faq" className="hover:text-gold transition-colors">
+                <Link to="/#features" className="hover:text-gold transition-colors">
+                  Features
+                </Link>
+              </li>
+              <li>
+                <Link to="/#send" className="hover:text-gold transition-colors">
+                  Sending
+                </Link>
+              </li>
+              <li>
+                <Link to="/#faqs" className="hover:text-gold transition-colors">
                   FAQs
+                </Link>
+              </li>
+              <li>
+                <Link to="/faq" className="hover:text-gold transition-colors">
+                  FAQ Guide
                 </Link>
               </li>
             </ul>
