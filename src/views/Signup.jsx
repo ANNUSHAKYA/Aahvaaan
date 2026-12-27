@@ -3,13 +3,13 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from '../lib/router-compat';
 import { motion } from 'framer-motion';
-import { AlertCircle, Eye, EyeOff, CheckCircle2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Mail, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AuthIllustration from '../components/auth/AuthIllustration';
 import { trackEvent } from '@/lib/analytics/track';
 
 export default function Signup() {
-  const { user, loading: authLoading, signUp, signInWithGoogle } = useAuth();
+  const { user, loading: authLoading, signInWithGoogle, signInWithOtp } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const rawNext = searchParams?.get('next') || searchParams?.get('from') || '/dashboard';
@@ -19,16 +19,8 @@ export default function Signup() {
       ? `/login?next=${encodeURIComponent(nextDestination)}`
       : '/login';
 
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-    agree: true,
-  });
-
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [email, setEmail] = useState('');
+  const [agree, setAgree] = useState(true);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -49,23 +41,11 @@ export default function Signup() {
     e.preventDefault();
     setError(null);
 
-    if (!form.name.trim()) {
-      setError('Please enter your name.');
+    if (!email.trim()) {
+      setError('Please enter your email address.');
       return;
     }
-    if (form.password.length < 8) {
-      setError('Password must be at least 8 characters.');
-      return;
-    }
-    if (/\s/.test(form.password)) {
-      setError('Password must not contain spaces.');
-      return;
-    }
-    if (form.password !== form.confirmPassword) {
-      setError('Passwords do not match.');
-      return;
-    }
-    if (!form.agree) {
+    if (!agree) {
       setError('Please agree to the Terms of Service & Privacy Policy.');
       return;
     }
@@ -73,22 +53,12 @@ export default function Signup() {
     setLoading(true);
 
     try {
-      const data = await signUp({
-        email: form.email.trim(),
-        password: form.password,
-        name: form.name.trim(),
-      });
-
-      trackEvent('signup_completed', { method: 'email' });
-
-      if (data?.user && !data?.session) {
-        setSuccess(true);
-      } else {
-        navigate(nextDestination);
-      }
+      await signInWithOtp(email.trim(), nextDestination);
+      trackEvent('signup_completed', { method: 'magic_link' });
+      setSuccess(true);
     } catch (err) {
       console.error('Signup error:', err);
-      setError(err.message || 'Signup failed. Please try again.');
+      setError(err.message || 'Could not send magic link. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -123,7 +93,6 @@ export default function Signup() {
         transition={{ duration: 0.35 }}
         className="w-full max-w-4xl bg-white rounded-3xl sm:rounded-[32px] border border-gray-100 shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 relative"
       >
-        {/* Close Button Top Right */}
         <button
           type="button"
           onClick={handleClose}
@@ -133,12 +102,10 @@ export default function Signup() {
           <X size={18} />
         </button>
 
-        {/* Left Side: Modern 3D Wedding Graphic */}
         <div className="hidden md:flex p-4 bg-gradient-to-br from-ivory to-champagne/30 items-center justify-center border-r border-gray-100">
           <AuthIllustration />
         </div>
 
-        {/* Right Side: Form */}
         <div className="p-7 sm:p-10 lg:p-12 flex flex-col justify-center">
           <div className="text-center sm:text-left mb-6">
             <Link to="/" className="inline-block mb-3">
@@ -147,10 +114,10 @@ export default function Signup() {
               </span>
             </Link>
             <h2 className="font-heading text-2xl sm:text-3xl font-bold text-charcoal">
-              Create your account
+              Start your free draft
             </h2>
-            <p className="font-body text-xs text-charcoal/60 mt-1">
-              Hosts start here - guests never need an account, they just open their link.
+            <p className="font-body text-xs text-charcoal/65 mt-1">
+              Sign up instantly with Google or an email magic link — guests never need an account.
             </p>
           </div>
 
@@ -164,20 +131,20 @@ export default function Signup() {
           {success ? (
             <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-center">
               <CheckCircle2 size={36} className="text-emerald-600 mx-auto mb-2" />
-              <h3 className="font-heading text-lg font-bold mb-1">Check Your Email</h3>
+              <h3 className="font-heading text-lg font-bold mb-1">Check Your Inbox</h3>
               <p className="text-xs text-emerald-700 leading-relaxed mb-4">
-                We sent a confirmation link to <strong>{form.email}</strong>. Click the link to complete registration and open your dashboard.
+                We sent an instant sign-in magic link to <strong>{email}</strong>. Click it to open your draft editor right away.
               </p>
-              <Link
-                to="/login"
-                className="inline-block px-6 py-2.5 rounded-full bg-wine text-white text-xs font-semibold uppercase tracking-wider"
+              <button
+                type="button"
+                onClick={() => setSuccess(false)}
+                className="text-xs font-semibold text-emerald-800 underline"
               >
-                Proceed to Log In
-              </Link>
+                Use a different email
+              </button>
             </div>
           ) : (
             <>
-              {/* Google Button */}
               <button
                 type="button"
                 onClick={handleGoogle}
@@ -205,92 +172,33 @@ export default function Signup() {
                 <span>{googleLoading ? 'Connecting...' : 'Continue with Google'}</span>
               </button>
 
-              {/* Divider */}
               <div className="relative my-4">
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-gray-200" />
                 </div>
                 <div className="relative flex justify-center text-xs">
-                  <span className="bg-white px-3 text-gray-400 font-medium">or</span>
+                  <span className="bg-white px-3 text-gray-400 font-medium">or email magic link</span>
                 </div>
               </div>
 
-              {/* Form */}
               <form onSubmit={handleSubmit} className="space-y-3">
-                <div>
-                  <input
-                    type="text"
-                    required
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="Your name"
-                    className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-gray-200 text-charcoal text-xs sm:text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-wine/20 focus:border-wine transition-all"
-                  />
-                </div>
-
                 <div>
                   <input
                     type="email"
                     required
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
                     className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-gray-200 text-charcoal text-xs sm:text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-wine/20 focus:border-wine transition-all"
                   />
                 </div>
 
-                {/* Password & Confirm Side-by-Side (exact screenshot layout) */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="relative">
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      value={form.password}
-                      onChange={(e) => setForm({ ...form, password: e.target.value })}
-                      placeholder="Password"
-                      className="w-full px-3.5 py-2.5 sm:py-3 pr-8 rounded-xl border border-gray-200 text-charcoal text-xs sm:text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-wine/20 focus:border-wine transition-all"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-charcoal transition-colors"
-                      title={showPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
-                    </button>
-                  </div>
-
-                  <div className="relative">
-                    <input
-                      type={showConfirmPassword ? 'text' : 'password'}
-                      required
-                      value={form.confirmPassword}
-                      onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
-                      placeholder="Confirm"
-                      className="w-full px-3.5 py-2.5 sm:py-3 pr-8 rounded-xl border border-gray-200 text-charcoal text-xs sm:text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-wine/20 focus:border-wine transition-all"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-charcoal transition-colors"
-                      title={showConfirmPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showConfirmPassword ? <EyeOff size={14} /> : <Eye size={14} />}
-                    </button>
-                  </div>
-                </div>
-
-                <p className="text-[10px] text-gray-400 pl-1">
-                  At least 8 characters, no spaces.
-                </p>
-
-                {/* Terms Checkbox */}
                 <div className="pt-1">
                   <label className="flex items-center gap-2 cursor-pointer select-none">
                     <input
                       type="checkbox"
-                      checked={form.agree}
-                      onChange={(e) => setForm({ ...form, agree: e.target.checked })}
+                      checked={agree}
+                      onChange={(e) => setAgree(e.target.checked)}
                       className="w-3.5 h-3.5 text-wine rounded border-gray-300 focus:ring-wine"
                     />
                     <span className="text-[10px] sm:text-[11px] font-semibold text-charcoal/70 tracking-wider">
@@ -299,23 +207,22 @@ export default function Signup() {
                   </label>
                 </div>
 
-                {/* Register Button */}
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 px-4 mt-2 rounded-2xl bg-gradient-to-r from-[#6B1D2F] via-[#851C34] to-[#A02845] hover:opacity-95 text-white font-body font-semibold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50"
+                  className="w-full py-3.5 px-4 mt-2 rounded-2xl bg-gradient-to-r from-[#6B1D2F] via-[#851C34] to-[#A02845] hover:opacity-95 text-white font-body font-semibold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 inline-flex items-center justify-center gap-2"
                 >
-                  {loading ? 'Creating account...' : 'Register'}
+                  <Mail size={15} />
+                  <span>{loading ? 'Sending magic link...' : 'Email me a magic link'}</span>
                 </button>
               </form>
 
-              {/* Already registered link */}
               <div className="mt-4 text-center">
                 <Link
                   to={loginHref}
                   className="text-xs text-wine hover:text-wine-dark font-medium transition-colors"
                 >
-                  Already registered?
+                  Already have an account? Sign in
                 </Link>
               </div>
             </>

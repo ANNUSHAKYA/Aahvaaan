@@ -33,7 +33,7 @@ const InteractiveDiyaHook = dynamic(
 );
 import templates from '../data/templates';
 import { checkRateLimit, recordRateLimitAction } from '../utils/rateLimiter';
-import siteConfig, { buildPlanComparisonRows, buildHomeFaqs, getWhatsAppUrl } from '../../lib/siteConfig';
+import siteConfig, { buildPlanComparisonRows, buildHomeFaqs, getMinPlanPriceDisplay, getWhatsAppUrl } from '../../lib/siteConfig';
 import { getRememberedTemplate, trackEvent } from '@/lib/analytics/track';
 
 // ─── FAQ Accordion Item (Always in DOM for SEO / Crawlers, Toggled via CSS) ───
@@ -70,10 +70,18 @@ function FAQAccordionItem({ question, answer, isOpen, onToggle, index }) {
   );
 }
 
-export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) {
+export default function Home({
+  heroMedia = { hasMp4: false, hasWebm: false },
+  inactiveTemplateSlugs = [],
+}) {
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const [rememberedTemplate, setRememberedTemplate] = useState(null);
   const [heroVideoFailed, setHeroVideoFailed] = useState(false);
+
+  const visibleTemplates = templates.filter(
+    (t) => t.isActive !== false && !inactiveTemplateSlugs.includes(t.id)
+  );
+  const minPlanPriceDisplay = getMinPlanPriceDisplay();
 
   const hasHeroVideoFiles = Boolean(heroMedia?.hasMp4 && heroMedia?.hasWebm);
   const hasHeroVideo = Boolean(hasHeroVideoFiles && !heroVideoFailed);
@@ -399,9 +407,9 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
           </p>
         </div>
 
-        {/* All Templates Centered Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-4xl mx-auto">
-          {templates.map((tmpl) => (
+        {/* All Templates 3-Card Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          {visibleTemplates.map((tmpl) => (
             <div
               key={tmpl.id}
               className="bg-white rounded-3xl overflow-hidden border border-champagne/70 shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-500 flex flex-col group relative"
@@ -423,7 +431,7 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
                 </div>
 
                 <div className="absolute top-3.5 right-3.5 bg-wine text-white text-xs font-semibold px-3 py-1 rounded-full shadow-xs">
-                  {tmpl.priceDisplay || `From ${siteConfig.plans.starter.priceDisplay}`}
+                  From {minPlanPriceDisplay}
                 </div>
               </Link>
 
@@ -453,7 +461,7 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
                       ))}
                     </div>
                     <span className="text-xs font-semibold text-wine">
-                      {tmpl.priceDisplay || `From ${siteConfig.plans.starter.priceDisplay}`}
+                      From {minPlanPriceDisplay}
                     </span>
                   </div>
 

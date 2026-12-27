@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from 'react';
 import MorPankhInvitation from '@/src/components/invitation/templates/MorPankhInvitation';
+import ShahiRajwadaTemplate from '@/src/components/templates/shahi-rajwada/ShahiRajwadaTemplate';
 import GulbahaarInvitation from '@/src/components/invitation/templates/gulbahaar/GulbahaarInvitation';
 import InvitationMotionShell from '@/src/components/invitation/shared/InvitationMotionShell';
 import GuestRsvpForm from '@/src/components/invitation/GuestRsvpForm';
@@ -92,17 +93,38 @@ export default function LiveInvitationClient({
 
   const canonicalSlug = resolveTemplateSlug(invitation.template_slug);
   const theme = getTemplateTheme(canonicalSlug);
+  const summary = {
+    coupleName: `${invitation.bride_name} & ${invitation.groom_name}`,
+    dateLabel: invitation.wedding_date ? formatWeddingDate(invitation.wedding_date) : undefined,
+    venueLabel: invitation.venue_name || invitation.venue_address || undefined,
+    eventsCount: Array.isArray(invitation.events) ? invitation.events.length : 0,
+    mapsUrl: invitation.maps_url || undefined,
+  };
 
   if (canonicalSlug === 'gulbahaar') {
     return (
-      <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={false}>
+      <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={true} summary={summary}>
         <GulbahaarInvitation content={gulbahaarContent} invitation={invitation} />
       </InvitationMotionShell>
     );
   }
 
+  if (canonicalSlug === 'rajwada-sandhya') {
+    return (
+      <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={true} summary={summary}>
+        <ShahiRajwadaTemplate
+          theme={theme}
+          content={content}
+          guestName={invitation.guest?.display_name}
+          rsvpComponent={<GuestRsvpForm invitation={invitation} />}
+          isPreview={Boolean(invitation.is_sample)}
+        />
+      </InvitationMotionShell>
+    );
+  }
+
   return (
-    <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={true}>
+    <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={true} summary={summary}>
       <MorPankhInvitation
         template={theme}
         content={content}

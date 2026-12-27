@@ -4,6 +4,7 @@ import React, { useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import MorPankhInvitation from '@/src/components/invitation/templates/MorPankhInvitation';
+import ShahiRajwadaTemplate from '@/src/components/templates/shahi-rajwada/ShahiRajwadaTemplate';
 import GulbahaarInvitation from '@/src/components/invitation/templates/gulbahaar/GulbahaarInvitation';
 import InvitationMotionShell from '@/src/components/invitation/shared/InvitationMotionShell';
 import GuestRsvpForm from '@/src/components/invitation/GuestRsvpForm';
@@ -13,10 +14,13 @@ import { rememberSelectedTemplate, trackEvent } from '@/lib/analytics/track';
 
 export default function DemoInvitationClient({
   invitation,
+  bannerLabel = 'Live Demo',
 }: {
   invitation: PublicInvitation;
+  bannerLabel?: string;
 }) {
   const theme = getTemplateTheme(invitation.template_slug);
+  const isRajwada = theme.id === 'rajwada-sandhya';
   const isGulbahaar = theme.id === 'gulbahaar';
 
   useEffect(() => {
@@ -53,8 +57,16 @@ export default function DemoInvitationClient({
     ? `Namaste, ${invitation.guest.display_name}`
     : undefined;
 
+  const summary = {
+    coupleName: `${invitation.bride_name} & ${invitation.groom_name}`,
+    dateLabel: '14 February 2027',
+    venueLabel: invitation.venue_name || invitation.venue_address,
+    eventsCount: Array.isArray(invitation.events) ? invitation.events.length : 0,
+    mapsUrl: invitation.maps_url || undefined,
+  };
+
   return (
-    <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={!isGulbahaar}>
+    <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={true} isDemoBanner={true} summary={summary}>
       {/* Top Floating Demo Banner + Switcher */}
       <div className="fixed top-3.5 left-3.5 z-50 flex flex-wrap items-center gap-2">
         <div
@@ -65,19 +77,27 @@ export default function DemoInvitationClient({
           }}
         >
           <Sparkles size={12} style={{ color: theme.colors.accent }} />
-          <span>Live Demo</span>
+          <span>{bannerLabel}</span>
           <span className="text-white/40 hidden sm:inline">·</span>
           <Link
-            href={isGulbahaar ? '/demo/mor-pankh' : '/demo/gulbahaar'}
+            href={isRajwada ? '/demo/mor-pankh' : '/demo/rajwada-sandhya'}
             className="hidden sm:inline underline underline-offset-2 hover:text-[#F4E7C8]"
           >
-            Try {isGulbahaar ? 'Mor Pankh' : 'Gulbahaar'}
+            Try {isRajwada ? 'Mor Pankh' : 'Rajwada Sandhya'}
           </Link>
         </div>
       </div>
 
       {isGulbahaar ? (
         <GulbahaarInvitation content={content} isDemo />
+      ) : isRajwada ? (
+        <ShahiRajwadaTemplate
+          theme={theme}
+          content={content}
+          guestName={greetingDisplay}
+          rsvpComponent={<GuestRsvpForm invitation={invitation} demoMode />}
+          isPreview={false}
+        />
       ) : (
         <MorPankhInvitation
           template={theme}
@@ -96,10 +116,10 @@ export default function DemoInvitationClient({
       )}
 
       {/* Floating "Make this invitation yours" CTA -> Pricing section */}
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40">
+      <div className="fixed bottom-16 right-4 z-40">
         <Link
           href="/#pricing"
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#F5E5BC]/80 bg-gradient-to-r from-[#512D38] via-[#6B3D4A] to-[#8C3A50] px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-semibold text-[#FAF7F2] shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition hover:brightness-110 active:scale-95 whitespace-nowrap"
+          className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#F5E5BC]/80 bg-gradient-to-r from-[#512D38] via-[#6B3D4A] to-[#8C3A50] px-4 sm:px-5 py-2 text-xs font-semibold text-[#FAF7F2] shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition hover:brightness-110 active:scale-95 whitespace-nowrap"
         >
           <span>Make this invitation yours</span>
           <ArrowRight size={14} className="text-[#E3D3AE]" />

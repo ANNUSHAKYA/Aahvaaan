@@ -797,6 +797,7 @@ export function mountPalace(root, { startOpen = false, onOpen, onReveal, onScene
 
   return {
     open: () => open(true),
+    skipIntro: () => open(false),
     sendLantern,
     /** Scrolls to a section id, opening the invitation first if needed. */
     goTo(id) {

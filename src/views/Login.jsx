@@ -3,12 +3,12 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation, useSearchParams } from '../lib/router-compat';
 import { motion } from 'framer-motion';
-import { AlertCircle, Eye, EyeOff, X } from 'lucide-react';
+import { AlertCircle, Mail, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AuthIllustration from '../components/auth/AuthIllustration';
 
 export default function Login() {
-  const { user, loading: authLoading, signIn, signInWithGoogle, signInWithOtp } = useAuth();
+  const { user, loading: authLoading, signInWithGoogle, signInWithOtp } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -23,9 +23,7 @@ export default function Login() {
       ? `/signup?next=${encodeURIComponent(from)}`
       : '/signup';
 
-  const [authMode, setAuthMode] = useState('password'); // 'password' | 'otp'
-  const [form, setForm] = useState({ email: '', password: '' });
-  const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -51,19 +49,18 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
+    if (!email.trim()) {
+      setError('Please enter your email address.');
+      return;
+    }
     setLoading(true);
 
     try {
-      if (authMode === 'otp') {
-        await signInWithOtp(form.email.trim(), from);
-        setOtpSent(true);
-      } else {
-        await signIn({ email: form.email.trim(), password: form.password });
-        navigate(from, { replace: true });
-      }
+      await signInWithOtp(email.trim(), from);
+      setOtpSent(true);
     } catch (err) {
-      console.error('Login error:', err);
-      setError(err.message || 'Login failed. Please try again.');
+      console.error('Magic link error:', err);
+      setError(err.message || 'Could not send login link. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -76,7 +73,7 @@ export default function Login() {
       await signInWithGoogle(from);
     } catch (err) {
       console.error('Google OAuth error:', err);
-      setError(err.message || 'Google sign-in failed. Please try with email/password.');
+      setError(err.message || 'Google sign-in failed. Please try email magic link.');
       setGoogleLoading(false);
     }
   };
@@ -97,7 +94,6 @@ export default function Login() {
         transition={{ duration: 0.35 }}
         className="w-full max-w-4xl bg-white rounded-3xl sm:rounded-[32px] border border-gray-100 shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 relative"
       >
-        {/* Close Button on Top Right (Exact Balcony screenshot match) */}
         <button
           type="button"
           onClick={handleClose}
@@ -107,14 +103,11 @@ export default function Login() {
           <X size={18} />
         </button>
 
-        {/* Left Side: Modern 3D/Card Wedding Illustration */}
         <div className="hidden md:flex p-4 bg-gradient-to-br from-ivory to-champagne/30 items-center justify-center border-r border-gray-100">
           <AuthIllustration />
         </div>
 
-        {/* Right Side: Clean Form */}
         <div className="p-7 sm:p-10 lg:p-12 flex flex-col justify-center">
-          {/* Brand header */}
           <div className="text-center sm:text-left mb-6">
             <Link to="/" className="inline-block mb-3">
               <span className="font-heading text-2xl font-bold text-wine tracking-wide">
@@ -124,8 +117,8 @@ export default function Login() {
             <h2 className="font-heading text-2xl sm:text-3xl font-bold text-charcoal">
               Welcome back
             </h2>
-            <p className="font-body text-xs text-charcoal/60 mt-1">
-              Log in to manage your invitations.
+            <p className="font-body text-xs text-charcoal/65 mt-1">
+              Sign in with Google or an instant email magic link — no password needed.
             </p>
           </div>
 
@@ -170,113 +163,55 @@ export default function Login() {
               <div className="w-full border-t border-gray-200" />
             </div>
             <div className="relative flex justify-center text-xs">
-              <span className="bg-white px-3 text-gray-400 font-medium">or</span>
+              <span className="bg-white px-3 text-gray-400 font-medium">or email magic link</span>
             </div>
-          </div>
-
-          {/* Auth Mode Toggle (Password vs Email OTP) */}
-          <div className="flex p-1 bg-gray-100 rounded-xl mb-4 text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode('password');
-                setOtpSent(false);
-              }}
-              className={`flex-1 py-1.5 rounded-lg transition-all ${
-                authMode === 'password' ? 'bg-white text-gray-900 shadow-2xs' : 'text-gray-500 hover:text-gray-900'
-              }`}
-            >
-              Password
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode('otp');
-                setOtpSent(false);
-              }}
-              className={`flex-1 py-1.5 rounded-lg transition-all ${
-                authMode === 'otp' ? 'bg-white text-gray-900 shadow-2xs' : 'text-gray-500 hover:text-gray-900'
-              }`}
-            >
-              Email OTP
-            </button>
           </div>
 
           {otpSent ? (
             <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs space-y-2 mb-4">
-              <span className="font-bold block text-sm">✉️ Check your inbox!</span>
+              <span className="font-bold block text-sm">Check your inbox</span>
               <p className="leading-relaxed">
-                We sent an instant login OTP link to <strong>{form.email}</strong>. Tap the link in your email to immediately access your dashboard.
+                We sent an instant sign-in magic link to <strong>{email}</strong>. Tap the link in your email to open your invitations dashboard.
               </p>
               <button
                 type="button"
                 onClick={() => setOtpSent(false)}
                 className="text-emerald-700 underline font-semibold mt-1 inline-block"
               >
-                Send again or use different email
+                Send again or use a different email
               </button>
             </div>
           ) : (
-            /* Form */
             <form onSubmit={handleSubmit} className="space-y-3.5">
               <div>
                 <input
                   type="email"
                   required
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   className="w-full px-4 py-3 rounded-xl border border-gray-200 text-charcoal text-xs sm:text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-wine/20 focus:border-wine transition-all"
                 />
               </div>
 
-              {authMode === 'password' && (
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    placeholder="Enter your password"
-                    className="w-full px-4 py-3 pr-10 rounded-xl border border-gray-200 text-charcoal text-xs sm:text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-wine/20 focus:border-wine transition-all"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-charcoal transition-colors"
-                    title={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              )}
-
-              {/* Gradient Submit Button */}
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 px-4 mt-2 rounded-2xl bg-gradient-to-r from-[#6B1D2F] via-[#851C34] to-[#A02845] hover:opacity-95 text-white font-body font-semibold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50"
+                className="w-full py-3.5 px-4 mt-1 rounded-2xl bg-gradient-to-r from-[#6B1D2F] via-[#851C34] to-[#A02845] hover:opacity-95 text-white font-body font-semibold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 inline-flex items-center justify-center gap-2"
               >
-                {loading
-                  ? authMode === 'otp' ? 'Sending Link...' : 'Logging in...'
-                  : authMode === 'otp' ? 'Send Login OTP Link' : 'Log in'}
+                <Mail size={15} />
+                <span>{loading ? 'Sending magic link...' : 'Email me a magic link'}</span>
               </button>
             </form>
           )}
 
-          {/* Links Below Button */}
-          <div className="mt-5 flex items-center justify-between text-xs font-body">
+          <div className="mt-5 text-center text-xs font-body">
+            <span className="text-charcoal/60">New to Aahvaaan? </span>
             <Link
               to={signupHref}
-              className="text-wine hover:text-wine-dark font-medium transition-colors"
+              className="text-wine hover:text-wine-dark font-semibold transition-colors"
             >
-              Create an account
-            </Link>
-            <Link
-              to="/forgot-password"
-              className="text-charcoal/60 hover:text-charcoal transition-colors"
-            >
-              Forgot password?
+              Create free account
             </Link>
           </div>
         </div>

@@ -58,12 +58,14 @@ const DraftDataSchema = z.object({
   groom_name: z.string().max(50).optional().default(''),
   family_note: z.string().max(500).optional().default(''),
   wedding_date: z.string().optional().default(''),
+  city: z.string().max(100).optional().default(''),
   events: z.array(EventSchema).optional().default([]),
   photos: z.array(z.string()).optional().default([]),
   music_choice: z.string().optional().default(''),
   music_meta: MusicMetaSchema,
   venue_name: z.string().max(150).optional().default(''),
   venue_address: z.string().max(300).optional().default(''),
+  place_id: z.string().max(255).optional().default(''),
   maps_url: z.string().optional().default(''),
   template_id: z.string().optional().default('mor-pankh'),
   hindi: HindiDraftSchema,
@@ -119,22 +121,41 @@ export async function createInvitation(templateSlug: string, planId: PlanId = 's
   const safePlan = getPlanConfig(planId).id;
 
   const safeSlug = `${templateSlug.split('-')[0] || 'invite'}-${crypto.randomBytes(4).toString('hex')}`;
+  const previewToken = crypto.randomBytes(16).toString('hex');
 
-  // Insert invitation row with explicit unique slug (safe even without DB column default)
-  const { data: inv, error: invErr } = await supabase
-    .from('invitations')
-    .insert({
-      owner_id: user.id,
-      slug: safeSlug,
-      template_id: templateSlug,   // TEXT matches the existing templates.id
-      plan: safePlan,
-      status: 'draft',
-      couple_names: { bride: '', groom: '' },
-      events: [],
-      photos: [],
-    })
-    .select('id, slug')
-    .single();
+  const insertPayload: Record<string, unknown> = {
+    owner_id: user.id,
+    slug: safeSlug,
+    template_id: templateSlug,
+    plan: safePlan,
+    status: 'draft',
+    draft_preview_token: previewToken,
+    couple_names: { bride: '', groom: '' },
+    events: [],
+    photos: [],
+  };
+
+  let inv: { id: string; slug: string } | null = null;
+  let invErr: { message?: string } | null = null;
+
+  for (let i = 0; i < 2; i++) {
+    const res = await supabase
+      .from('invitations')
+      .insert(insertPayload)
+      .select('id, slug')
+      .single();
+    if (!res.error && res.data) {
+      inv = res.data;
+      invErr = null;
+      break;
+    }
+    invErr = res.error;
+    if (res.error?.message?.includes('draft_preview_token')) {
+      delete insertPayload.draft_preview_token;
+      continue;
+    }
+    break;
+  }
 
   if (invErr || !inv) {
     console.error('createInvitation error', invErr);
@@ -254,16 +275,31 @@ export async function saveDraft(invitationId: string, rawData: unknown) {
 
   if (draftErr) return { error: draftErr.message };
 
-  // Mirror couple names and wedding date to invitations for dashboard display
-  const { error: invErr } = await supabase
+  // Mirror couple names, place_id, and wedding date to invitations
+  const mirrorPatch: Record<string, unknown> = {
+    couple_names: coupleNames,
+    wedding_date: data.wedding_date || null,
+    updated_at: new Date().toISOString(),
+  };
+  if (typeof data.place_id === 'string') {
+    mirrorPatch.place_id = data.place_id || null;
+  }
+
+  let { error: invErr } = await supabase
     .from('invitations')
-    .update({
-      couple_names: coupleNames,
-      wedding_date: data.wedding_date || null,
-      updated_at: new Date().toISOString(),
-    })
+    .update(mirrorPatch)
     .eq('id', invitationId)
     .eq('owner_id', user.id);
+
+  if (invErr?.message?.includes('place_id')) {
+    delete mirrorPatch.place_id;
+    const retry = await supabase
+      .from('invitations')
+      .update(mirrorPatch)
+      .eq('id', invitationId)
+      .eq('owner_id', user.id);
+    invErr = retry.error;
+  }
 
   if (invErr) console.warn('saveDraft mirror error', invErr);
 
@@ -360,28 +396,41 @@ export async function publishInvitation(invitationId: string, chosenPlanId?: Pla
   const windowEnds = new Date(now);
   windowEnds.setMonth(windowEnds.getMonth() + planCfg.windowMonths);
 
-  const { error: pubErr } = await supabase
+  const publishPayload: Record<string, unknown> = {
+    status: 'published',
+    plan: planCfg.id,
+    couple_names: buildCoupleNamesPayload(draftData),
+    wedding_date: (draftData.wedding_date as string) || null,
+    events: (draftData.events as unknown[]) || [],
+    photos: (draftData.photos as string[]) || [],
+    music_choice: (draftData.music_choice as string) || null,
+    music_meta: draftData.music_meta || null,
+    family_note: (draftData.family_note as string) || null,
+    venue_name: (draftData.venue_name as string) || null,
+    venue_address: (draftData.venue_address as string) || null,
+    place_id: (draftData.place_id as string) || null,
+    maps_url: (draftData.maps_url as string) || null,
+    ...(draftData.template_id ? { template_id: draftData.template_id as string } : {}),
+    published_at: now.toISOString(),
+    edit_window_ends_at: windowEnds.toISOString(),
+    updated_at: now.toISOString(),
+  };
+
+  let { error: pubErr } = await supabase
     .from('invitations')
-    .update({
-      status: 'published',
-      plan: planCfg.id,
-      couple_names: buildCoupleNamesPayload(draftData),
-      wedding_date: (draftData.wedding_date as string) || null,
-      events: (draftData.events as unknown[]) || [],
-      photos: (draftData.photos as string[]) || [],
-      music_choice: (draftData.music_choice as string) || null,
-      music_meta: draftData.music_meta || null,
-      family_note: (draftData.family_note as string) || null,
-      venue_name: (draftData.venue_name as string) || null,
-      venue_address: (draftData.venue_address as string) || null,
-      maps_url: (draftData.maps_url as string) || null,
-      ...(draftData.template_id ? { template_id: draftData.template_id as string } : {}),
-      published_at: now.toISOString(),
-      edit_window_ends_at: windowEnds.toISOString(),
-      updated_at: now.toISOString(),
-    })
+    .update(publishPayload)
     .eq('id', invitationId)
     .eq('owner_id', user.id);
+
+  if (pubErr?.message?.includes('place_id')) {
+    delete publishPayload.place_id;
+    const retry = await supabase
+      .from('invitations')
+      .update(publishPayload)
+      .eq('id', invitationId)
+      .eq('owner_id', user.id);
+    pubErr = retry.error;
+  }
 
   if (pubErr) return { error: pubErr.message };
 
@@ -587,11 +636,82 @@ export async function createGuest(invitationId: string, displayName: string, max
     slug: rawGuest.slug || rawGuest.personal_slug || rawGuest.guest_code || guestSlug,
     display_name: rawGuest.display_name || rawGuest.salutation_name || rawGuest.name || cleanDisplayName,
     max_party_size: rawGuest.max_party_size ?? rawGuest.max_attendees ?? maxPartySizeVal,
+    delivery_status: rawGuest.delivery_status || 'pending',
+    sent_at: rawGuest.sent_at || null,
     created_at: rawGuest.created_at,
   };
 
   revalidatePath(`/dashboard/invitations/${invitationId}/edit`);
   return { ok: true, guest };
+}
+
+/**
+ * Mark a guest invitation link as sent/unsent on WhatsApp.
+ */
+export async function markGuestSent(guestId: string, invitationId: string, sent = true) {
+  const { supabase, user } = await requireAuth();
+
+  const { data: inv } = await supabase
+    .from('invitations')
+    .select('id')
+    .eq('id', invitationId)
+    .eq('owner_id', user.id)
+    .single();
+
+  if (!inv) return { error: 'Access denied' };
+
+  const nextStatus = sent ? 'sent' : 'pending';
+  const nextSentAt = sent ? new Date().toISOString() : null;
+  const patch: Record<string, unknown> = {
+    delivery_status: nextStatus,
+    sent_at: nextSentAt,
+  };
+
+  let { error } = await supabase
+    .from('guests')
+    .update(patch)
+    .eq('id', guestId)
+    .eq('invitation_id', invitationId);
+
+  if (error?.message?.includes('sent_at')) {
+    delete patch.sent_at;
+    const retry = await supabase
+      .from('guests')
+      .update(patch)
+      .eq('id', guestId)
+      .eq('invitation_id', invitationId);
+    error = retry.error;
+  }
+
+  if (error) return { error: error.message };
+  return { ok: true, delivery_status: nextStatus, sent_at: nextSentAt };
+}
+
+/**
+ * Ensure the draft invitation has a random shareable phone-preview token.
+ */
+export async function ensureDraftPreviewToken(invitationId: string) {
+  const { supabase, user } = await requireAuth();
+
+  const { data: inv } = await supabase
+    .from('invitations')
+    .select('id, owner_id, draft_preview_token')
+    .eq('id', invitationId)
+    .eq('owner_id', user.id)
+    .maybeSingle();
+
+  if (!inv) return { error: 'Invitation not found' };
+  if (inv.draft_preview_token) return { ok: true, token: inv.draft_preview_token };
+
+  const token = crypto.randomBytes(16).toString('hex');
+  const { error } = await supabase
+    .from('invitations')
+    .update({ draft_preview_token: token })
+    .eq('id', invitationId)
+    .eq('owner_id', user.id);
+
+  if (error) return { error: error.message };
+  return { ok: true, token };
 }
 
 /**

@@ -85,23 +85,12 @@ export function getPlanConfig(planId?: string | null): PlanLimits {
   return plans.signature;
 }
 
-/**
- * Returns effective plan pricing for a specific template.
- * Mor Pankh Starter is set to ₹2 for live payment testing.
- */
-export function getEffectivePlanConfig(
-  planId?: string | null,
-  templateId?: string | null
-): PlanLimits {
-  const base = getPlanConfig(planId);
-  if (base.id === 'starter' && templateId === 'mor-pankh') {
-    return {
-      ...base,
-      priceInr: 2,
-      priceDisplay: '₹2',
-    };
-  }
-  return base;
+export function getMinPlanPrice(): number {
+  return Math.min(...Object.values(plans).map((p) => p.priceInr));
+}
+
+export function getMinPlanPriceDisplay(): string {
+  return `₹${getMinPlanPrice().toLocaleString('en-IN')}`;
 }
 
 export interface FeatureFlags {
@@ -169,6 +158,13 @@ export interface SiteConfig {
   addons: {
     linksPacks: AddonPack[];
     updatesPacks: AddonPack[];
+    doneForYouSetup: {
+      id: string;
+      priceInr: number;
+      priceDisplay: string;
+      label: string;
+      description: string;
+    };
   };
   gstNote: string;
   support: {
@@ -401,10 +397,10 @@ export function getHomeSeoMeta() {
 }
 
 export function getTemplateSeoMeta(tmpl: { id: string; name: string; shortDescription: string }) {
-  const starterCfg = getEffectivePlanConfig('starter', tmpl.id);
+  const minPriceDisplay = getMinPlanPriceDisplay();
   return {
     title: `${tmpl.name} – Luxury Indian Wedding Invitation | Aahvaaan`,
-    description: `${tmpl.shortDescription} Starts from ${starterCfg.priceDisplay} with ${commonPlanFeatures.reveal.toLowerCase()}, ${plans.starter.namedLinks}–${plans.luxury.namedLinks} named links, ${commonPlanFeatures.hindiToggle} toggle, maps & RSVP.`,
+    description: `${tmpl.shortDescription} Starts from ${minPriceDisplay} with ${commonPlanFeatures.reveal.toLowerCase()}, ${plans.starter.namedLinks}–${plans.luxury.namedLinks} named links, ${commonPlanFeatures.hindiToggle} toggle, maps & RSVP.`,
   };
 }
 
@@ -432,6 +428,13 @@ export const siteConfig: SiteConfig = {
     updatesPacks: [
       { id: 'updates-5', orderType: 'addon_updates', quantity: 5, priceInr: 399, label: '+5 Live Updates' },
     ],
+    doneForYouSetup: {
+      id: 'done-for-you-setup',
+      priceInr: 799,
+      priceDisplay: '₹799',
+      label: 'Done-for-you setup & formatting',
+      description: 'Send your PDF, card photo, or details on WhatsApp and our team sets up your draft in English & Hindi.',
+    },
   },
 
   pricing: {

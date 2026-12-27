@@ -216,7 +216,40 @@ export interface Database {
           display_name?: string;
           slug?: string;
           max_party_size?: number;
+          delivery_status?: string;
+          sent_at?: string | null;
           created_at?: string;
+        };
+      };
+      setup_requests: {
+        Row: {
+          id: string;
+          owner_id: string;
+          invitation_id: string | null;
+          couple_names: string;
+          wedding_date: string | null;
+          city: string | null;
+          whatsapp_phone: string;
+          notes: string | null;
+          price_inr: number;
+          status: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          owner_id: string;
+          invitation_id?: string | null;
+          couple_names: string;
+          wedding_date?: string | null;
+          city?: string | null;
+          whatsapp_phone: string;
+          notes?: string | null;
+          price_inr?: number;
+          status?: string;
+          created_at?: string;
+        };
+        Update: {
+          status?: string;
         };
       };
       rsvps: {
