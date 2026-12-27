@@ -8,6 +8,27 @@ import {
 import * as XLSX from 'xlsx';
 import supabase, { isSupabaseConfigured } from '../../lib/supabase';
 
+/** Inserts into `guests` while stripping columns absent in older/newer Supabase schemas. */
+async function insertGuestCompat(supabaseClient, basePayload) {
+  const payload = { ...basePayload };
+  let lastError = null;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const res = await supabaseClient.from('guests').insert(payload);
+    if (!res.error) return null;
+    lastError = res.error;
+    const msg = res.error.message || '';
+    const missingCol =
+      msg.match(/Could not find the '([^']+)' column/i)?.[1] ||
+      msg.match(/column "([^"]+)" of relation "guests" does not exist/i)?.[1];
+    if (missingCol && missingCol in payload) {
+      delete payload[missingCol];
+      continue;
+    }
+    break;
+  }
+  return lastError;
+}
+
 export default function GuestListManager({ invitation, onClose, onRefreshMetrics }) {
   const [activeTab, setActiveTab] = useState('guests'); // 'guests' | 'rsvps'
   const [guests, setGuests] = useState([]);
@@ -181,13 +202,17 @@ export default function GuestListManager({ invitation, onClose, onRefreshMetrics
       const generatedSlug = `${newGuest.name.toLowerCase().replace(/[^a-z0-9]/g, '-').slice(0, 16)}-${Math.random().toString(36).substring(2, 7)}`;
 
       if (isSupabaseConfigured) {
-        const { error: insErr } = await supabase.from('guests').insert({
+        const insErr = await insertGuestCompat(supabase, {
           invitation_id: invitation.id,
           name: newGuest.name.trim(),
+          display_name: newGuest.name.trim(),
+          salutation_name: newGuest.name.trim(),
           phone: newGuest.phone.trim() || null,
           group_tag: newGuest.group_tag.trim() || 'General',
           custom_greeting: newGuest.custom_greeting.trim() || null,
           personal_slug: generatedSlug,
+          slug: generatedSlug,
+          guest_code: generatedSlug,
           delivery_status: 'pending',
         });
 
@@ -315,13 +340,17 @@ export default function GuestListManager({ invitation, onClose, onRefreshMetrics
           const personal_slug = `${name.toLowerCase().replace(/[^a-z0-9]/g, '-').slice(0, 16)}-${Math.random().toString(36).substring(2, 7)}`;
           
           if (isSupabaseConfigured) {
-            await supabase.from('guests').insert({
+            await insertGuestCompat(supabase, {
               invitation_id: invitation.id,
               name,
+              display_name: name,
+              salutation_name: name,
               phone: phone || null,
               group_tag,
               custom_greeting: custom_greeting || null,
               personal_slug,
+              slug: personal_slug,
+              guest_code: personal_slug,
               delivery_status: 'pending',
             });
           }

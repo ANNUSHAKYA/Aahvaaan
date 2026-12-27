@@ -517,19 +517,78 @@ export async function createGuest(invitationId: string, displayName: string, max
   if (!validated.success) return { error: validated.error.errors[0]?.message };
 
   const guestSlug = `g-${crypto.randomBytes(5).toString('hex')}`;
+  const cleanDisplayName = validated.data.display_name;
+  const maxPartySizeVal = validated.data.max_party_size;
 
-  const { data: guest, error: guestErr } = await supabase
-    .from('guests')
-    .insert({
-      invitation_id: invitationId,
-      slug: guestSlug,
-      display_name: validated.data.display_name,
-      max_party_size: validated.data.max_party_size,
-    })
-    .select('id, slug, display_name, max_party_size, created_at')
-    .single();
+  const legacyFallbacks: Record<string, unknown> = {
+    salutation_name: cleanDisplayName,
+    name: cleanDisplayName,
+    guest_code: guestSlug,
+    personal_slug: guestSlug,
+    max_attendees: maxPartySizeVal,
+    delivery_status: 'pending',
+    view_count: 0,
+  };
 
-  if (guestErr || !guest) return { error: guestErr?.message || 'Failed to create guest' };
+  const insertPayload: Record<string, unknown> = {
+    invitation_id: invitationId,
+    slug: guestSlug,
+    display_name: cleanDisplayName,
+    salutation_name: cleanDisplayName,
+    max_party_size: maxPartySizeVal,
+  };
+
+  let rawGuest: Record<string, any> | null = null;
+  let guestErr: { message?: string; code?: string } | null = null;
+
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const res = await supabase
+      .from('guests')
+      .insert(insertPayload)
+      .select('*')
+      .single();
+
+    if (!res.error && res.data) {
+      rawGuest = res.data as Record<string, any>;
+      guestErr = null;
+      break;
+    }
+
+    guestErr = res.error;
+    const msg = res.error?.message || '';
+    const code = res.error?.code || '';
+
+    const missingCol =
+      msg.match(/Could not find the '([^']+)' column/i)?.[1] ||
+      msg.match(/column "([^"]+)" of relation "guests" does not exist/i)?.[1];
+    if ((code === 'PGRST204' || missingCol) && missingCol && missingCol in insertPayload) {
+      delete insertPayload[missingCol];
+      continue;
+    }
+
+    const notNullCol = msg.match(
+      /null value in column "([^"]+)" of relation "guests" violates not-null constraint/i
+    )?.[1];
+    if ((code === '23502' || notNullCol) && notNullCol && !(notNullCol in insertPayload)) {
+      insertPayload[notNullCol] =
+        notNullCol in legacyFallbacks ? legacyFallbacks[notNullCol] : cleanDisplayName;
+      continue;
+    }
+
+    break;
+  }
+
+  if (guestErr || !rawGuest) {
+    return { error: guestErr?.message || 'Failed to create guest' };
+  }
+
+  const guest = {
+    id: rawGuest.id,
+    slug: rawGuest.slug || rawGuest.personal_slug || rawGuest.guest_code || guestSlug,
+    display_name: rawGuest.display_name || rawGuest.salutation_name || rawGuest.name || cleanDisplayName,
+    max_party_size: rawGuest.max_party_size ?? rawGuest.max_attendees ?? maxPartySizeVal,
+    created_at: rawGuest.created_at,
+  };
 
   revalidatePath(`/dashboard/invitations/${invitationId}/edit`);
   return { ok: true, guest };
