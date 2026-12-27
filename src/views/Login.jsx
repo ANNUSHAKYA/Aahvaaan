@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { Link, useNavigate, useLocation, useSearchParams } from '../lib/router-compat';
 import { motion } from 'framer-motion';
 import { AlertCircle, Mail, X } from 'lucide-react';
@@ -109,7 +110,15 @@ export default function Login() {
 
         <div className="p-7 sm:p-10 lg:p-12 flex flex-col justify-center">
           <div className="text-center sm:text-left mb-6">
-            <Link to="/" className="inline-block mb-3">
+            <Link to="/" className="inline-flex items-center gap-2.5 mb-3">
+              <Image
+                src="/logo-aahvaaan-mark.webp"
+                alt=""
+                aria-hidden="true"
+                width={34}
+                height={34}
+                className="h-8 w-8 rounded-full border border-gold/50 object-cover shrink-0 bg-[#FBF8EF]"
+              />
               <span className="font-heading text-2xl font-bold text-wine tracking-wide">
                 Aahvaaan
               </span>

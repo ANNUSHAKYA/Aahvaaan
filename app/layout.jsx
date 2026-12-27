@@ -47,7 +47,6 @@ export const metadata = {
       { url: '/favicon.ico', sizes: '32x32' },
       { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
       { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
-      { url: '/favicon.svg', type: 'image/svg+xml' },
     ],
     shortcut: '/favicon.ico',
     apple: [
@@ -84,7 +83,7 @@ export default function RootLayout({ children }) {
     '@type': 'Organization',
     name: 'Aahvaaan',
     url: siteOrigin,
-    logo: `${siteOrigin}/apple-touch-icon.png`,
+    logo: `${siteOrigin}/logo-aahvaaan.png`,
     description:
       'Luxury interactive wedding invitations crafted for Indian weddings with diya reveals, personal guest links, maps and music, shared via WhatsApp.',
     sameAs: [siteConfig.instagram],

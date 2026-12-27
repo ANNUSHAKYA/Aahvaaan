@@ -133,7 +133,7 @@ export async function initiatePayment({
       description: type === 'extra_guests'
         ? '50 Extra Personalized Invitation Links'
         : `${packageId.toUpperCase()} Wedding Website Package`,
-      image: '/favicon.svg',
+      image: '/icon-192.png',
       order_id: orderData.order_id,
       prefill: {
         name: userName || '',

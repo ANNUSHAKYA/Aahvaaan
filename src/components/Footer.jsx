@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { Link } from '../lib/router-compat';
 import { Instagram, Mail, ArrowUp, MessageCircle } from 'lucide-react';
 import siteConfig, { getWhatsAppUrl } from '../../lib/siteConfig';
@@ -17,13 +18,23 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-5 gap-10 lg:gap-12 pb-12 border-b border-white/10">
           {/* Brand & Description (2 cols) */}
           <div className="md:col-span-2 space-y-4">
-            <Link to="/" className="inline-block">
-              <span className="font-heading text-3xl font-bold text-white tracking-tight block">
-                Aahvaaan
-              </span>
-              <span className="text-[11px] uppercase tracking-[0.22em] text-gold-light block mt-0.5">
-                Interactive Digital Wedding Invitations
-              </span>
+            <Link to="/" className="inline-flex items-center gap-3">
+              <Image
+                src="/logo-aahvaaan-mark.webp"
+                alt=""
+                aria-hidden="true"
+                width={44}
+                height={44}
+                className="h-11 w-11 rounded-full border border-gold/60 object-cover shrink-0 bg-[#FBF8EF] shadow-sm"
+              />
+              <div>
+                <span className="font-heading text-3xl font-bold text-white tracking-tight block">
+                  Aahvaaan
+                </span>
+                <span className="text-[11px] uppercase tracking-[0.22em] text-gold-light block mt-0.5">
+                  Interactive Digital Wedding Invitations
+                </span>
+              </div>
             </Link>
 
             <p className="text-xs sm:text-sm text-white/70 leading-relaxed max-w-sm">

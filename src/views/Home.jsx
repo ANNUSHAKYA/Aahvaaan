@@ -1078,15 +1078,18 @@ export default function Home({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Left Column: Monogram "A" inside Gold Arch */}
+            {/* Left Column: Official Aahvaaan Logo inside Gold Arch */}
             <div className="md:col-span-5 flex justify-center">
               <div className="relative w-full max-w-[280px] aspect-[4/5] rounded-t-[140px] rounded-b-3xl overflow-hidden border-2 border-gold/70 shadow-2xl bg-gradient-to-b from-[#512D38] to-[#1E050D] flex flex-col items-center justify-center p-6 text-center">
-                <div className="w-24 h-24 rounded-full border-2 border-gold/60 flex items-center justify-center mb-4 bg-white/5 shadow-inner">
-                  <span className="font-heading text-5xl font-bold text-gold-light">आ</span>
+                <div className="w-44 h-44 rounded-3xl border-2 border-gold/70 overflow-hidden mb-4 bg-[#FBF8EF] shadow-inner flex items-center justify-center">
+                  <Image
+                    src="/logo-aahvaaan.webp"
+                    alt="Official Aahvaaan emblem and wordmark"
+                    width={220}
+                    height={220}
+                    className="w-full h-full object-contain"
+                  />
                 </div>
-                <span className="font-heading text-xl font-bold tracking-wider text-white">
-                  Aahvaaan
-                </span>
                 <span className="text-xs text-gold-light uppercase tracking-widest mt-1 font-semibold">
                   Interactive Digital Invites
                 </span>

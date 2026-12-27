@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { Link, useLocation, useNavigate } from '../lib/router-compat';
 import { Menu, X, User } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -47,8 +48,16 @@ export default function Navbar() {
         <div className="container-custom mx-auto px-4 sm:px-8 h-16 flex items-center justify-between max-w-6xl">
           {/* Left: Brand & Navigation Tabs */}
           <div className="flex items-center gap-8 h-16">
-            <Link to="/" className="font-heading text-2xl font-bold text-[#512D38] tracking-tight">
-              Aahvaaan
+            <Link to="/" className="flex items-center gap-2.5 font-heading text-2xl font-bold text-[#512D38] tracking-tight">
+              <Image
+                src="/logo-aahvaaan-mark.webp"
+                alt=""
+                aria-hidden="true"
+                width={34}
+                height={34}
+                className="h-8 w-8 rounded-full border border-gold/50 object-cover shrink-0 bg-[#FBF8EF]"
+              />
+              <span>Aahvaaan</span>
             </Link>
 
             <nav className="flex items-center gap-6 sm:gap-8 h-16 text-sm font-body">
@@ -119,7 +128,15 @@ export default function Navbar() {
         {/* Floating Pill Nav Bar */}
         <nav className="pointer-events-auto w-full bg-white/95 backdrop-blur-md rounded-full px-5 sm:px-7 py-2 sm:py-2.5 shadow-lg border border-champagne/60 flex items-center justify-between transition-all">
           {/* Logo on Left */}
-          <Link to="/" className="flex items-center gap-2 group shrink-0">
+          <Link to="/" className="flex items-center gap-2.5 group shrink-0">
+            <Image
+              src="/logo-aahvaaan-mark.webp"
+              alt=""
+              aria-hidden="true"
+              width={32}
+              height={32}
+              className="h-8 w-8 rounded-full border border-gold/50 object-cover shrink-0 bg-[#FBF8EF]"
+            />
             <span className="font-heading text-xl sm:text-2xl font-bold text-wine tracking-tight">
               Aahvaaan
             </span>

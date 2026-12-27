@@ -124,7 +124,7 @@ export async function launchRazorpayCheckout(
         (json.order.order_type === 'invitation'
           ? 'Digital Wedding Invitation Plan'
           : `Add-on Pack (${json.order.addon_quantity})`),
-      image: '/favicon.svg',
+      image: '/icon-192.png',
       order_id: json.order.razorpay_order_id,
       prefill: {
         name: params.prefill?.name || '',
