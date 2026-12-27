@@ -23,6 +23,9 @@ export interface RazorpayCheckoutResult {
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
   addonQuantity?: number;
+  /** The plan was already paid for, so no new payment was taken. */
+  alreadyPaid?: boolean;
+  planId?: string;
 }
 
 declare global {
@@ -77,6 +80,15 @@ export async function launchRazorpayCheckout(
   if (res.status === 401) {
     throw new Error('AUTH_REQUIRED');
   }
+  if (res.ok && json.alreadyPaid) {
+    return {
+      ok: true,
+      testMode: false,
+      alreadyPaid: true,
+      invitationId: json.invitationId,
+      planId: json.planId,
+    };
+  }
   if (!res.ok || json.error || !json.order) {
     throw new Error(json.error || 'Could not initiate payment order.');
   }
@@ -99,6 +111,8 @@ export async function launchRazorpayCheckout(
 
   return new Promise<RazorpayCheckoutResult>((resolve, reject) => {
     let settled = false;
+    let confirming = false;
+    let lastFailure = '';
 
     const rzp = new window.Razorpay!({
       key: json.keyId,
@@ -120,9 +134,9 @@ export async function launchRazorpayCheckout(
       theme: { color: '#512D38' },
       modal: {
         ondismiss: () => {
-          if (!settled) {
+          if (!settled && !confirming) {
             settled = true;
-            reject(new Error('Payment window closed before completing payment.'));
+            reject(new Error(lastFailure || 'Payment window closed before completing payment.'));
           }
         },
       },
@@ -131,6 +145,7 @@ export async function launchRazorpayCheckout(
         razorpay_payment_id: string;
         razorpay_signature: string;
       }) => {
+        confirming = true;
         try {
           const verifyRes = await fetch('/api/payments/verify', {
             method: 'POST',
@@ -174,10 +189,9 @@ export async function launchRazorpayCheckout(
     });
 
     rzp.on('payment.failed', (resp) => {
-      if (!settled) {
-        settled = true;
-        reject(new Error(resp?.error?.description || 'Payment failed. Please try again.'));
-      }
+      // Razorpay lets the customer try again in the same window, so keep waiting for
+      // a success. The reason is shown only if they close the window without paying.
+      lastFailure = resp?.error?.description || 'Payment failed. Please try again.';
     });
 
     rzp.open();

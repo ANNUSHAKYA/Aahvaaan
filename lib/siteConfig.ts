@@ -148,9 +148,6 @@ export interface SiteConfig {
   instagramHandle: string;
   location: string;
   currency: string;
-  upiId: string;
-  payeeName: string;
-  phonePeQrImage: string;
   walletBalance: number;
   plans: Record<PlanId, PlanLimits>;
   features: FeatureFlags;
@@ -499,16 +496,6 @@ export const siteConfig: SiteConfig = {
   location: 'Jaipur & Delhi NCR, India',
   currency: '₹',
 
-  // Payment configuration
-  upiId:
-    process.env.NEXT_PUBLIC_UPI_ID ||
-    process.env.VITE_UPI_ID ||
-    'annushakya94526@ybl',
-  payeeName:
-    process.env.NEXT_PUBLIC_PAYEE_NAME ||
-    process.env.VITE_PAYEE_NAME ||
-    'ANNU SHAKYA DO RAJVEER SINGH',
-  phonePeQrImage: '/payment/phonepe-qr.jpg',
   walletBalance: 0,
 };
 

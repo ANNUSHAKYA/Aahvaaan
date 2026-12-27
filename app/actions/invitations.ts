@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { createClient } from '../../lib/supabase/server';
 import { getPlanConfig, type PlanId } from '../../lib/siteConfig';
+import { PLAN_ORDER_TYPES, getAdminSupabase } from '../../lib/payments/addons';
 
 // ─── Zod Schemas ─────────────────────────────────────────────────────────────
 
@@ -201,6 +202,7 @@ export async function setDraftPlan(invitationId: string, planId: PlanId) {
     .select('id')
     .eq('invitation_id', invitationId)
     .eq('status', 'paid')
+    .in('order_type', PLAN_ORDER_TYPES)
     .limit(1)
     .maybeSingle();
 
@@ -366,6 +368,7 @@ export async function publishInvitation(invitationId: string, chosenPlanId?: Pla
     .select('status, plan')
     .eq('invitation_id', invitationId)
     .eq('status', 'paid')
+    .in('order_type', PLAN_ORDER_TYPES)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -416,7 +419,10 @@ export async function publishInvitation(invitationId: string, chosenPlanId?: Pla
     updated_at: now.toISOString(),
   };
 
-  let { error: pubErr } = await supabase
+  const publishClient = getAdminSupabase() || supabase;
+  // Ownership and payment are checked above. The server key makes the change, so that
+  // the database can refuse customers who try to publish directly.
+  let { error: pubErr } = await publishClient
     .from('invitations')
     .update(publishPayload)
     .eq('id', invitationId)
@@ -424,7 +430,7 @@ export async function publishInvitation(invitationId: string, chosenPlanId?: Pla
 
   if (pubErr?.message?.includes('place_id')) {
     delete publishPayload.place_id;
-    const retry = await supabase
+    const retry = await publishClient
       .from('invitations')
       .update(publishPayload)
       .eq('id', invitationId)
@@ -482,7 +488,7 @@ export async function updateLive(invitationId: string) {
     return { error: 'Custom audio upload requires Signature or Luxury plan.' };
   }
 
-  const { error: upErr } = await supabase
+  const { error: upErr } = await (getAdminSupabase() || supabase)
     .from('invitations')
     .update({
       couple_names: buildCoupleNamesPayload(draftData),
