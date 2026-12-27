@@ -14,6 +14,7 @@ import DepthParallaxFrame from '../../invitation/shared/DepthParallaxFrame';
 import { useInviteLanguage } from '../../invitation/shared/InviteLanguageContext';
 import { TEMPLATES } from '@/lib/templates';
 
+// Sample details, for the demo and previews only. A published invitation hides what is empty.
 const DEFAULT_CEREMONIES = [
   {
     name: 'Haldi',
@@ -109,16 +110,35 @@ export default function ShahiRajwadaTemplate({
   const displayBride = isHindi && hindi.bride_name?.trim() ? hindi.bride_name.trim() : brideName;
   const displayGroom = isHindi && hindi.groom_name?.trim() ? hindi.groom_name.trim() : groomName;
 
-  const weddingDate = content.weddingDate || '2026-12-14';
-  const venue = content.venue || 'Rambagh Palace, Jaipur';
+  // Published invitations always carry their slug; previews and the demo do not.
+  const sample = isPreview || !content.slug;
+  const details = content.morPankhDetails || {};
+  const pick = (key, fallback) =>
+    String(details[key] || '').trim() || String(content[key] || '').trim() || (sample ? fallback : '');
+
+  // The live page passes a placeholder date when the host has not set one.
+  const givenDate = content.hasWeddingDate === false ? '' : content.weddingDate;
+  const weddingDate = givenDate || (sample ? '2026-12-14' : '');
+  // "Wedding Venue" is the loader's stand-in for an empty venue, not something the host wrote.
+  const givenVenue = content.venue === 'Wedding Venue' ? '' : content.venue;
+  const venue = givenVenue || (sample ? 'Rambagh Palace, Jaipur' : '');
   const displayVenue = isHindi && hindi.venue_name?.trim() ? hindi.venue_name.trim() : venue;
   const displayNote = isHindi && hindi.family_note?.trim() ? hindi.family_note.trim() : content.familyNote;
   const displayShloka = isHindi && hindi.shloka?.trim() ? hindi.shloka.trim() : (hindi.shloka?.trim() || '॥ श्री गणेशाय नमः ॥');
-  const venueAddress = content.address || 'Bhawani Singh Rd, Jaipur, Rajasthan 302005';
+  const givenAddress = content.address === givenVenue ? '' : content.address;
+  const venueAddress = givenAddress || (sample ? 'Bhawani Singh Rd, Jaipur, Rajasthan 302005' : '');
   const mapsUrl =
     content.maps_url ||
     content.mapUrl ||
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue)}`;
+    (venue || venueAddress
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue || venueAddress)}`
+      : '');
+
+  const groomParents = pick('groomParents', 'Smt. Sunita & Shri Rajesh Sharma');
+  const brideParents = pick('brideParents', 'Smt. Kavita & Shri Vikram Mehta');
+  const groomGrandparents = pick('groomGrandparents', 'Late Smt. Kamala & Shri Ramcharan Sharma');
+  const brideGrandparents = pick('brideGrandparents', 'Smt. Meenakshi & Shri Devendra Mehta');
+  const hasFamilies = Boolean(groomParents || brideParents || groomGrandparents || brideGrandparents);
 
   const palette = {
     primary: content.paletteOverride?.primary || theme?.colors?.primary || '#5A0E24',
@@ -126,8 +146,8 @@ export default function ShahiRajwadaTemplate({
     parchment: content.paletteOverride?.bg || theme?.colors?.parchment || '#F7EEDB',
   };
 
-  const events = content.events && content.events.length > 0 ? content.events : DEFAULT_CEREMONIES;
-  const gallery = content.gallery && content.gallery.length > 0 ? content.gallery : DEFAULT_PHOTOS;
+  const events = content.events && content.events.length > 0 ? content.events : sample ? DEFAULT_CEREMONIES : [];
+  const gallery = content.gallery && content.gallery.length > 0 ? content.gallery : sample ? DEFAULT_PHOTOS : [];
 
   const rawTrack = content.audioTrack || content.musicMeta?.audio_url || content.musicChoice || '';
   const audioTrack =
@@ -299,157 +319,189 @@ export default function ShahiRajwadaTemplate({
 
         {/* Bottom Venue Badge */}
         <div className="relative z-10 pb-8 max-w-md mx-auto w-full">
-          <div className="rounded-2xl bg-[#F7EEDB]/90 border p-4 backdrop-blur-xs shadow-lg text-center" style={{ borderColor: palette.accent }}>
-            <p className="text-[11px] uppercase tracking-[0.2em] font-bold mb-1" style={{ color: palette.primary }}>
-              {weddingDate ? new Date(weddingDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '14 December 2026'}
-            </p>
-            <p className={`${isHindi ? 'font-hindi' : 'font-serif'} text-sm font-semibold text-[#3B1810]`}>
-              {displayVenue}
-            </p>
-          </div>
+          {(weddingDate || displayVenue) && (
+            <div className="rounded-2xl bg-[#F7EEDB]/90 border p-4 backdrop-blur-xs shadow-lg text-center" style={{ borderColor: palette.accent }}>
+              {weddingDate && (
+                <p className="text-[11px] uppercase tracking-[0.2em] font-bold mb-1" style={{ color: palette.primary }}>
+                  {new Date(weddingDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
+                </p>
+              )}
+              {displayVenue && (
+                <p className={`${isHindi ? 'font-hindi' : 'font-serif'} text-sm font-semibold text-[#3B1810]`}>
+                  {displayVenue}
+                </p>
+              )}
+            </div>
+          )}
         </div>
       </section>
 
       {/* ─── 2. HORIZONTAL LANTERN CEREMONIES TIMELINE ─── */}
-      <section
-        id="rajwada-ceremonies"
-        className="relative py-20 px-4 text-[#F7EEDB]"
-        style={{ backgroundColor: palette.primary }}
-      >
-        <span id="section-events" className="sr-only" />
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-10">
-            <span className="text-xs uppercase tracking-[0.25em] font-bold block mb-1" style={{ color: palette.accent }}>
-              {isHindi ? 'दीपोत्सव कार्यक्रम' : 'Lantern-Lit Itinerary'}
-            </span>
-            <h2 className={`${isHindi ? 'font-hindi' : 'font-serif'} text-3xl md:text-5xl font-bold text-[#F7EEDB]`}>
-              {isHindi ? 'समारोहों की शृंखला' : 'Across the Wedding Evenings'}
-            </h2>
-            <p className="font-serif italic text-xs md:text-sm text-[#D4AF37] mt-2">
-              {isHindi ? 'हर उत्सव का विवरण देखने के लिए दीप चुनें' : 'Select any glowing lantern to view timings, attire, and directions'}
-            </p>
-            <div className="w-20 h-0.5 bg-[#D4AF37] mx-auto mt-3" />
-          </div>
+      {events.length > 0 && (
+        <section
+          id="rajwada-ceremonies"
+          className="relative py-20 px-4 text-[#F7EEDB]"
+          style={{ backgroundColor: palette.primary }}
+        >
+          <span id="section-events" className="sr-only" />
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-10">
+              <span className="text-xs uppercase tracking-[0.25em] font-bold block mb-1" style={{ color: palette.accent }}>
+                {isHindi ? 'दीपोत्सव कार्यक्रम' : 'Lantern-Lit Itinerary'}
+              </span>
+              <h2 className={`${isHindi ? 'font-hindi' : 'font-serif'} text-3xl md:text-5xl font-bold text-[#F7EEDB]`}>
+                {isHindi ? 'समारोहों की शृंखला' : 'Across the Wedding Evenings'}
+              </h2>
+              <p className="font-serif italic text-xs md:text-sm text-[#D4AF37] mt-2">
+                {isHindi ? 'हर उत्सव का विवरण देखने के लिए दीप चुनें' : 'Select any glowing lantern to view timings, attire, and directions'}
+              </p>
+              <div className="w-20 h-0.5 bg-[#D4AF37] mx-auto mt-3" />
+            </div>
 
-          <LanternTimeline
-            ceremonies={events.map((evt) => ({
-              ...evt,
-              name: isHindi && evt.name_hi?.trim() ? evt.name_hi.trim() : evt.name,
-              date: evt.date || evt.fullDate || weddingDate,
-              dressCode: evt.dressCode || evt.attire,
-              mapsUrl: evt.maps_url || evt.mapUrl || mapsUrl,
-            }))}
-            accentColor={palette.accent}
-            primaryColor={palette.primary}
-            surfaceColor="#4A0B1D"
-            cardColor={palette.parchment}
-            textColor="#3B1810"
-            onDownloadCalendar={(evt) => downloadCalendar(evt)}
-            calendarLabel={isHindi ? 'कैलेंडर' : 'Add to Calendar'}
-            directionsLabel={isHindi ? 'दिशा देखें' : 'Open in Maps'}
-            isHindi={isHindi}
-          />
-        </div>
-      </section>
+            <LanternTimeline
+              ceremonies={events.map((evt) => ({
+                ...evt,
+                name: isHindi && evt.name_hi?.trim() ? evt.name_hi.trim() : evt.name,
+                date: evt.date || evt.fullDate || weddingDate,
+                dressCode: evt.dressCode || evt.attire,
+                mapsUrl: evt.maps_url || evt.mapUrl || mapsUrl,
+              }))}
+              accentColor={palette.accent}
+              primaryColor={palette.primary}
+              surfaceColor="#4A0B1D"
+              cardColor={palette.parchment}
+              textColor="#3B1810"
+              onDownloadCalendar={(evt) => downloadCalendar(evt)}
+              calendarLabel={isHindi ? 'कैलेंडर' : 'Add to Calendar'}
+              directionsLabel={isHindi ? 'दिशा देखें' : 'Open in Maps'}
+              isHindi={isHindi}
+            />
+          </div>
+        </section>
+      )}
 
       {/* ─── 3. AUSPICIOUS DATE REVEAL ─── */}
-      <section id="rajwada-date" className="py-14 bg-gradient-to-b from-transparent via-[#FAF1E5] to-transparent">
-        <RevealDateSlot weddingDate={weddingDate} />
-      </section>
+      {weddingDate && (
+        <section id="rajwada-date" className="py-14 bg-gradient-to-b from-transparent via-[#FAF1E5] to-transparent">
+          <RevealDateSlot weddingDate={weddingDate} />
+        </section>
+      )}
 
       {/* ─── 4. HOUSEHOLDS IN HANGING JHAROKHA FRAMES ─── */}
-      <section id="rajwada-families" className="relative py-16 px-4 max-w-5xl mx-auto">
-        <div className="text-center mb-10">
-          <span className="text-xs uppercase tracking-[0.25em] text-[#D4AF37] font-bold block mb-1">
-            {isHindi ? 'पारिवारिक आशीर्वाद' : 'House of Blessings'}
-          </span>
-          <h2 className="font-serif text-3xl md:text-4xl font-bold text-[#5A0E24]">
-            {isHindi ? 'दोनों परिवारों का स्नेह' : 'With Love From Both Families'}
-          </h2>
-          <div className="w-16 h-0.5 bg-[#D4AF37] mx-auto mt-2" />
-        </div>
+      {(hasFamilies || displayNote) && (
+        <section id="rajwada-families" className="relative py-16 px-4 max-w-5xl mx-auto">
+          {hasFamilies && (
+            <>
+              <div className="text-center mb-10">
+                <span className="text-xs uppercase tracking-[0.25em] text-[#D4AF37] font-bold block mb-1">
+                  {isHindi ? 'पारिवारिक आशीर्वाद' : 'House of Blessings'}
+                </span>
+                <h2 className="font-serif text-3xl md:text-4xl font-bold text-[#5A0E24]">
+                  {isHindi ? 'दोनों परिवारों का स्नेह' : 'With Love From Both Families'}
+                </h2>
+                <div className="w-16 h-0.5 bg-[#D4AF37] mx-auto mt-2" />
+              </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-          <JharokhaFamilyFrame
-            title={isHindi ? 'वर पक्ष' : "Groom's House"}
-            subtitle={displayGroom}
-            rollerColor={palette.accent}
-            scrollBg={palette.primary}
-          >
-            <p className="text-xs uppercase tracking-wider text-[#D4AF37] font-semibold">
-              {isHindi ? 'सुपुत्र' : 'Son of'}
-            </p>
-            <p className="text-base font-bold text-[#F7EEDB] mt-1">
-              {content.groomParents || 'Smt. Sunita & Shri Rajesh Sharma'}
-            </p>
-            <p className="text-xs text-[#F7EEDB]/80 italic mt-2">
-              {isHindi ? 'पौत्र' : 'Grandson of Late Smt. Kamala & Shri Ramcharan Sharma'}
-            </p>
-          </JharokhaFamilyFrame>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                {(groomParents || groomGrandparents) && (
+                  <JharokhaFamilyFrame
+                    title={isHindi ? 'वर पक्ष' : "Groom's House"}
+                    subtitle={displayGroom}
+                    rollerColor={palette.accent}
+                    scrollBg={palette.primary}
+                  >
+                    {groomParents && (
+                      <>
+                        <p className="text-xs uppercase tracking-wider text-[#D4AF37] font-semibold">
+                          {isHindi ? 'सुपुत्र' : 'Son of'}
+                        </p>
+                        <p className="text-base font-bold text-[#F7EEDB] mt-1">{groomParents}</p>
+                      </>
+                    )}
+                    {groomGrandparents && (
+                      <p className="text-xs text-[#F7EEDB]/80 italic mt-2">
+                        {isHindi ? `${groomGrandparents} के पौत्र` : `Grandson of ${groomGrandparents}`}
+                      </p>
+                    )}
+                  </JharokhaFamilyFrame>
+                )}
 
-          <JharokhaFamilyFrame
-            title={isHindi ? 'वधू पक्ष' : "Bride's House"}
-            subtitle={displayBride}
-            rollerColor={palette.accent}
-            scrollBg={palette.primary}
-          >
-            <p className="text-xs uppercase tracking-wider text-[#D4AF37] font-semibold">
-              {isHindi ? 'सुपुत्री' : 'Daughter of'}
-            </p>
-            <p className="text-base font-bold text-[#F7EEDB] mt-1">
-              {content.brideParents || 'Smt. Kavita & Shri Vikram Mehta'}
-            </p>
-            <p className="text-xs text-[#F7EEDB]/80 italic mt-2">
-              {isHindi ? 'पौत्री' : 'Granddaughter of Smt. Meenakshi & Shri Devendra Mehta'}
-            </p>
-          </JharokhaFamilyFrame>
-        </div>
+                {(brideParents || brideGrandparents) && (
+                  <JharokhaFamilyFrame
+                    title={isHindi ? 'वधू पक्ष' : "Bride's House"}
+                    subtitle={displayBride}
+                    rollerColor={palette.accent}
+                    scrollBg={palette.primary}
+                  >
+                    {brideParents && (
+                      <>
+                        <p className="text-xs uppercase tracking-wider text-[#D4AF37] font-semibold">
+                          {isHindi ? 'सुपुत्री' : 'Daughter of'}
+                        </p>
+                        <p className="text-base font-bold text-[#F7EEDB] mt-1">{brideParents}</p>
+                      </>
+                    )}
+                    {brideGrandparents && (
+                      <p className="text-xs text-[#F7EEDB]/80 italic mt-2">
+                        {isHindi ? `${brideGrandparents} की पौत्री` : `Granddaughter of ${brideGrandparents}`}
+                      </p>
+                    )}
+                  </JharokhaFamilyFrame>
+                )}
+              </div>
+            </>
+          )}
 
-        {displayNote && (
-          <div className="mt-8">
-            <JharokhaFamilyFrame
-              title={
-                content.beforeYouComeHeading ||
-                content.morPankhDetails?.beforeYouComeHeading ||
-                (isHindi ? 'आने से पहले' : 'Before You Come')
-              }
-              subtitle={isHindi ? 'स्नेह संदेश' : 'A Personal Welcome'}
-              rollerColor={palette.accent}
-              scrollBg={palette.primary}
-            >
-              <p className={`text-sm italic leading-relaxed text-[#F7EEDB]/95 ${isHindi ? 'font-hindi' : ''}`}>
-                &ldquo;{displayNote}&rdquo;
-              </p>
-            </JharokhaFamilyFrame>
-          </div>
-        )}
-      </section>
+          {displayNote && (
+            <div className="mt-8">
+              <JharokhaFamilyFrame
+                title={
+                  content.beforeYouComeHeading ||
+                  content.morPankhDetails?.beforeYouComeHeading ||
+                  (isHindi ? 'आने से पहले' : 'Before You Come')
+                }
+                subtitle={isHindi ? 'स्नेह संदेश' : 'A Personal Welcome'}
+                rollerColor={palette.accent}
+                scrollBg={palette.primary}
+              >
+                <p className={`text-sm italic leading-relaxed text-[#F7EEDB]/95 ${isHindi ? 'font-hindi' : ''}`}>
+                  &ldquo;{displayNote}&rdquo;
+                </p>
+              </JharokhaFamilyFrame>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* ─── 5. VENUE SPOTLIGHT ANCHOR ─── */}
-      <section id="rajwada-venue" className="py-12 px-4 max-w-4xl mx-auto">
-        <div
-          className="rounded-2xl border-2 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md"
-          style={{ backgroundColor: '#FAF1E5', borderColor: palette.accent }}
-        >
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-[0.2em] block mb-1" style={{ color: palette.primary }}>
-              {isHindi ? 'विवाह स्थल' : 'Ceremony Venue & Travel'}
-            </span>
-            <h3 className="font-serif text-2xl font-bold text-[#3B1810]">{displayVenue}</h3>
-            {venueAddress && <p className="text-sm text-[#3B1810]/75 mt-1">{venueAddress}</p>}
-          </div>
-          <a
-            href={mapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F7EEDB] shadow-md transition hover:brightness-110"
-            style={{ backgroundColor: palette.primary }}
+      {(displayVenue || venueAddress) && (
+        <section id="rajwada-venue" className="py-12 px-4 max-w-4xl mx-auto">
+          <div
+            className="rounded-2xl border-2 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md"
+            style={{ backgroundColor: '#FAF1E5', borderColor: palette.accent }}
           >
-            <Navigation size={14} />
-            <span>{isHindi ? 'गूगल मैप्स खोलें' : 'Get Directions'}</span>
-          </a>
-        </div>
-      </section>
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] block mb-1" style={{ color: palette.primary }}>
+                {isHindi ? 'विवाह स्थल' : 'Ceremony Venue & Travel'}
+              </span>
+              {displayVenue && <h3 className="font-serif text-2xl font-bold text-[#3B1810]">{displayVenue}</h3>}
+              {venueAddress && <p className="text-sm text-[#3B1810]/75 mt-1">{venueAddress}</p>}
+            </div>
+            {mapsUrl && (
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F7EEDB] shadow-md transition hover:brightness-110"
+                style={{ backgroundColor: palette.primary }}
+              >
+                <Navigation size={14} />
+                <span>{isHindi ? 'गूगल मैप्स खोलें' : 'Get Directions'}</span>
+              </a>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* ─── 6. HANGING PHOTO FRAMES (#howitstarted, #adventures) ─── */}
       {gallery && gallery.length > 0 && (
