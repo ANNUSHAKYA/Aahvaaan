@@ -22,7 +22,7 @@
   margin: 0;
   background: var(--blush);
   color: var(--wine);
-  font: 500 18px/1.5 var(--b);
+  font: 500 calc(18px * var(--invite-font-scale, 1))/1.5 var(--b);
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
@@ -571,13 +571,90 @@
   top: calc(var(--p) * (100% - 36px));
 }
 .gb-root #gb-cloth {
-  padding: 62px clamp(34px, 8vw, 84px) 66px;
   text-align: center;
-  background:
-    linear-gradient(90deg, rgba(107, 15, 60, 0.16), transparent 9% 91%, rgba(107, 15, 60, 0.16)),
-    linear-gradient(90deg, var(--rose) 14px, var(--gold2) 14px 17px, transparent 17px),
-    linear-gradient(-90deg, var(--rose) 14px, var(--gold2) 14px 17px, transparent 17px), #fff6f1;
-  clip-path: inset(0 0 calc((1 - var(--p)) * 100%) 0);
+  clip-path: none;
+}
+.gb-root .gb-date-sub {
+  margin: 8px auto 22px;
+  max-width: 440px;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.84);
+}
+.gb-root .gb-rose-stage {
+  margin: 8px auto 12px;
+  max-width: 580px;
+}
+.gb-root .gb-petal-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.gb-root .gb-petal-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gb-root .gb-petal-btn:hover {
+  transform: rotate(0deg) translateY(-4px);
+}
+.gb-root .gb-petal-btn.gb-petal-open {
+  transform: rotate(0deg) scale(1.03);
+}
+.gb-root .gb-petal-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 112px;
+  padding: 14px 10px;
+  border-radius: 50% 50% 42% 42% / 58% 58% 36% 36%;
+  background: radial-gradient(circle at 35% 30%, #f15294, #9b104c);
+  border: 2px solid #f3cf83;
+  box-shadow: 0 12px 26px rgba(40, 5, 24, 0.45);
+  color: #fff8f0;
+  gap: 2px;
+}
+.gb-root .gb-petal-open .gb-petal-face {
+  background: radial-gradient(circle at 35% 25%, #fff8f0, #ffe3ec);
+  color: #6b0f3c;
+}
+.gb-root .gb-petal-bud {
+  font-size: 22px;
+  color: #ffe6a6;
+}
+.gb-root .gb-petal-face small {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  opacity: 0.85;
+}
+.gb-root .gb-petal-face strong {
+  font: 400 clamp(22px, 4vw, 30px)/1.1 var(--d);
+}
+.gb-root .gb-petal-face > span:not(.gb-petal-bud) {
+  font-size: 12px;
+  font-weight: 600;
+}
+.gb-root .gb-petal-all {
+  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 207, 131, 0.65);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffe6a6;
+  padding: 8px 18px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.gb-root .gb-petal-all:hover {
+  background: rgba(255, 255, 255, 0.2);
 }
 .gb-root #gb-cloth .gb-gan {
   width: min(172px, 46%);
@@ -614,7 +691,7 @@
   background: radial-gradient(90% 60% at 50% 40%, #b8255f, transparent), linear-gradient(#7d123f, #5c0c30);
   color: #fff;
   overflow: hidden;
-  padding: 84px 14px 0;
+  padding: 84px 14px 72px;
   text-align: center;
 }
 .gb-root #gb-date > * {
@@ -921,8 +998,12 @@
 
 /* 6 ceremonies */
 .gb-root #gb-cers {
-  background: var(--cream);
+  background: radial-gradient(90% 60% at 50% 25%, #8f1448, #5c0c30);
+  color: #fff8f0;
   padding: 92px 0 84px;
+}
+.gb-root #gb-cers h2 {
+  color: #fff8f0;
 }
 .gb-root #gb-win {
   display: flex;

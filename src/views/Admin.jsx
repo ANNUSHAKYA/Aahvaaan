@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import supabase, { isSupabaseConfigured } from '../lib/supabase';
 import templatesData from '../data/templates';
 import SEO from '../components/SEO';
+import { getMinPlanPriceDisplay } from '../../lib/siteConfig';
 
 export default function Admin() {
   const { user, profile } = useAuth();
@@ -439,7 +440,7 @@ export default function Admin() {
                         {t.collection}
                       </span>
                       <span className="text-xs font-bold text-wine">
-                        ₹{(t.startingPrice || 1499).toLocaleString('en-IN')}
+                        From {getMinPlanPriceDisplay()}
                       </span>
                     </div>
 

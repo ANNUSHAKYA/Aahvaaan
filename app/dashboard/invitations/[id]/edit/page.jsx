@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import InvitationEditor from '@/src/components/dashboard/InvitationEditor';
-import siteConfig, { getEffectivePlanConfig } from '@/lib/siteConfig';
+import siteConfig, { getPlanConfig } from '@/lib/siteConfig';
 import { PLAN_ORDER_TYPES } from '@/lib/payments/addons';
 
 export const metadata = {
@@ -35,10 +35,10 @@ export default async function EditInvitationPage({ params }) {
     .maybeSingle();
 
   // Fetch guests and paid order status in parallel
-  const [{ data: guests }, { data: paidOrder }] = await Promise.all([
+  const [guestsRes, { data: paidOrder }] = await Promise.all([
     supabase
       .from('guests')
-      .select('id, slug, display_name, max_party_size, created_at')
+      .select('id, slug, display_name, max_party_size, delivery_status, sent_at, created_at')
       .eq('invitation_id', id)
       .order('created_at', { ascending: true }),
     supabase
@@ -51,9 +51,18 @@ export default async function EditInvitationPage({ params }) {
       .maybeSingle(),
   ]);
 
+  let guests = guestsRes.data;
+  if (guestsRes.error) {
+    const fallbackGuests = await supabase
+      .from('guests')
+      .select('id, slug, display_name, max_party_size, created_at')
+      .eq('invitation_id', id)
+      .order('created_at', { ascending: true });
+    guests = fallbackGuests.data || [];
+  }
+
   const draftData = (draft?.data) || {};
-  const effectiveTemplateId = draftData.template_id || inv.template_id || 'mor-pankh';
-  const planCfg = getEffectivePlanConfig(inv.plan, effectiveTemplateId);
+  const planCfg = getPlanConfig(inv.plan);
   const isUnlimitedUpdates = planCfg.liveUpdates === 'unlimited';
 
   return (
@@ -74,6 +83,7 @@ export default async function EditInvitationPage({ params }) {
           : Number(planCfg.liveUpdates) + (inv.extra_live_updates || 0),
         domain: siteConfig.domain,
         whatsappNumber: siteConfig.whatsappNumber,
+        draftPreviewToken: inv.draft_preview_token || null,
         paymentsEnabled: process.env.PAYMENTS_ENABLED === 'true',
         linksPacks: siteConfig.addons.linksPacks,
         updatesPacks: siteConfig.addons.updatesPacks,

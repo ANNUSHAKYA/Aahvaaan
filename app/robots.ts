@@ -13,6 +13,7 @@ const PUBLIC_DISALLOW = [
   '/host',
   '/buy',
   '/buy/',
+  '/preview/',
   '/api/',
   '/auth/',
 ];

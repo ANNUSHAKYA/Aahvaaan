@@ -53,7 +53,10 @@ export async function GET(request: NextRequest) {
   }
 
   const code = searchParams.get('code');
-  if (code) {
+  const tokenHash = searchParams.get('token_hash');
+  const otpType = searchParams.get('type');
+
+  if (code || (tokenHash && otpType)) {
     const cookieStore = cookies();
     const cookiesToApply = new Map<
       string,
@@ -78,8 +81,19 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) {
+    let authError: { message?: string } | null = null;
+    if (tokenHash && otpType) {
+      const { error } = await supabase.auth.verifyOtp({
+        token_hash: tokenHash,
+        type: otpType as 'magiclink' | 'email' | 'signup' | 'recovery' | 'invite' | 'email_change',
+      });
+      authError = error;
+    } else if (code) {
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      authError = error;
+    }
+
+    if (!authError) {
       const response = NextResponse.redirect(`${baseOrigin}${destination}`);
       cookiesToApply.forEach(({ name, value, options }) => {
         response.cookies.set(name, value, options);
@@ -88,9 +102,9 @@ export async function GET(request: NextRequest) {
       return response;
     }
 
-    console.error('Auth code exchange error:', error.message);
+    console.error('Auth callback verification error:', authError.message);
     const failUrl = new URL('/login', baseOrigin);
-    failUrl.searchParams.set('error', error.message || 'Could not authenticate user');
+    failUrl.searchParams.set('error', authError.message || 'Could not authenticate user');
     if (destination !== '/dashboard') failUrl.searchParams.set('next', destination);
     const errRes = NextResponse.redirect(failUrl.toString());
     errRes.cookies.delete('aahvaaan_auth_next');

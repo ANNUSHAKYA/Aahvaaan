@@ -11,7 +11,7 @@ import {
 import supabase, { isSupabaseConfigured } from '../lib/supabase';
 import templates, { getTemplateById } from '../data/templates';
 import TemplateRenderer from '../components/invitation/TemplateRenderer';
-import siteConfig, { buildPlanFeatureList, getEffectivePlanConfig } from '../../lib/siteConfig';
+import siteConfig, { buildPlanFeatureList, getMinPlanPriceDisplay, getPlanConfig } from '../../lib/siteConfig';
 import { TEMPLATES } from '@/lib/templates';
 import { rememberSelectedTemplate, trackEvent } from '@/lib/analytics/track';
 import { useAuth } from '../context/AuthContext';
@@ -231,7 +231,7 @@ export default function InvitationPreview() {
               <div>
                 <div className="inline-flex items-center gap-2 rounded-full bg-wine/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-wine mb-2">
                   <Sparkles size={12} className="text-gold" />
-                  <span>{template.category} · From {getEffectivePlanConfig('starter', template.id).priceDisplay}</span>
+                  <span>{template.category} · From {getMinPlanPriceDisplay()}</span>
                 </div>
                 <h1 className="font-heading text-3xl sm:text-4xl font-bold text-wine tracking-tight">
                   {templateDisplayName}
@@ -255,8 +255,7 @@ export default function InvitationPreview() {
                   </Link>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                  {Object.values(siteConfig.plans).map((basePlan) => {
-                    const pl = getEffectivePlanConfig(basePlan.id, template.id);
+                  {Object.values(siteConfig.plans).map((pl) => {
                     const isPlanSelected = selectedPlan === pl.id;
                     return (
                       <button
@@ -306,7 +305,7 @@ export default function InvitationPreview() {
                   >
                     <Edit3 size={15} className="text-[#E3D3AE]" />
                     <span>
-                      Start free draft · {getEffectivePlanConfig(selectedPlan, template.id).name} ({getEffectivePlanConfig(selectedPlan, template.id).priceDisplay})
+                      Start free draft · {getPlanConfig(selectedPlan).name} ({getPlanConfig(selectedPlan).priceDisplay})
                     </span>
                   </Link>
 

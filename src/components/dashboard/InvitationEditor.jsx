@@ -6,15 +6,22 @@ import NextImage from 'next/image';
 import {
   ChevronRight, ChevronLeft, Check, Save, AlertCircle, Plus, Trash2,
   Copy, MessageCircle, Music, Image as ImageIcon, Users, Heart, MapPin,
-  Eye, X, Upload, Play, Pause, Loader2, Globe
+  Eye, X, Upload, Play, Pause, Loader2, Globe, Smartphone, Sparkles, Wand2, Calendar
 } from 'lucide-react';
 import {
-  saveDraft, publishInvitation, updateLive, createGuest, deleteGuest, archiveInvitation, setDraftPlan
+  saveDraft, publishInvitation, updateLive, createGuest, deleteGuest, archiveInvitation,
+  setDraftPlan, markGuestSent, ensureDraftPreviewToken
 } from '@/app/actions/invitations';
 import { launchRazorpayCheckout } from '@/lib/payments/razorpayClient';
 import { trackEvent } from '@/lib/analytics/track';
-import siteConfig, { getEffectivePlanConfig, getPlanConfig, plans as planMatrix } from '@/lib/siteConfig';
+import siteConfig, { getPlanConfig, plans as planMatrix } from '@/lib/siteConfig';
+import { resolveTemplateSlug, TEMPLATES as THEME_REGISTRY } from '@/lib/templates';
+import { transliterateToDevanagari } from '@/lib/transliterate';
+import { EVENT_PRESETS, buildPresetEvents } from '@/lib/eventPresets';
 import MusicLibraryStep from '@/src/components/dashboard/MusicLibraryStep';
+import VenueAutocompleteInput from '@/src/components/dashboard/VenueAutocompleteInput';
+import DoneForYouSetupModal from '@/src/components/dashboard/DoneForYouSetupModal';
+import QrCodeSvg from '@/src/components/ui/QrCodeSvg';
 
 async function purchaseAddonPack(invitationId, packId, onSuccess, onError) {
   try {
@@ -37,6 +44,11 @@ const MorPankhInvitation = dynamic(
 
 const GulbahaarInvitation = dynamic(
   () => import('@/src/components/invitation/templates/gulbahaar/GulbahaarInvitation'),
+  { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-stone-400 text-sm">Loading preview…</div> }
+);
+
+const ShahiRajwadaTemplate = dynamic(
+  () => import('@/src/components/templates/shahi-rajwada/ShahiRajwadaTemplate'),
   { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-stone-400 text-sm">Loading preview…</div> }
 );
 
@@ -88,271 +100,425 @@ function CopyBtn({ text }) {
 
 // ─── Step components ──────────────────────────────────────────────────────────
 
+const WIZARD_SUBSTEPS = [
+  { id: 'names', label: 'Names' },
+  { id: 'date', label: 'Date' },
+  { id: 'city', label: 'City' },
+  { id: 'venue', label: 'Venue' },
+  { id: 'families', label: 'Families' },
+];
+
 function StepCouple({ data, onChange }) {
-  const currentTemplate = data.template_id === 'gulbahaar' ? 'gulbahaar' : 'mor-pankh';
+  const [wizStep, setWizStep] = useState(0);
+  const currentTemplate = resolveTemplateSlug(data.template_id);
   const hindi = data.hindi || {};
+  const detailsObj = data.mor_pankh_details || {};
   const updateHindi = (field, value) =>
     onChange({ ...data, hindi: { ...hindi, [field]: value } });
+  const updateDetail = (field, value) =>
+    onChange({ ...data, mor_pankh_details: { ...detailsObj, [field]: value } });
+
+  const wizCompletion = [
+    Boolean(data.bride_name?.trim() && data.groom_name?.trim()),
+    Boolean(data.wedding_date?.trim()),
+    Boolean(data.city?.trim() || data.venue_name?.trim()),
+    Boolean(data.venue_name?.trim() || data.maps_url?.trim()),
+    Boolean(detailsObj.brideParents?.trim() || detailsObj.groomParents?.trim() || data.family_note?.trim()),
+  ];
+  const wizDoneCount = wizCompletion.filter(Boolean).length;
+  const wizPercent = Math.round((wizDoneCount / WIZARD_SUBSTEPS.length) * 100);
 
   return (
     <div className="space-y-6">
-      {/* ─── TEMPLATE SELECTOR (Step 4 Requirement) ─── */}
-      <div>
-        <label className="block text-xs font-semibold text-stone-700 uppercase tracking-wider mb-2">
-          Invitation Design Theme
-        </label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => onChange({ ...data, template_id: 'mor-pankh' })}
-            className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-all ${
-              currentTemplate === 'mor-pankh'
-                ? 'border-[#0E4D4F] bg-[#0E4D4F]/5 ring-1 ring-[#0E4D4F]'
-                : 'border-stone-200 bg-white hover:border-stone-300'
-            }`}
-          >
-            <div className="relative w-14 h-14 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
-              <NextImage
-                src="/templates/mor-pankh/palace/cover.webp"
-                alt="Mor Pankh"
-                fill
-                sizes="56px"
-                className="object-cover"
-              />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-semibold text-[#0E4D4F]">Mor Pankh</span>
-                {currentTemplate === 'mor-pankh' && (
-                  <Check className="w-3.5 h-3.5 text-[#0E4D4F]" />
+      {/* ─── 5-STEP GUIDED SETUP PROGRESS BAR ─── */}
+      <div className="rounded-md border border-stone-200 bg-[#FAF7F2] p-4 space-y-3">
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-semibold uppercase tracking-wider text-[#0E4D4F]">
+            Guided Setup ({wizStep + 1} of 5 · {WIZARD_SUBSTEPS[wizStep].label})
+          </span>
+          <span className="font-semibold text-stone-600">{wizPercent}% filled</span>
+        </div>
+        <div className="h-2 w-full overflow-hidden rounded-full bg-stone-200">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-[#0E4D4F] to-[#B69A70] transition-all duration-300"
+            style={{ width: `${Math.max(12, wizPercent)}%` }}
+          />
+        </div>
+        <div className="grid grid-cols-5 gap-1.5">
+          {WIZARD_SUBSTEPS.map((ws, idx) => {
+            const active = idx === wizStep;
+            const filled = wizCompletion[idx];
+            return (
+              <button
+                key={ws.id}
+                type="button"
+                onClick={() => setWizStep(idx)}
+                className={cls(
+                  'rounded-sm border px-2 py-1.5 text-[11px] font-medium transition flex items-center justify-center gap-1',
+                  active
+                    ? 'border-[#0E4D4F] bg-[#0E4D4F] text-white'
+                    : filled
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                      : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'
                 )}
-              </div>
-              <p className="text-[11px] text-stone-500">Peacock Teal & Antique Gold</p>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onChange({ ...data, template_id: 'gulbahaar' })}
-            className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-all ${
-              currentTemplate === 'gulbahaar'
-                ? 'border-[#D11A66] bg-[#D11A66]/5 ring-1 ring-[#D11A66]'
-                : 'border-stone-200 bg-white hover:border-stone-300'
-            }`}
-          >
-            <div className="relative w-14 h-14 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
-              <NextImage
-                src="/templates/gulbahaar/cover.webp"
-                alt="Gulbahaar"
-                fill
-                sizes="56px"
-                className="object-cover"
-              />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-semibold text-[#A90F52]">Gulbahaar</span>
-                {currentTemplate === 'gulbahaar' && (
-                  <Check className="w-3.5 h-3.5 text-[#A90F52]" />
-                )}
-              </div>
-              <p className="text-[11px] text-stone-500">Palace Rose Garden at Sunset</p>
-            </div>
-          </button>
+              >
+                {filled && !active && <Check className="h-2.5 w-2.5" />}
+                <span>{ws.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <p className="text-sm text-stone-500">Enter the couple's names and a family welcome note.</p>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {[['bride_name', "Bride's name", 50], ['groom_name', "Groom's name", 50]].map(([field, label, max]) => (
-          <label key={field} className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-stone-600">{label}</span>
-            <input
-              type="text" maxLength={max} value={data[field] || ''}
-              onChange={e => onChange({ ...data, [field]: e.target.value })}
-              placeholder={label}
-              className="rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none focus:ring-1 focus:ring-[#0E4D4F]"
-            />
-          </label>
-        ))}
-      </div>
-      <label className="flex flex-col gap-1">
-        <span className="text-xs font-medium text-stone-600">Family welcome note <span className="text-stone-400">(optional, 500 chars)</span></span>
-        <textarea
-          maxLength={500} rows={4} value={data.family_note || ''}
-          onChange={e => onChange({ ...data, family_note: e.target.value })}
-          placeholder="With the blessings of our families, we joyfully invite you…"
-          className="rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none focus:ring-1 focus:ring-[#0E4D4F] resize-none"
-        />
-        <span className="text-right text-[11px] text-stone-400">{(data.family_note || '').length}/500</span>
-      </label>
-      <label className="flex flex-col gap-1">
-        <span className="text-xs font-medium text-stone-600">Wedding date</span>
-        <input
-          type="date" value={data.wedding_date || ''}
-          onChange={e => onChange({ ...data, wedding_date: e.target.value })}
-          className="rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none focus:ring-1 focus:ring-[#0E4D4F] w-full sm:w-56"
-        />
-      </label>
+      {/* ─── SUB-STEP 1: NAMES & TEMPLATE ─── */}
+      {wizStep === 0 && (
+        <div className="space-y-5">
+          <div>
+            <label className="block text-xs font-semibold text-stone-700 uppercase tracking-wider mb-2">
+              Invitation Design Theme
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button
+                type="button"
+                onClick={() => onChange({ ...data, template_id: 'mor-pankh' })}
+                className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-all ${
+                  currentTemplate === 'mor-pankh'
+                    ? 'border-[#0E4D4F] bg-[#0E4D4F]/5 ring-1 ring-[#0E4D4F]'
+                    : 'border-stone-200 bg-white hover:border-stone-300'
+                }`}
+              >
+                <div className="relative w-12 h-12 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
+                  <NextImage src="/templates/mor-pankh/palace/cover.webp" alt="Mor Pankh" fill sizes="48px" className="object-cover" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-semibold text-[#0E4D4F]">Mor Pankh</span>
+                    {currentTemplate === 'mor-pankh' && <Check className="w-3.5 h-3.5 text-[#0E4D4F]" />}
+                  </div>
+                  <p className="text-[11px] text-stone-500">Peacock Teal & Gold</p>
+                </div>
+              </button>
 
-      {/* Optional Hindi Content (EN | हिं toggle on live invite) */}
-      <details className="rounded-sm border border-amber-200/80 bg-amber-50/40 p-4">
-        <summary className="cursor-pointer select-none text-xs font-semibold uppercase tracking-wider text-[#6B2D2D]">
-          Hindi Version — हिन्दी पाठ (Optional, EN | हिं Toggle)
-        </summary>
-        <p className="mt-1.5 text-xs text-stone-500">
-          Guests can switch between EN and हिं on the invitation. Any empty Hindi field falls back to English automatically.
-        </p>
-        <div className="mt-4 space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => onChange({ ...data, template_id: 'rajwada-sandhya' })}
+                className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-all ${
+                  currentTemplate === 'rajwada-sandhya'
+                    ? 'border-[#5A0E24] bg-[#5A0E24]/5 ring-1 ring-[#5A0E24]'
+                    : 'border-stone-200 bg-white hover:border-stone-300'
+                }`}
+              >
+                <div className="relative w-12 h-12 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
+                  <NextImage src="/templates/shahi-rajwada/hero-mandap.webp" alt="Rajwada Sandhya" fill sizes="48px" className="object-cover" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-semibold text-[#5A0E24]">Rajwada Sandhya</span>
+                    {currentTemplate === 'rajwada-sandhya' && <Check className="w-3.5 h-3.5 text-[#5A0E24]" />}
+                  </div>
+                  <p className="text-[11px] text-stone-500">Maroon & Palace Gold</p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onChange({ ...data, template_id: 'gulbahaar' })}
+                className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-all ${
+                  currentTemplate === 'gulbahaar'
+                    ? 'border-[#D11A66] bg-[#D11A66]/5 ring-1 ring-[#D11A66]'
+                    : 'border-stone-200 bg-white hover:border-stone-300'
+                }`}
+              >
+                <div className="relative w-12 h-12 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
+                  <NextImage src="/templates/gulbahaar/cover.webp" alt="Gulbahaar" fill sizes="48px" className="object-cover" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-semibold text-[#A90F52]">Gulbahaar</span>
+                    {currentTemplate === 'gulbahaar' && <Check className="w-3.5 h-3.5 text-[#A90F52]" />}
+                  </div>
+                  <p className="text-[11px] text-stone-500">Palace Rose Garden</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[['bride_name', "Bride's name", 50], ['groom_name', "Groom's name", 50]].map(([field, label, max]) => (
+              <label key={field} className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-stone-600">{label}</span>
+                <input
+                  type="text" maxLength={max} value={data[field] || ''}
+                  onChange={e => onChange({ ...data, [field]: e.target.value })}
+                  placeholder={label}
+                  className="rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none focus:ring-1 focus:ring-[#0E4D4F]"
+                />
+              </label>
+            ))}
+          </div>
+
+          {/* Hindi names + Roman-to-Devanagari Helper */}
+          <div className="rounded-sm border border-amber-200/80 bg-amber-50/40 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#6B2D2D]">Hindi Names — हिन्दी में नाम (Optional)</span>
+              <span className="text-[11px] text-stone-500">Type Hinglish or click Convert</span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                ['bride_name', "Bride's name (हिन्दी)", data.bride_name, 'अनन्या'],
+                ['groom_name', "Groom's name (हिन्दी)", data.groom_name, 'कबीर'],
+              ].map(([field, label, engSource, ph]) => (
+                <div key={field} className="flex flex-col gap-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-stone-600">{label}</span>
+                    <button
+                      type="button"
+                      onClick={() => updateHindi(field, transliterateToDevanagari(hindi[field]?.trim() || engSource || ''))}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6B2D2D] hover:underline"
+                    >
+                      <Wand2 className="h-3 w-3" /> Convert to हिन्दी
+                    </button>
+                  </div>
+                  <input
+                    type="text" maxLength={80} value={hindi[field] || ''}
+                    onChange={e => updateHindi(field, e.target.value)}
+                    placeholder={ph}
+                    className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── SUB-STEP 2: DATE & DEADLINE ─── */}
+      {wizStep === 1 && (
+        <div className="space-y-4">
+          <p className="text-sm text-stone-500">Choose your main wedding date and optional RSVP deadline.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-stone-600">Bride&apos;s name (हिन्दी)</span>
+              <span className="text-xs font-medium text-stone-600">Wedding date *</span>
               <input
-                type="text" maxLength={80} value={hindi.bride_name || ''}
-                onChange={e => updateHindi('bride_name', e.target.value)}
-                placeholder="अनन्या"
-                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+                type="date" value={data.wedding_date || ''}
+                onChange={e => onChange({ ...data, wedding_date: e.target.value })}
+                className="rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-stone-600">Groom&apos;s name (हिन्दी)</span>
+              <span className="text-xs font-medium text-stone-600">RSVP deadline (optional)</span>
               <input
-                type="text" maxLength={80} value={hindi.groom_name || ''}
-                onChange={e => updateHindi('groom_name', e.target.value)}
-                placeholder="कबीर"
-                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+                type="text" maxLength={80} value={detailsObj.rsvpDeadline || ''}
+                onChange={e => updateDetail('rsvpDeadline', e.target.value)}
+                placeholder="e.g. 31 January 2027"
+                className="rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
               />
             </label>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-stone-600">Couple hashtag (optional)</span>
+            <input
+              type="text" maxLength={80} value={detailsObj.hashtag || ''}
+              onChange={e => updateDetail('hashtag', e.target.value)}
+              placeholder="#KabirWedsAnanya"
+              className="rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none sm:w-72"
+            />
+          </label>
+        </div>
+      )}
+
+      {/* ─── SUB-STEP 3: CITY & HINDI VENUE/SHLOKA ─── */}
+      {wizStep === 2 && (
+        <div className="space-y-4">
+          <p className="text-sm text-stone-500">Enter your celebration city and optional Hindi venue / shloka.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-stone-600">Venue name (हिन्दी)</span>
+              <span className="text-xs font-medium text-stone-600">Wedding city *</span>
+              <input
+                type="text" maxLength={100} value={data.city || ''}
+                onChange={e => onChange({ ...data, city: e.target.value })}
+                placeholder="e.g. Jaipur, Rajasthan"
+                className="rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+              />
+            </label>
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-stone-600">Venue name (हिन्दी)</span>
+                <button
+                  type="button"
+                  onClick={() => updateHindi('venue_name', transliterateToDevanagari(hindi.venue_name?.trim() || data.venue_name || data.city || ''))}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6B2D2D] hover:underline"
+                >
+                  <Wand2 className="h-3 w-3" /> Convert to हिन्दी
+                </button>
+              </div>
               <input
                 type="text" maxLength={150} value={hindi.venue_name || ''}
                 onChange={e => updateHindi('venue_name', e.target.value)}
                 placeholder="राजमहल गार्डन्स, जयपुर"
-                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+                className="rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
               />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-stone-600">Shloka / blessing (हिन्दी)</span>
-              <input
-                type="text" maxLength={240} value={hindi.shloka || ''}
-                onChange={e => updateHindi('shloka', e.target.value)}
-                placeholder="॥ श्री गणेशाय नमः ॥ वक्रतुण्ड महाकाय..."
-                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
-              />
-            </label>
+            </div>
           </div>
-          <label className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-stone-600">Family welcome note (हिन्दी, max 600 chars)</span>
-            <textarea
-              maxLength={600} rows={3} value={hindi.family_note || ''}
-              onChange={e => updateHindi('family_note', e.target.value)}
-              placeholder="ईश्वर की असीम कृपा और बड़ों के आशीर्वाद से हम आपको सपरिवार इस शुभ विवाह उत्सव में सादर आमंत्रित करते हैं।"
-              className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none resize-none"
-            />
-          </label>
-        </div>
-      </details>
-
-      {/* Primary Venue & Rich Family/Travel/Footer Details */}
-      <details className="rounded-sm border border-stone-200 bg-stone-50/70 p-4">
-        <summary className="cursor-pointer select-none text-xs font-semibold uppercase tracking-wider text-[#0E4D4F]">
-          Venue, Family, Travel &amp; Note Details (Optional)
-        </summary>
-        <div className="mt-4 space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-stone-600">Primary venue name</span>
-              <input
-                type="text" maxLength={150} value={data.venue_name || ''}
-                onChange={e => onChange({ ...data, venue_name: e.target.value })}
-                placeholder="Rambagh Palace, Jaipur, Rajasthan"
-                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-stone-600">Venue Google Maps link</span>
-              <input
-                type="url" value={data.maps_url || ''}
-                onChange={e => onChange({ ...data, maps_url: e.target.value })}
-                placeholder="https://maps.google.com/…"
-                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
-              />
-            </label>
-          </div>
-          <label className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-stone-600">Complete venue address</span>
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-stone-600">Sacred shloka or blessing (हिन्दी)</span>
+              <button
+                type="button"
+                onClick={() => updateHindi('shloka', transliterateToDevanagari(hindi.shloka?.trim() || ''))}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6B2D2D] hover:underline"
+              >
+                <Wand2 className="h-3 w-3" /> Convert Roman text
+              </button>
+            </div>
             <input
-              type="text" maxLength={300} value={data.venue_address || ''}
-              onChange={e => onChange({ ...data, venue_address: e.target.value })}
-              placeholder="Bhawani Singh Road, Rambagh, Jaipur, Rajasthan 302005"
-              className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+              type="text" maxLength={240} value={hindi.shloka || ''}
+              onChange={e => updateHindi('shloka', e.target.value)}
+              placeholder="॥ श्री गणेशाय नमः ॥"
+              className="rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
             />
-          </label>
+          </div>
+        </div>
+      )}
 
+      {/* ─── SUB-STEP 4: VENUE AUTOCOMPLETE ─── */}
+      {wizStep === 3 && (
+        <div className="space-y-4">
+          <p className="text-sm text-stone-500">
+            Search your venue (stores Google Place ID &amp; Maps directions link) or type details below.
+          </p>
+          <VenueAutocompleteInput
+            venueName={data.venue_name || ''}
+            venueAddress={data.venue_address || ''}
+            city={data.city || ''}
+            placeId={data.place_id || ''}
+            mapsUrl={data.maps_url || ''}
+            onChangeVenue={(patch) => onChange({ ...data, ...patch })}
+          />
+          <div className="grid gap-3 sm:grid-cols-2 pt-2">
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-stone-600">Instagram handle (optional)</span>
+              <input
+                type="text" maxLength={120} value={detailsObj.instagram || ''}
+                onChange={e => updateDetail('instagram', e.target.value)}
+                placeholder="@kabirwedsananya"
+                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-stone-600">Family contact phone</span>
+              <input
+                type="text" maxLength={40} value={detailsObj.contactNumber || ''}
+                onChange={e => updateDetail('contactNumber', e.target.value)}
+                placeholder="+91 98290 00108"
+                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+              />
+            </label>
+          </div>
+        </div>
+      )}
+
+      {/* ─── SUB-STEP 5: FAMILIES & EDITABLE HEADINGS ─── */}
+      {wizStep === 4 && (
+        <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
             {[
               ['groomFullName', "Groom's full formal name", 'Chi. Kabir Sharma'],
               ['brideFullName', "Bride's full formal name", 'Sau. Ka. Ananya Mehta'],
               ['groomParents', "Groom's parents", 'Sunita & Rajesh Sharma'],
               ['brideParents', "Bride's parents", 'Kavita & Vikram Mehta'],
-              ['groomGrandparents', "Groom's grandparents", 'Smt. Kamala Devi & Shri Harihar Sharma'],
+              ['groomGrandparents', "Groom's grandparents", 'Late Smt. Kamala & Shri Harihar Sharma'],
               ['brideGrandparents', "Bride's grandparents", 'Smt. Meenakshi & Shri Devendra Mehta'],
-              ['rsvpDeadline', 'RSVP deadline', '31 January 2027'],
-              ['hashtag', 'Couple hashtag', '#KabirWedsAnanya'],
-              ['instagram', 'Instagram handle', '@kabirwedsananya'],
-              ['contactNumber', 'Family contact number', '+91 98290 00108'],
-            ].map(([key, label, ph]) => {
-              const detailsObj = data.mor_pankh_details || {};
-              return (
-                <label key={key} className="flex flex-col gap-1">
-                  <span className="text-xs font-medium text-stone-600">{label}</span>
-                  <input
-                    type="text" maxLength={160}
-                    value={detailsObj[key] || ''}
-                    onChange={e => onChange({
-                      ...data,
-                      mor_pankh_details: { ...detailsObj, [key]: e.target.value },
-                    })}
-                    placeholder={ph}
-                    className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
-                  />
-                </label>
-              );
-            })}
+            ].map(([key, label, ph]) => (
+              <label key={key} className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-stone-600">{label}</span>
+                <input
+                  type="text" maxLength={160}
+                  value={detailsObj[key] || ''}
+                  onChange={e => updateDetail(key, e.target.value)}
+                  placeholder={ph}
+                  className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+                />
+              </label>
+            ))}
           </div>
 
           <label className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-stone-600">Hosted with love by</span>
-            <input
-              type="text" maxLength={120}
-              value={(data.mor_pankh_details || {}).hostedBy || ''}
-              onChange={e => onChange({
-                ...data,
-                mor_pankh_details: { ...(data.mor_pankh_details || {}), hostedBy: e.target.value },
-              })}
-              placeholder="Sharma & Mehta families"
-              className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+            <span className="text-xs font-medium text-stone-600">Family welcome note <span className="text-stone-400">(optional, 500 chars)</span></span>
+            <textarea
+              maxLength={500} rows={3} value={data.family_note || ''}
+              onChange={e => onChange({ ...data, family_note: e.target.value })}
+              placeholder="With the blessings of our families, we joyfully invite you…"
+              className="rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none resize-none"
             />
           </label>
 
-          <label className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-stone-600">Personal thank-you note (Section 10)</span>
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-stone-600">Family welcome note (हिन्दी)</span>
+              <button
+                type="button"
+                onClick={() => updateHindi('family_note', transliterateToDevanagari(hindi.family_note?.trim() || data.family_note || ''))}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6B2D2D] hover:underline"
+              >
+                <Wand2 className="h-3 w-3" /> Convert to हिन्दी
+              </button>
+            </div>
             <textarea
-              rows={3} maxLength={700}
-              value={(data.mor_pankh_details || {}).personalNote || ''}
-              onChange={e => onChange({
-                ...data,
-                mor_pankh_details: { ...(data.mor_pankh_details || {}), personalNote: e.target.value },
-              })}
-              placeholder="As we begin this beautiful new chapter together..."
+              maxLength={600} rows={2} value={hindi.family_note || ''}
+              onChange={e => updateHindi('family_note', e.target.value)}
+              placeholder="सपरिवार सादर आमंत्रित करते हैं।"
               className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none resize-none"
             />
-          </label>
+          </div>
+
+          {/* Editable Section Headings (Mor Pankh & Rajwada) */}
+          <div className="grid gap-3 sm:grid-cols-2 pt-2 border-t border-stone-200">
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-stone-600">Note section heading</span>
+              <input
+                type="text" maxLength={80}
+                value={detailsObj.beforeYouComeHeading || ''}
+                onChange={e => updateDetail('beforeYouComeHeading', e.target.value)}
+                placeholder="Before You Come"
+                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-stone-600">Closing heading</span>
+              <input
+                type="text" maxLength={80}
+                value={detailsObj.closingHeading || ''}
+                onChange={e => updateDetail('closingHeading', e.target.value)}
+                placeholder="See you at the palace"
+                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-[#0E4D4F] focus:outline-none"
+              />
+            </label>
+          </div>
         </div>
-      </details>
+      )}
+
+      {/* Sub-step Prev / Next */}
+      <div className="flex items-center justify-between border-t border-stone-100 pt-3">
+        <button
+          type="button"
+          onClick={() => setWizStep((s) => Math.max(0, s - 1))}
+          disabled={wizStep === 0}
+          className="text-xs font-medium text-stone-500 hover:text-stone-800 disabled:opacity-30"
+        >
+          ← Previous detail
+        </button>
+        {wizStep < WIZARD_SUBSTEPS.length - 1 && (
+          <button
+            type="button"
+            onClick={() => setWizStep((s) => Math.min(WIZARD_SUBSTEPS.length - 1, s + 1))}
+            className="inline-flex items-center gap-1 rounded-sm bg-[#0E4D4F]/10 px-3 py-1.5 text-xs font-semibold text-[#0E4D4F] hover:bg-[#0E4D4F]/20"
+          >
+            <span>Next: {WIZARD_SUBSTEPS[wizStep + 1].label}</span>
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -364,12 +530,40 @@ function StepEvents({ data, onChange }) {
     onChange({ ...data, events: next });
   }
   function add() { onChange({ ...data, events: [...events, newEvent()] }); }
+  function applyPreset(presetKey) {
+    const presetRows = buildPresetEvents(
+      presetKey,
+      data.wedding_date || '',
+      data.venue_name || '',
+      data.maps_url || ''
+    );
+    onChange({ ...data, events: presetKey === 'custom' ? [...events, ...presetRows] : presetRows });
+  }
   function remove(idx) { onChange({ ...data, events: events.filter((_, i) => i !== idx) }); }
 
   return (
     <div className="space-y-5">
+      {/* One-Click Tradition Presets */}
+      <div className="rounded-sm border border-stone-200 bg-[#FAF7F2] p-3.5 space-y-2">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0E4D4F] block">
+          One-click ceremony presets
+        </span>
+        <div className="flex flex-wrap gap-1.5">
+          {Object.entries(EVENT_PRESETS).map(([key, info]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => applyPreset(key)}
+              className="rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-medium text-stone-700 hover:border-[#0E4D4F] hover:text-[#0E4D4F] transition"
+            >
+              {info.label} <span className="text-[10px] text-stone-400">({info.badge})</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="flex items-center justify-between">
-        <p className="text-sm text-stone-500">Add each ceremony or event (Haldi, Mehendi, Pheras, etc.)</p>
+        <p className="text-sm text-stone-500">Customize each ceremony or event below.</p>
         <button type="button" onClick={add}
           className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0E4D4F] hover:underline">
           <Plus className="h-3.5 w-3.5" /> Add event
@@ -377,7 +571,7 @@ function StepEvents({ data, onChange }) {
       </div>
       {events.length === 0 && (
         <div className="rounded-sm border border-dashed border-stone-300 py-10 text-center text-sm text-stone-400">
-          No events yet. Click "Add event" to begin.
+          No events yet. Pick a preset above or click &ldquo;Add event&rdquo;.
         </div>
       )}
       {events.map((ev, idx) => (
@@ -396,13 +590,22 @@ function StepEvents({ data, onChange }) {
                 placeholder="e.g. Pheras & Vivaah"
                 className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm focus:border-[#0E4D4F] focus:outline-none" />
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium text-stone-500">Event name in Hindi (optional)</span>
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-medium text-stone-500">Event name in Hindi</span>
+                <button
+                  type="button"
+                  onClick={() => update(idx, 'name_hi', transliterateToDevanagari(ev.name_hi?.trim() || ev.name || ''))}
+                  className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#6B2D2D] hover:underline"
+                >
+                  <Wand2 className="h-2.5 w-2.5" /> Convert
+                </button>
+              </div>
               <input type="text" maxLength={80} value={ev.name_hi || ''}
                 onChange={e => update(idx, 'name_hi', e.target.value)}
                 placeholder="उदा. फेरे एवं विवाह"
                 className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm focus:border-[#0E4D4F] focus:outline-none" />
-            </label>
+            </div>
             <label className="flex flex-col gap-1">
               <span className="text-[11px] font-medium text-stone-500">Date</span>
               <input type="date" value={ev.date}
@@ -615,6 +818,9 @@ function StepGuests({ invitationId, initialGuests, config, extraLinks, onAddonBo
   const [guests, setGuests] = useState(initialGuests || []);
   const [name, setName] = useState('');
   const [partySize, setPartySize] = useState(2);
+  const [bulkText, setBulkText] = useState('');
+  const [bulkAdding, setBulkAdding] = useState(false);
+  const [showBulkBox, setShowBulkBox] = useState(false);
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState('');
   const [buyingPack, setBuyingPack] = useState(false);
@@ -635,6 +841,46 @@ function StepGuests({ invitationId, initialGuests, config, extraLinks, onAddonBo
     if (res.error) { setAddError(res.error); setAdding(false); return; }
     setGuests(prev => [...prev, res.guest]);
     setName(''); setPartySize(2); setAdding(false);
+  }
+
+  async function handleBulkPaste() {
+    setCsvError('');
+    const lines = bulkText.split('\n').map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return;
+    setBulkAdding(true);
+    let added = 0;
+    for (const line of lines) {
+      if (guests.length + added >= totalAllowed) {
+        setCsvError(`Limit of ${totalAllowed} named links reached; imported first ${added}.`);
+        break;
+      }
+      const parts = line.split(',').map(p => p.trim());
+      const guestName = parts[0];
+      const size = parseInt(parts[1], 10) || 2;
+      if (!guestName) continue;
+      const res = await createGuest(invitationId, guestName, Math.min(Math.max(1, size), 20));
+      if (res.ok) {
+        setGuests(prev => [...prev, res.guest]);
+        added++;
+      } else if (res.error) {
+        setCsvError(res.error);
+        break;
+      }
+    }
+    setBulkText('');
+    setShowBulkBox(false);
+    setBulkAdding(false);
+  }
+
+  async function handleToggleSent(guest, nextSent) {
+    setGuests(prev =>
+      prev.map(g =>
+        g.id === guest.id
+          ? { ...g, delivery_status: nextSent ? 'sent' : 'pending', sent_at: nextSent ? new Date().toISOString() : null }
+          : g
+      )
+    );
+    await markGuestSent(guest.id, invitationId, nextSent);
   }
 
   async function handleDelete(guest) {
@@ -680,38 +926,79 @@ function StepGuests({ invitationId, initialGuests, config, extraLinks, onAddonBo
 
       {/* Add form */}
       {remaining > 0 ? (
-        <form onSubmit={handleAdd} className="flex flex-wrap items-end gap-3 rounded-sm border border-stone-200 bg-stone-50 p-4">
-          <label className="flex flex-col gap-1 flex-1 min-w-36">
-            <span className="text-[11px] font-medium text-stone-500">Guest / family name</span>
-            <input
-              type="text" value={name} onChange={e => setName(e.target.value)}
-              maxLength={80} placeholder="e.g. Sharma Family"
-              className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm focus:border-[#0E4D4F] focus:outline-none"
-            />
-          </label>
-          <label className="flex flex-col gap-1 w-28">
-            <span className="text-[11px] font-medium text-stone-500">Party size</span>
-            <input
-              type="number" min={1} max={20} value={partySize}
-              onChange={e => setPartySize(Number(e.target.value))}
-              className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm focus:border-[#0E4D4F] focus:outline-none"
-            />
-          </label>
-          <button
-            type="submit" disabled={adding || !name.trim()}
-            className="inline-flex items-center gap-1.5 bg-[#0E4D4F] px-4 py-2 text-xs font-medium text-white disabled:opacity-50"
-          >
-            {adding ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-            Add
-          </button>
-          <button
-            type="button" onClick={() => csvRef.current?.click()}
-            className="inline-flex items-center gap-1.5 border border-stone-300 px-3 py-2 text-xs font-medium text-stone-600 hover:bg-stone-100"
-          >
-            <Upload className="h-3.5 w-3.5" /> CSV
-          </button>
-          <input ref={csvRef} type="file" accept=".csv" className="hidden" onChange={handleCsvUpload} />
-        </form>
+        <div className="space-y-3">
+          <form onSubmit={handleAdd} className="flex flex-wrap items-end gap-3 rounded-sm border border-stone-200 bg-stone-50 p-4">
+            <label className="flex flex-col gap-1 flex-1 min-w-36">
+              <span className="text-[11px] font-medium text-stone-500">Guest / family name</span>
+              <input
+                type="text" value={name} onChange={e => setName(e.target.value)}
+                maxLength={80} placeholder="e.g. Sharma Family"
+                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm focus:border-[#0E4D4F] focus:outline-none"
+              />
+            </label>
+            <label className="flex flex-col gap-1 w-28">
+              <span className="text-[11px] font-medium text-stone-500">Party size</span>
+              <input
+                type="number" min={1} max={20} value={partySize}
+                onChange={e => setPartySize(Number(e.target.value))}
+                className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-sm focus:border-[#0E4D4F] focus:outline-none"
+              />
+            </label>
+            <button
+              type="submit" disabled={adding || !name.trim()}
+              className="inline-flex items-center gap-1.5 bg-[#0E4D4F] px-4 py-2 text-xs font-medium text-white disabled:opacity-50"
+            >
+              {adding ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+              Add
+            </button>
+            <button
+              type="button" onClick={() => setShowBulkBox(v => !v)}
+              className="inline-flex items-center gap-1.5 border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-600 hover:bg-stone-100"
+            >
+              Paste list
+            </button>
+            <button
+              type="button" onClick={() => csvRef.current?.click()}
+              className="inline-flex items-center gap-1.5 border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-600 hover:bg-stone-100"
+            >
+              <Upload className="h-3.5 w-3.5" /> CSV
+            </button>
+            <input ref={csvRef} type="file" accept=".csv" className="hidden" onChange={handleCsvUpload} />
+          </form>
+
+          {showBulkBox && (
+            <div className="rounded-sm border border-stone-200 bg-[#FAF7F2] p-4 space-y-2">
+              <span className="text-xs font-semibold text-[#0E4D4F] block">
+                Paste guest names (one per line, optional party size like &ldquo;Verma Family, 4&rdquo;)
+              </span>
+              <textarea
+                rows={4}
+                value={bulkText}
+                onChange={e => setBulkText(e.target.value)}
+                placeholder={'Sharma Family, 4\nMehta Family\nRohan & Priya, 2'}
+                className="w-full rounded-sm border border-stone-300 bg-white p-2.5 text-sm focus:border-[#0E4D4F] focus:outline-none"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowBulkBox(false)}
+                  className="px-3 py-1.5 text-xs text-stone-500 hover:text-stone-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={bulkAdding || !bulkText.trim()}
+                  onClick={handleBulkPaste}
+                  className="inline-flex items-center gap-1.5 bg-[#0E4D4F] px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+                >
+                  {bulkAdding ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
+                  Create Named Links
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       ) : (
         <div className="rounded-sm border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 space-y-2.5">
           <p>Named link limit reached ({totalAllowed} included).</p>
@@ -778,6 +1065,7 @@ function StepGuests({ invitationId, initialGuests, config, extraLinks, onAddonBo
           <div className="divide-y divide-stone-100 rounded-sm border border-stone-200">
             {guests.map(guest => {
               const link = `${domain}/n/${guest.slug}`;
+              const isSent = guest.delivery_status === 'sent' || Boolean(guest.sent_at);
               const message = waLang === 'hi'
                 ? `सप्रेम नमस्ते ${guest.display_name}! हमारे विवाह उत्सव में आप सपरिवार सादर आमंत्रित हैं। अपना व्यक्तिगत निमंत्रण पत्र यहाँ देखें: ${link}`
                 : `Namaste ${guest.display_name}! You are warmly invited to our wedding celebrations. Open your personal invitation here: ${link}`;
@@ -785,13 +1073,40 @@ function StepGuests({ invitationId, initialGuests, config, extraLinks, onAddonBo
             return (
               <div key={guest.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-stone-800 truncate">{guest.display_name}</p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-medium text-stone-800 truncate">{guest.display_name}</p>
+                    {isSent && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                        <Check className="h-2.5 w-2.5" /> Sent
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs text-stone-400 truncate">{link}</p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2 text-xs text-stone-500">
+                <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs text-stone-500">
                   <span className="rounded bg-stone-100 px-2 py-0.5">Party of {guest.max_party_size}</span>
                   <CopyBtn text={link} />
-                  <WhatsAppBtn href={waHref} />
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => handleToggleSent(guest, true)}
+                    className="inline-flex items-center gap-1.5 rounded-sm border border-green-600 px-3 py-1.5 text-xs font-medium text-green-700 transition hover:bg-green-50"
+                  >
+                    <MessageCircle className="h-3 w-3" /> Send on WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleSent(guest, !isSent)}
+                    className={cls(
+                      'rounded-sm border px-2.5 py-1.5 text-[11px] font-medium transition',
+                      isSent
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                        : 'border-stone-200 bg-white text-stone-500 hover:bg-stone-50'
+                    )}
+                  >
+                    {isSent ? 'Sent ✓' : 'Mark sent'}
+                  </button>
                   <button
                     type="button" onClick={() => handleDelete(guest)}
                     disabled={deleting === guest.id}
@@ -864,6 +1179,8 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
     music_meta: null,
     venue_name: '',
     venue_address: '',
+    place_id: '',
+    city: '',
     maps_url: '',
     // A draft started from the dashboard has no design of its own yet.
     template_id: invitation.template_id || 'mor-pankh',
@@ -885,9 +1202,28 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
   const [publishing, setPublishing] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [phoneModalOpen, setPhoneModalOpen] = useState(false);
+  const [phonePreviewToken, setPhonePreviewToken] = useState(config.draftPreviewToken || invitation.draft_preview_token || '');
+  const [loadingToken, setLoadingToken] = useState(false);
 
-  const activeTemplateId = data.template_id || invitation.template_id || 'mor-pankh';
-  const activePlanCfg = getEffectivePlanConfig(activePlan, activeTemplateId);
+  async function handleOpenPhonePreview() {
+    setPhoneModalOpen(true);
+    if (!phonePreviewToken) {
+      setLoadingToken(true);
+      const res = await ensureDraftPreviewToken(invitation.id);
+      if (res?.token) setPhonePreviewToken(res.token);
+      setLoadingToken(false);
+    }
+  }
+
+  const originBase =
+    typeof window !== 'undefined' ? window.location.origin : (config.domain || 'https://www.aahvaaan.com');
+  const phonePreviewUrl = phonePreviewToken
+    ? `${originBase}/preview/${phonePreviewToken}`
+    : `${originBase}/i/${invitation.slug}`;
+
+  const activeTemplateId = resolveTemplateSlug(data.template_id || invitation.template_id);
+  const activePlanCfg = getPlanConfig(activePlan);
   const effectiveIsUnlimited = activePlanCfg.liveUpdates === 'unlimited';
   const effectiveConfig = {
     ...config,
@@ -1020,12 +1356,18 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
     musicChoice: data.music_choice || undefined,
     musicMeta: data.music_meta || undefined,
     morPankhDetails: data.mor_pankh_details || undefined,
-    template_slug: data.template_id === 'gulbahaar' ? 'gulbahaar' : 'mor-pankh',
+    template_slug: resolveTemplateSlug(data.template_id || invitation.template_id),
   };
 
-  const preview = data.template_id === 'gulbahaar' ? (
+  const preview = previewContent.template_slug === 'gulbahaar' ? (
     <GulbahaarInvitation
       content={{ ...previewContent, weddingDate: data.wedding_date || undefined }}
+      isPreview
+    />
+  ) : previewContent.template_slug === 'rajwada-sandhya' ? (
+    <ShahiRajwadaTemplate
+      theme={THEME_REGISTRY['rajwada-sandhya']}
+      content={previewContent}
       isPreview
     />
   ) : (
@@ -1048,16 +1390,31 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
                 : 'New Invitation'}
             </span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
             <span className={cls(
               'text-xs font-medium',
               saveStatus === 'saved' ? 'text-emerald-600' : saveStatus === 'saving' ? 'text-stone-400' : 'text-red-500'
             )}>
               {saveStatus === 'saved' ? '✓ Saved' : saveStatus === 'saving' ? 'Saving…' : '⚠ Save failed'}
             </span>
+            <button
+              type="button"
+              onClick={handleOpenPhonePreview}
+              className="inline-flex items-center gap-1.5 border border-[#0E4D4F]/40 bg-[#FAF7F2] px-3 py-1.5 text-xs font-semibold text-[#0E4D4F] hover:bg-[#0E4D4F]/10 transition"
+            >
+              <Smartphone className="h-3.5 w-3.5" /> Preview on my phone
+            </button>
+            <DoneForYouSetupModal
+              invitationId={invitation.id}
+              defaultCoupleNames={data.bride_name && data.groom_name ? `${data.bride_name} & ${data.groom_name}` : ''}
+              defaultWeddingDate={data.wedding_date || ''}
+              defaultCity={data.city || ''}
+              triggerClassName="hidden lg:inline-flex items-center gap-1.5 border border-[#B69A70] bg-white px-3 py-1.5 text-xs font-medium text-[#512D38] hover:bg-[#FAF7F2] transition"
+              triggerLabel={`Setup Help (${siteConfig.addons.doneForYouSetup.priceDisplay})`}
+            />
             <a
               href={`/dashboard/invitations/${invitation.id}/analytics`}
-              className="inline-flex items-center gap-1.5 border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-50 transition"
+              className="hidden sm:inline-flex items-center gap-1.5 border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-50 transition"
             >
               Analytics
             </a>
@@ -1167,8 +1524,7 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
                   {switchingPlan && <span className="text-[11px] text-stone-500">Updating plan…</span>}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  {Object.values(planMatrix).map((basePlan) => {
-                    const pl = getEffectivePlanConfig(basePlan.id, activeTemplateId);
+                  {Object.values(planMatrix).map((pl) => {
                     const selected = activePlan === pl.id;
                     return (
                       <button
@@ -1309,14 +1665,65 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
       </div>
 
       {/* Mobile preview button */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 flex md:hidden border-t border-stone-200 bg-white px-4 py-3">
+      <div className="fixed bottom-0 left-0 right-0 z-30 flex md:hidden gap-2 border-t border-stone-200 bg-white px-4 py-3">
         <button
-          type="button" onClick={() => setShowPreview(true)}
+          type="button"
+          onClick={() => setShowPreview(true)}
           className="flex flex-1 items-center justify-center gap-2 bg-[#0E4D4F] py-2.5 text-sm font-medium text-white"
         >
           <Eye className="h-4 w-4" /> Preview invitation
         </button>
+        <button
+          type="button"
+          onClick={handleOpenPhonePreview}
+          className="flex items-center justify-center gap-1.5 border border-[#0E4D4F]/40 bg-[#FAF7F2] px-3.5 py-2.5 text-xs font-semibold text-[#0E4D4F]"
+        >
+          <Smartphone className="h-4 w-4" /> QR
+        </button>
       </div>
+
+      {/* Preview on my phone QR modal */}
+      {phoneModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="relative w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-6 text-center shadow-2xl space-y-4">
+            <button
+              type="button"
+              onClick={() => setPhoneModalOpen(false)}
+              aria-label="Close modal"
+              className="absolute right-4 top-4 rounded-full p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <h3 className="font-heading text-xl font-bold text-[#0E4D4F]">Preview on your phone</h3>
+            <p className="text-xs text-stone-500">
+              Scan this QR code with your phone camera or open the draft link to test WhatsApp mobile layout &amp; tap interactions.
+            </p>
+            <div className="flex justify-center">
+              {loadingToken ? (
+                <div className="flex h-40 w-40 items-center justify-center rounded-lg border border-stone-200">
+                  <Loader2 className="h-6 w-6 animate-spin text-[#0E4D4F]" />
+                </div>
+              ) : (
+                <QrCodeSvg value={phonePreviewUrl} size={172} />
+              )}
+            </div>
+            <div className="rounded border border-stone-200 bg-[#FAF7F2] px-3 py-2 text-[11px] text-stone-600 break-all">
+              {phonePreviewUrl}
+            </div>
+            <div className="flex justify-center gap-2">
+              <CopyBtn text={phonePreviewUrl} />
+              <a
+                href={phonePreviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-sm bg-[#0E4D4F] px-3.5 py-1.5 text-xs font-medium text-white hover:opacity-90"
+              >
+                <Eye className="h-3.5 w-3.5" /> Open draft
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
 
       {showPreview && (
         <PreviewOverlay onClose={() => setShowPreview(false)}>{preview}</PreviewOverlay>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { createClient as createSupabaseAdmin } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { enforceRateLimit, hashRateLimitKey, rateLimitedResponse } from '@/lib/security/rateLimit';
 
@@ -63,12 +64,113 @@ export async function POST(req: NextRequest) {
   });
 
   if (parsed.data.mode === 'otp') {
+    const email = parsed.data.email;
+    const redirectTo = parsed.data.emailRedirectTo;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const resendKey = process.env.RESEND_API_KEY;
+    const hasValidResendKey = Boolean(resendKey && resendKey.trim().startsWith('re_'));
+
+    // 1. Prefer admin generateLink + Resend when configured so Supabase's built-in 2-emails/hr SMTP limit is never hit
+    if (serviceKey && hasValidResendKey) {
+      try {
+        const admin = createSupabaseAdmin(supabaseUrl, serviceKey, {
+          auth: { persistSession: false, autoRefreshToken: false },
+        });
+        const { data: linkData, error: linkErr } = await admin.auth.admin.generateLink({
+          type: 'magiclink',
+          email,
+          options: redirectTo ? { redirectTo } : undefined,
+        });
+
+        const hashedToken = linkData?.properties?.hashed_token;
+        const actionLink = linkData?.properties?.action_link;
+
+        if (!linkErr && (hashedToken || actionLink)) {
+          let verifyUrl = actionLink || '';
+          if (hashedToken) {
+            const siteBase = redirectTo
+              ? new URL(redirectTo).origin
+              : process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
+            const nextParam = redirectTo ? new URL(redirectTo).searchParams.get('next') : '/dashboard';
+            const safeNext = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/dashboard';
+            verifyUrl = `${siteBase}/auth/callback?token_hash=${encodeURIComponent(hashedToken)}&type=magiclink&next=${encodeURIComponent(safeNext)}`;
+          }
+
+          const buildEmailPayload = (fromHeader: string) => ({
+            from: fromHeader,
+            to: [email],
+            subject: 'Your Aahvaaan sign-in link',
+            html: `
+              <div style="font-family: Georgia, serif; max-width: 520px; margin: 0 auto; color: #1f2937; padding: 24px; background: #FAF7F2; border: 1px solid #e5d7c3;">
+                <h2 style="color: #512D38; margin: 0 0 12px;">Sign in to Aahvaaan</h2>
+                <p style="font-size: 15px; line-height: 1.6; margin: 0 0 20px;">
+                  Tap the button below to open your wedding invitation dashboard immediately.
+                </p>
+                <p style="margin: 0 0 24px;">
+                  <a href="${verifyUrl}" style="display: inline-block; background: #512D38; color: #FAF7F2; text-decoration: none; padding: 12px 24px; border-radius: 9999px; font-weight: bold; font-size: 14px;">
+                    Open My Invitations
+                  </a>
+                </p>
+                <p style="font-size: 12px; color: #6b7280; margin: 0;">
+                  If you did not request this link, you can safely ignore this email.
+                </p>
+              </div>
+            `,
+          });
+
+          const rawFrom = (process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev').trim();
+          const fromAddress = rawFrom.includes('<') ? rawFrom : `Aahvaaan <${rawFrom}>`;
+          let resendRes = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${resendKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(buildEmailPayload(fromAddress)),
+          });
+
+          // If custom domain (e.g. aahvaaan.com) is not verified in Resend yet, retry once via onboarding@resend.dev (works for account owner testing)
+          if (!resendRes.ok && resendRes.status === 403 && !fromAddress.includes('onboarding@resend.dev')) {
+            resendRes = await fetch('https://api.resend.com/emails', {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${resendKey}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify(buildEmailPayload('Aahvaaan <onboarding@resend.dev>')),
+            });
+          }
+
+          if (resendRes.ok) {
+            return NextResponse.json({ ok: true, provider: 'resend' });
+          }
+          const resendText = await resendRes.text().catch(() => '');
+          console.warn('Resend magic-link send skipped, falling back to Supabase SMTP:', resendRes.status, resendText);
+        }
+      } catch (e) {
+        console.warn('Resend magic-link fallback triggered:', e);
+      }
+    }
+
+    // 2. Standard Supabase Auth magic link fallback
     const { data, error } = await supabase.auth.signInWithOtp({
-      email: parsed.data.email,
-      options: parsed.data.emailRedirectTo ? { emailRedirectTo: parsed.data.emailRedirectTo } : undefined,
+      email,
+      options: redirectTo ? { emailRedirectTo: redirectTo } : undefined,
     });
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+      const msg = error.message || 'Could not send login link.';
+      const isCooldown = /only request this after\s+(\d+)\s+seconds/i.exec(msg);
+      const isRateLimited = /rate\s*limit|too\s*many/i.test(msg);
+      return NextResponse.json(
+        {
+          error: isCooldown
+            ? `Please wait ${isCooldown[1]} seconds before requesting another email link (check your inbox/spam for the previous link, or tap "Continue with Google" above).`
+            : isRateLimited
+              ? 'Email limit reached temporarily. Please tap "Continue with Google" above for instant access, or try again shortly.'
+              : msg,
+        },
+        { status: isCooldown || isRateLimited ? 429 : 400 }
+      );
     }
     const res = NextResponse.json({ ok: true, data });
     cookiesToSet.forEach(({ name, value, options }) => res.cookies.set(name, value, options));

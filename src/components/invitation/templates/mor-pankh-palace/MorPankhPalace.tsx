@@ -2,19 +2,19 @@
 
 import { cloneElement, isValidElement, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
-import { Laila, Rozha_One } from 'next/font/google';
+import '@fontsource/rozha-one/400.css';
+import '@fontsource/laila/400.css';
+import '@fontsource/laila/500.css';
 import GuestRsvpForm from '@/src/components/invitation/GuestRsvpForm';
 import { useInviteLanguage } from '@/src/components/invitation/shared/InviteLanguageContext';
+import JharokhaFrame from '@/src/components/invitation/shared/JharokhaFrame';
 import { ART, buildPalaceContent, monthName, pad2, weekdayName } from './content';
 import type { Bilingual, Ceremony, DateParts, PalaceContent, Person } from './content';
 import { mountPalace } from './engine';
 import PreviewFrame from './PreviewFrame';
 import './palace.css';
 
-// Two families that both cover English and Hindi, the same pair as Gulbahaar.
-const display = Rozha_One({ subsets: ['latin', 'devanagari'], weight: '400', variable: '--mp-display', display: 'swap' });
-const body = Laila({ subsets: ['latin', 'devanagari'], weight: ['400', '500'], variable: '--mp-body', display: 'swap' });
-const FONTS = `${display.variable} ${body.variable}`;
+const FONTS = '';
 
 /** The artwork is painted in this teal. Any other choice from the template page tints it. */
 const ARTWORK_COLOUR = '#0E4D4F';
@@ -344,7 +344,10 @@ function PalacePage({
     // Save battery while a preview is scrolled out of view.
     const watcher = new IntersectionObserver(([entry]) => engine.setPaused(!entry.isIntersecting));
     watcher.observe(rootRef.current.ownerDocument.defaultView?.frameElement || rootRef.current);
+    const handleSkipIntro = () => engineRef.current?.skipIntro?.();
+    window.addEventListener('aahvaaan:skip-intro', handleSkipIntro);
     return () => {
+      window.removeEventListener('aahvaaan:skip-intro', handleSkipIntro);
       watcher.disconnect();
       engine.destroy();
       engineRef.current = null;
@@ -500,6 +503,31 @@ function PalacePage({
           <img className="mp-o mp-bird2" src={`${ART}/peacock-side.webp`} loading="lazy" alt="" />
         </section>
 
+        {page.families.length > 0 && (
+          <section className="mp-pg mp-dark" id="mp-kin">
+            <span id="section-compliments" className="mp-anchor" />
+            <div className="mp-in1">
+              <Heading over={t('With love and regards', 'सादर सस्नेह')}>
+                {t('From both families', 'दोनों परिवारों की ओर से')}
+              </Heading>
+              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                {page.families.map(({ name, relation }, i) => (
+                  <JharokhaFrame
+                    key={`${i}-${name}`}
+                    accentColor="#C8A253"
+                    primaryColor="#0A4753"
+                    surfaceColor="#FAF0DD"
+                    textColor="#082D2E"
+                  >
+                    <p className="text-lg font-bold tracking-wide text-[#082D2E]">{name}</p>
+                    {relation && <p className="text-xs uppercase tracking-widest text-[#94681F] mt-1 font-semibold">{relation}</p>}
+                  </JharokhaFrame>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         {date && (
           <section className="mp-pg mp-dark" id="mp-date">
             <span id="section-date" className="mp-anchor" />
@@ -511,7 +539,7 @@ function PalacePage({
                     : t('Scratch the gold to find it', 'सुनहरी परत को उँगली से खुरचें')
                 }
               >
-                {t('Save the date', 'शुभ तिथि')}
+                {t('Mark the calendar', 'शुभ तिथि')}
               </Heading>
               <div className="mp-foils mp-rv" style={{ '--dl': '.2s' } as Vars}>
                 <div>
@@ -552,12 +580,49 @@ function PalacePage({
           </section>
         )}
 
+        {ceremonies.length > 0 && (
+          <section id="mp-cers" aria-label={t('The celebrations', 'समारोह')}>
+            <span id="section-haldi-sangeet" className="mp-anchor" />
+            <span id="section-events" className="mp-anchor" />
+            {vivaah > 0 && (
+              <span
+                id="section-vivaah-reception"
+                className="mp-anchor"
+                style={{ top: `calc((100% - 100svh) * ${((0.94 * vivaah) / (ceremonies.length - 1)).toFixed(4)} + 2px)` }}
+              />
+            )}
+            <div id="mp-cs">
+              {ceremonies.map((ceremony, i) => (
+                <CeremonyPage key={ceremony.key} ceremony={ceremony} index={i} total={ceremonies.length} t={t} pick={pick} />
+              ))}
+              {ceremonies.length > 1 && (
+                <div id="mp-tabs">
+                  {ceremonies.map((ceremony, i) => (
+                    <button
+                      type="button"
+                      key={ceremony.key}
+                      className={i === activeCeremony ? 'mp-on inline-flex items-center gap-1.5' : 'inline-flex items-center gap-1.5'}
+                      aria-current={i === activeCeremony}
+                    >
+                      <svg viewBox="0 0 18 22" className="w-3.5 h-4 shrink-0" aria-hidden="true">
+                        <path d="M5 6 C5 3, 13 3, 13 6 L14 16 H4 Z" fill={i === activeCeremony ? '#f3dfa6' : 'rgba(243,223,166,0.3)'} stroke="#c8a253" strokeWidth="1.2" />
+                        <path d="M9 8 C10.6 10.5, 10.6 13, 9 14.2 C7.4 13, 7.4 10.5, 9 8 Z" fill={i === activeCeremony ? '#e8731a' : '#c8a253'} />
+                      </svg>
+                      <span>{pick(ceremony.name)}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
         <section className="mp-pg mp-lightp" id="mp-couple">
           <span id="section-couple" className="mp-anchor" />
           <Corners />
           <div className="mp-in1">
             <Heading over={t('With love and blessings', 'स्नेह और आशीर्वाद सहित')}>
-              {t('The groom and the bride', 'वर और वधू')}
+              {t('Groom & Bride', 'वर और वधू')}
             </Heading>
             <div className="mp-pair">
               <svg id="mp-thr" viewBox="0 0 600 260" aria-hidden="true">
@@ -584,7 +649,7 @@ function PalacePage({
                     : t('Tap to look closer', 'छूकर बड़ा देखिए'))
                 }
               >
-                {t('Our story', 'हमारी कहानी')}
+                {t('Shared chapters', 'यादों का सफ़र')}
               </Heading>
               <div id="mp-ring3">
                 {photos.map(({ src, caption }, i) => (
@@ -612,44 +677,12 @@ function PalacePage({
           </section>
         )}
 
-        {ceremonies.length > 0 && (
-          <section id="mp-cers" aria-label={t('The celebrations', 'समारोह')}>
-            <span id="section-haldi-sangeet" className="mp-anchor" />
-            {vivaah > 0 && (
-              <span
-                id="section-vivaah-reception"
-                className="mp-anchor"
-                style={{ top: `calc((100% - 100svh) * ${((0.94 * vivaah) / (ceremonies.length - 1)).toFixed(4)} + 2px)` }}
-              />
-            )}
-            <div id="mp-cs">
-              {ceremonies.map((ceremony, i) => (
-                <CeremonyPage key={ceremony.key} ceremony={ceremony} index={i} total={ceremonies.length} t={t} pick={pick} />
-              ))}
-              {ceremonies.length > 1 && (
-                <div id="mp-tabs">
-                  {ceremonies.map((ceremony, i) => (
-                    <button
-                      type="button"
-                      key={ceremony.key}
-                      className={i === activeCeremony ? 'mp-on' : undefined}
-                      aria-current={i === activeCeremony}
-                    >
-                      {pick(ceremony.name)}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </section>
-        )}
-
         {showVenue && (
           <section className="mp-pg mp-lightp" id="mp-venue">
             <span id="section-venue" className="mp-anchor" />
             <Corners />
             <div className="mp-in1">
-              <Heading over={t('All roads lead here', 'सब रास्ते यहीं आते हैं')}>{t('Venue and journey', 'स्थान और यात्रा')}</Heading>
+              <Heading over={t('All roads lead here', 'सब रास्ते यहीं आते हैं')}>{t('Palace grounds & travel', 'स्थान और यात्रा')}</Heading>
               <div className="mp-vg">
                 <div className="mp-map mp-rv">
                   <img
@@ -688,28 +721,11 @@ function PalacePage({
           </section>
         )}
 
-        {page.families.length > 0 && (
-          <section className="mp-pg mp-dark" id="mp-kin">
-            <span id="section-compliments" className="mp-anchor" />
-            <div className="mp-in1">
-              <Heading over={t('With best compliments from', 'दर्शनाभिलाषी')}>{t('Our families', 'हमारे परिवार')}</Heading>
-              <ul className="mp-kins mp-rv">
-                {page.families.map(({ name, relation }, i) => (
-                  <li key={`${i}-${name}`}>
-                    {name}
-                    {relation && <small>{relation}</small>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        )}
-
         <section className="mp-pg mp-lightp" id="mp-rsvp">
           <Corners />
           <div className="mp-in1 mp-rg">
             <div className="mp-nt mp-rv" id="section-note">
-              <h2>{t('A note from us', 'हमारी ओर से')}</h2>
+              <h2>{pick(page.beforeYouComeHeading)}</h2>
               {page.note.map((paragraph, i) => (
                 <p key={i}>{pick(paragraph)}</p>
               ))}
@@ -730,7 +746,7 @@ function PalacePage({
           {tinted && <div className="mp-wash" />}
           <canvas id="mp-lan2" aria-hidden="true" />
           <div className="mp-in1">
-            <h2 className="mp-rv">{t('Your presence means the world to us', 'आपका आना हमारे लिए सब कुछ है')}</h2>
+            <h2 className="mp-rv">{pick(page.closingHeading)}</h2>
             <p className="mp-hash mp-rv" style={{ '--dl': '.2s', '--mp-tag': page.hashtag.length } as Vars}>
               {page.hashtag}
             </p>

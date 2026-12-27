@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
-import siteConfig, { getEffectivePlanConfig, getPlanConfig, type PlanId } from '@/lib/siteConfig';
+import siteConfig, { getMinPlanPrice, getPlanConfig, type PlanId } from '@/lib/siteConfig';
 import { resolveTemplateSlug } from '@/lib/templates';
 import { PLAN_ORDER_TYPES, fulfillPaidOrder, getAdminSupabase } from '@/lib/payments/addons';
 import { enforceRateLimit, rateLimitedResponse } from '@/lib/security/rateLimit';
@@ -199,7 +199,7 @@ export async function POST(req: NextRequest) {
 
     const safeTemplate = effectiveTemplateSlug || 'mor-pankh';
     effectiveTemplateSlug = safeTemplate;
-    const planCfg = getEffectivePlanConfig(planId, safeTemplate);
+    const planCfg = getPlanConfig(planId);
     orderPlan = planCfg.id;
     orderType = 'invitation';
 
@@ -207,7 +207,18 @@ export async function POST(req: NextRequest) {
     addonQuantity = addonInfo.quantity;
     const normalizedCoupon = (couponCode || '').trim().toUpperCase();
     const discount = normalizedCoupon && VALID_COUPONS[normalizedCoupon] ? VALID_COUPONS[normalizedCoupon] : 0;
-    amountInr = Math.max(1, planCfg.priceInr + addonInfo.priceInr - discount);
+    const minPlanPrice = getMinPlanPrice();
+    const computedAmount = planCfg.priceInr + addonInfo.priceInr - discount;
+    const isTestMode = process.env.PAYMENTS_TEST_MODE === 'true';
+
+    if (computedAmount < minPlanPrice && !isTestMode) {
+      return NextResponse.json(
+        { error: `Order amount ₹${computedAmount} is below the minimum plan price of ₹${minPlanPrice}.` },
+        { status: 400 }
+      );
+    }
+
+    amountInr = Math.max(1, computedAmount);
 
     if (!existingInv) {
       targetInvitationId = await findUnusedCheckoutDraft(

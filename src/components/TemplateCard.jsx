@@ -2,7 +2,7 @@ import { Link } from '../lib/router-compat';
 import Image from 'next/image';
 import { Eye, Play, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
-import siteConfig from '../../lib/siteConfig';
+import { getMinPlanPriceDisplay } from '../../lib/siteConfig';
 
 export default function TemplateCard({ template, index = 0 }) {
   return (
@@ -41,7 +41,7 @@ export default function TemplateCard({ template, index = 0 }) {
 
         {/* Starting Price Pill (Top-Right) */}
         <div className="absolute top-3.5 right-3.5 bg-wine text-white px-3 py-1 rounded-full shadow-xs text-xs font-semibold tracking-wide">
-          From {siteConfig.plans.starter.priceDisplay}
+          From {getMinPlanPriceDisplay()}
         </div>
       </div>
 

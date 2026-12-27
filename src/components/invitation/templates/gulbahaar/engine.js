@@ -591,9 +591,9 @@ export function mountGulbahaar(root, handlers = {}) {
     }
     if (visible.has('gb-venue')) sway(lakeCanvas, lakeImage, WATER.lake, 0.0016, t);
     if (visible.has('gb-fount')) water(t, dt);
-    if (visible.has('gb-scroll')) {
+    if (visible.has('gb-scroll') && silk) {
       const r = silk.getBoundingClientRect();
-      unrolled = Math.max(unrolled, clamp((H * 0.86 - r.top) / r.height, 0.05));
+      unrolled = Math.max(unrolled, clamp((H * 0.86 - r.top) / Math.max(1, r.height), 0.05));
       silk.style.setProperty('--p', unrolled.toFixed(4));
     }
     if (visible.has('gb-wall')) {
@@ -625,6 +625,7 @@ export function mountGulbahaar(root, handlers = {}) {
     chime,
     rain,
     spin,
+    skipIntro: () => open(false, true),
     toggleMusic: () => track && music(track.paused),
     goTo(id) {
       open(false, true);

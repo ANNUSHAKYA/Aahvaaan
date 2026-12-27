@@ -1,8 +1,8 @@
-import siteConfig from '../../lib/siteConfig';
+import siteConfig, { getMinPlanPrice, getMinPlanPriceDisplay } from '../../lib/siteConfig';
 import { TEMPLATES } from '@/lib/templates';
 
-const startingPrice = siteConfig.plans.starter.priceInr;
-const startingPriceLabel = `From ${siteConfig.plans.starter.priceDisplay}`;
+const startingPrice = getMinPlanPrice();
+const startingPriceLabel = `From ${getMinPlanPriceDisplay()}`;
 
 const templates = [
   {
@@ -23,8 +23,8 @@ const templates = [
     number: '№ 01',
     category: 'Royal Heritage',
     styleTags: ['Royal', 'Regional'],
-    startingPrice: 2,
-    priceDisplay: 'From ₹2',
+    startingPrice,
+    priceDisplay: startingPriceLabel,
     shortDescription: 'A royal peacock-inspired Indian wedding invitation.',
     description:
       'Mor Pankh · № 01 opens on a dark lake. Your guest lights the first lamp, a golden palace wakes up, and they walk down the aisle to its door. Inside are your date, families, photos, a living scene for each celebration, venue map and live RSVP.',
@@ -142,13 +142,119 @@ const templates = [
     },
   },
   {
+    id: 'rajwada-sandhya',
+    alias: 'rajwada-sandhya',
+    aliases: [
+      'rajwada-sandhya',
+      'shahi-rajwada',
+      'royal-maroon-and-gold',
+      'maharaja-royal',
+      'shahi-patra',
+    ],
+    name: 'Rajwada Sandhya',
+    subtitle: 'Palace courtyard royal invitation',
+    collection: 'The Royal Collection',
+    number: '№ 02',
+    category: 'Royal Heritage',
+    styleTags: ['Royal', 'Regional'],
+    badge: 'Royal Palace',
+    isActive: true,
+    startingPrice,
+    priceDisplay: startingPriceLabel,
+    shortDescription:
+      'Carved jharokha windows frame a moonlit palace courtyard in a maroon-gold palette crafted for royal ceremonies.',
+    description:
+      'Carved jharokha windows frame a moonlit palace courtyard in a maroon-gold palette crafted for multi-day ceremonies.',
+    designDirection:
+      'Royal Maroon (#5A0E24), Rajwada Gold (#D4AF37), warm parchment, palace courtyard gate opening, jharokha frames, and bilingual Hindi blessings.',
+    image: '/templates/shahi-rajwada/hero-mandap.webp',
+    featured: true,
+    colorVariants: TEMPLATES['rajwada-sandhya'].colorVariants,
+    colors: [
+      { name: 'Royal Maroon', hex: '#5A0E24' },
+      { name: 'Rajwada Gold', hex: '#D4AF37' },
+      { name: 'Warm Parchment', hex: '#F7EEDB' },
+      { name: 'Mahogany Dark', hex: '#3B1810' },
+    ],
+    themeColors: {
+      primary: '#5A0E24',
+      accent: '#D4AF37',
+      parchment: '#F7EEDB',
+      textDark: '#3B1810',
+    },
+    fonts: TEMPLATES['rajwada-sandhya'].fonts,
+    assets: TEMPLATES['rajwada-sandhya'].assets,
+    palette: {
+      royalMaroon: '#5A0E24',
+      rajwadaGold: '#D4AF37',
+      warmIvory: '#F7EEDB',
+      textDark: '#3B1810',
+    },
+    features: [
+      'Carved Palace Gate Reveal with Shehnai Music',
+      'Bilingual English & Hindi (EN | हिं) Toggle',
+      'Hanging Jharokha Family Blessing Cards',
+      'Horizontal Lantern Timeline for Every Ceremony',
+      'Add to Calendar (.ics & Google Calendar)',
+      'Get Directions (Google Maps Navigation)',
+      'Integrated Guest RSVP & Wishes Form',
+    ],
+    get sampleData() {
+      return this.defaultData;
+    },
+    defaultData: {
+      groom: 'Kabir',
+      groomParents: 'Mrs. Sunita & Mr. Rajesh Sharma',
+      bride: 'Ananya',
+      brideParents: 'Mrs. Kavita & Mr. Vikram Mehta',
+      weddingDate: '2027-02-14',
+      location: 'Jaipur, Rajasthan',
+      venue: 'Rajmahal Gardens, Jaipur (sample)',
+      address: 'Bhawani Singh Road, Jaipur, Rajasthan 302005',
+      mapUrl: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
+      musicTrack: '/templates/mor-pankh/media/music.mp3',
+      events: [
+        {
+          name: 'Haldi',
+          name_hi: 'हल्दी',
+          chapter: '01',
+          tagline: 'A little sunshine, fragrant turmeric, and flower showers',
+          date: 'Saturday, 12 February 2027',
+          time: '10:30 AM IST',
+          venue: 'The Marigold Courtyard, Rajmahal Gardens (sample)',
+          icon: '✨',
+        },
+        {
+          name: 'Sangeet',
+          name_hi: 'संगीत',
+          chapter: '02',
+          tagline: 'An evening of family dance performances & folk melodies',
+          date: 'Sunday, 13 February 2027',
+          time: '7:00 PM IST',
+          venue: 'The Palace Courtyard, Rajmahal Gardens (sample)',
+          icon: '🎶',
+        },
+        {
+          name: 'Vivaah & Pheras',
+          name_hi: 'विवाह एवं फेरे',
+          chapter: '03',
+          tagline: 'Seven sacred promises under Vedic chants at dusk',
+          date: 'Sunday, 14 February 2027',
+          time: '7:15 PM IST',
+          venue: 'The Royal Mandap, Rajmahal Gardens (sample)',
+          icon: '🔥',
+        },
+      ],
+    },
+  },
+  {
     id: 'gulbahaar',
     alias: 'gulbahaar',
     aliases: ['gulbahaar'],
     name: 'Gulbahaar',
     subtitle: 'A palace rose garden invitation',
     collection: 'The Royal Collection',
-    number: '№ 02',
+    number: '№ 03',
     category: 'Floral Palace',
     styleTags: ['Floral', 'Royal'],
     badge: 'New',
@@ -156,7 +262,7 @@ const templates = [
     priceDisplay: startingPriceLabel,
     shortDescription: 'Carved doors open onto a palace rose garden at sunset.',
     description:
-      'Your guest opens carved palace doors and walks into a rose garden at sunset. A silk scroll unrolls, elephants arrive with the date, a coin in the fountain brings a wish, and carved windows open onto each celebration.',
+      'Your guest opens carved palace doors and walks into a rose garden at sunset. A framed family card hangs from a jharokha window, rose petals reveal the wedding date, a coin in the fountain brings a wish, and a lantern timeline marks each ceremony.',
     designDirection:
       'Rani pink (#D11A66), deep wine (#6B0F3C), sunset gold (#F3CF83) and warm cream (#FFF8F0), with realistic palace, lake and garden scenes, bougainvillea and Hindi blessings.',
     image: '/templates/gulbahaar/cover-landscape.webp',
