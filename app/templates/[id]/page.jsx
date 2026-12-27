@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import InvitationPreview from '../../../src/views/InvitationPreview';
 import RootLayoutShell from '../../shell';
 import templates from '../../../src/data/templates';
-import siteConfig, { getTemplateSeoMeta } from '../../../lib/siteConfig';
+import siteConfig, { getEffectivePlanConfig, getTemplateSeoMeta } from '../../../lib/siteConfig';
 import { buildBreadcrumbSchema } from '../../../lib/seo';
 
 export async function generateMetadata({ params }) {
@@ -70,7 +70,7 @@ export default function TemplatePreviewPage({ params }) {
     offers: {
       '@type': 'AggregateOffer',
       priceCurrency: 'INR',
-      lowPrice: String(siteConfig.plans.starter.priceInr),
+      lowPrice: String(getEffectivePlanConfig('starter', tmpl.id).priceInr),
       highPrice: String(siteConfig.plans.luxury.priceInr),
       offerCount: String(Object.keys(siteConfig.plans).length),
       availability: 'https://schema.org/InStock',

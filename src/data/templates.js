@@ -23,8 +23,8 @@ const templates = [
     number: '№ 01',
     category: 'Royal Heritage',
     styleTags: ['Royal', 'Regional'],
-    startingPrice,
-    priceDisplay: startingPriceLabel,
+    startingPrice: 2,
+    priceDisplay: 'From ₹2',
     shortDescription: 'A royal peacock-inspired Indian wedding invitation.',
     description:
       'Mor Pankh · № 01 opens on a dark lake. Your guest lights the first lamp, a golden palace wakes up, and they walk down the aisle to its door. Inside are your date, families, photos, a living scene for each celebration, venue map and live RSVP.',

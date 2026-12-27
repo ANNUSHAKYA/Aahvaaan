@@ -423,7 +423,7 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
                 </div>
 
                 <div className="absolute top-3.5 right-3.5 bg-wine text-white text-xs font-semibold px-3 py-1 rounded-full shadow-xs">
-                  From {siteConfig.plans.starter.priceDisplay}
+                  {tmpl.priceDisplay || `From ${siteConfig.plans.starter.priceDisplay}`}
                 </div>
               </Link>
 
@@ -453,7 +453,7 @@ export default function Home({ heroMedia = { hasMp4: false, hasWebm: false } }) 
                       ))}
                     </div>
                     <span className="text-xs font-semibold text-wine">
-                      From {siteConfig.plans.starter.priceDisplay}
+                      {tmpl.priceDisplay || `From ${siteConfig.plans.starter.priceDisplay}`}
                     </span>
                   </div>
 

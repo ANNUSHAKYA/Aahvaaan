@@ -112,7 +112,7 @@ export default function Invitations() {
                     </span>
                   </div>
                   <div className="absolute top-3.5 right-3.5 bg-wine text-white px-3 py-1 rounded-full shadow-xs text-xs font-semibold">
-                    {fromPrice}
+                    {template.priceDisplay || fromPrice}
                   </div>
                 </Link>
 

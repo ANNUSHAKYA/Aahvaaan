@@ -9,7 +9,7 @@ import {
 import templates from '../data/templates';
 import { useAuth } from '../context/AuthContext';
 import PaymentModal from '../components/payment/PaymentModal';
-import siteConfig, { getPlanConfig } from '../../lib/siteConfig';
+import siteConfig, { getEffectivePlanConfig } from '../../lib/siteConfig';
 
 export default function BuyTemplate() {
   const { id } = useParams();
@@ -28,7 +28,7 @@ export default function BuyTemplate() {
       : selectedTemplate.name;
 
   const planParam = searchParams.get('plan') || searchParams.get('package') || 'signature';
-  const planCfg = getPlanConfig(planParam);
+  const planCfg = getEffectivePlanConfig(planParam, selectedTemplate.id);
   const initialAddon = searchParams.get('addon') || 'none';
   const [guestAddon, setGuestAddon] = useState(initialAddon);
   const [coupon, setCoupon] = useState('');

@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { TEMPLATES, TEMPLATE_ALIASES } from '@/lib/templates';
-import { plans, commonPlanFeatures } from '@/lib/siteConfig';
+import { commonPlanFeatures, getEffectivePlanConfig } from '@/lib/siteConfig';
 
 export const runtime = 'edge';
 export const alt = 'Aahvaaan Wedding Invitation Design';
@@ -62,7 +62,7 @@ export default async function Image({ params }) {
             marginBottom: '28px',
           }}
         >
-          {`From INR ${plans.starter.priceInr} · ${commonPlanFeatures.reveal} · English & Hindi`}
+          {`From INR ${getEffectivePlanConfig('starter', theme.id).priceInr} · ${commonPlanFeatures.reveal} · English & Hindi`}
         </div>
         <div
           style={{

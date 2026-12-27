@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
-import siteConfig, { getPlanConfig, type PlanId } from '@/lib/siteConfig';
+import siteConfig, { getEffectivePlanConfig, getPlanConfig, type PlanId } from '@/lib/siteConfig';
 import { resolveTemplateSlug } from '@/lib/templates';
 import { fulfillPaidOrder } from '@/lib/payments/addons';
 import { enforceRateLimit, rateLimitedResponse } from '@/lib/security/rateLimit';
@@ -66,6 +66,8 @@ export async function POST(req: NextRequest) {
   let addonQuantity = 0;
   let orderPlan: PlanId = 'signature';
 
+  let effectiveTemplateSlug = templateId ? resolveTemplateSlug(templateId) : null;
+
   if (packId) {
     if (!targetInvitationId) {
       return NextResponse.json({ error: 'Invitation ID required for add-on packs' }, { status: 400 });
@@ -78,7 +80,7 @@ export async function POST(req: NextRequest) {
 
     const { data: inv, error: invErr } = await supabase
       .from('invitations')
-      .select('id, owner_id, plan')
+      .select('id, owner_id, plan, template_id')
       .eq('id', targetInvitationId)
       .eq('owner_id', user.id)
       .single();
@@ -87,12 +89,35 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invitation not found' }, { status: 403 });
     }
 
+    if (!effectiveTemplateSlug && inv.template_id) {
+      effectiveTemplateSlug = resolveTemplateSlug(inv.template_id);
+    }
     amountInr = pack.priceInr;
     orderType = pack.orderType;
     addonQuantity = pack.quantity;
     orderPlan = getPlanConfig(inv.plan).id;
   } else {
-    const planCfg = getPlanConfig(planId);
+    let existingInv: { id: string; owner_id: string; template_id: string | null } | null = null;
+    if (targetInvitationId) {
+      const { data: inv, error: invErr } = await supabase
+        .from('invitations')
+        .select('id, owner_id, template_id')
+        .eq('id', targetInvitationId)
+        .eq('owner_id', user.id)
+        .single();
+
+      if (invErr || !inv) {
+        return NextResponse.json({ error: 'Invitation not found' }, { status: 403 });
+      }
+      existingInv = inv;
+      if (!effectiveTemplateSlug && inv.template_id) {
+        effectiveTemplateSlug = resolveTemplateSlug(inv.template_id);
+      }
+    }
+
+    const safeTemplate = effectiveTemplateSlug || 'mor-pankh';
+    effectiveTemplateSlug = safeTemplate;
+    const planCfg = getEffectivePlanConfig(planId, safeTemplate);
     orderPlan = planCfg.id;
     orderType = 'invitation';
 
@@ -102,19 +127,7 @@ export async function POST(req: NextRequest) {
     const discount = normalizedCoupon && VALID_COUPONS[normalizedCoupon] ? VALID_COUPONS[normalizedCoupon] : 0;
     amountInr = Math.max(1, planCfg.priceInr + addonInfo.priceInr - discount);
 
-    if (targetInvitationId) {
-      const { data: inv, error: invErr } = await supabase
-        .from('invitations')
-        .select('id, owner_id')
-        .eq('id', targetInvitationId)
-        .eq('owner_id', user.id)
-        .single();
-
-      if (invErr || !inv) {
-        return NextResponse.json({ error: 'Invitation not found' }, { status: 403 });
-      }
-    } else {
-      const safeTemplate = resolveTemplateSlug(templateId);
+    if (!existingInv) {
       const generatedSlug = `${safeTemplate.split('-')[0]}-${crypto.randomBytes(4).toString('hex')}`;
       const { data: createdInv, error: createErr } = await supabase
         .from('invitations')
@@ -193,7 +206,7 @@ export async function POST(req: NextRequest) {
     razorpayOrderId = `order_test_${Date.now()}`;
   }
 
-  const safeTemplateSlug = resolveTemplateSlug(templateId);
+  const safeTemplateSlug = effectiveTemplateSlug || resolveTemplateSlug(templateId);
   const legacyFallbacks: Record<string, unknown> = {
     package_id: orderPlan,
     user_id: user.id,

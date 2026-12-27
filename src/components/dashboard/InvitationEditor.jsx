@@ -13,7 +13,7 @@ import {
 } from '@/app/actions/invitations';
 import { launchRazorpayCheckout } from '@/lib/payments/razorpayClient';
 import { trackEvent } from '@/lib/analytics/track';
-import siteConfig, { getPlanConfig, plans as planMatrix } from '@/lib/siteConfig';
+import siteConfig, { getEffectivePlanConfig, getPlanConfig, plans as planMatrix } from '@/lib/siteConfig';
 import MusicLibraryStep from '@/src/components/dashboard/MusicLibraryStep';
 
 async function purchaseAddonPack(invitationId, packId, onSuccess, onError) {
@@ -845,7 +845,8 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
   const [updating, setUpdating] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
 
-  const activePlanCfg = getPlanConfig(activePlan);
+  const activeTemplateId = data.template_id || invitation.template_id || 'mor-pankh';
+  const activePlanCfg = getEffectivePlanConfig(activePlan, activeTemplateId);
   const effectiveIsUnlimited = activePlanCfg.liveUpdates === 'unlimited';
   const effectiveConfig = {
     ...config,
@@ -1112,7 +1113,8 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
                   {switchingPlan && <span className="text-[11px] text-stone-500">Updating plan…</span>}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  {Object.values(planMatrix).map((pl) => {
+                  {Object.values(planMatrix).map((basePlan) => {
+                    const pl = getEffectivePlanConfig(basePlan.id, activeTemplateId);
                     const selected = activePlan === pl.id;
                     return (
                       <button

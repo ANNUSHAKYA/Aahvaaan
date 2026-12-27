@@ -85,6 +85,25 @@ export function getPlanConfig(planId?: string | null): PlanLimits {
   return plans.signature;
 }
 
+/**
+ * Returns effective plan pricing for a specific template.
+ * Mor Pankh Starter is set to ₹2 for live payment testing.
+ */
+export function getEffectivePlanConfig(
+  planId?: string | null,
+  templateId?: string | null
+): PlanLimits {
+  const base = getPlanConfig(planId);
+  if (base.id === 'starter' && templateId === 'mor-pankh') {
+    return {
+      ...base,
+      priceInr: 2,
+      priceDisplay: '₹2',
+    };
+  }
+  return base;
+}
+
 export interface FeatureFlags {
   liveUpdates: boolean;
   calendar: boolean;
@@ -382,9 +401,10 @@ export function getHomeSeoMeta() {
 }
 
 export function getTemplateSeoMeta(tmpl: { id: string; name: string; shortDescription: string }) {
+  const starterCfg = getEffectivePlanConfig('starter', tmpl.id);
   return {
     title: `${tmpl.name} – Luxury Indian Wedding Invitation | Aahvaaan`,
-    description: `${tmpl.shortDescription} Starts from ${plans.starter.priceDisplay} with ${commonPlanFeatures.reveal.toLowerCase()}, ${plans.starter.namedLinks}–${plans.luxury.namedLinks} named links, ${commonPlanFeatures.hindiToggle} toggle, maps & RSVP.`,
+    description: `${tmpl.shortDescription} Starts from ${starterCfg.priceDisplay} with ${commonPlanFeatures.reveal.toLowerCase()}, ${plans.starter.namedLinks}–${plans.luxury.namedLinks} named links, ${commonPlanFeatures.hindiToggle} toggle, maps & RSVP.`,
   };
 }
 

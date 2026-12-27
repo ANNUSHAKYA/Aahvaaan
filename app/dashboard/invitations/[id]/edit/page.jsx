@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import InvitationEditor from '@/src/components/dashboard/InvitationEditor';
-import siteConfig, { getPlanConfig } from '@/lib/siteConfig';
+import siteConfig, { getEffectivePlanConfig } from '@/lib/siteConfig';
 
 export const metadata = {
   title: 'Edit Invitation',
@@ -50,7 +50,8 @@ export default async function EditInvitationPage({ params }) {
   ]);
 
   const draftData = (draft?.data) || {};
-  const planCfg = getPlanConfig(inv.plan);
+  const effectiveTemplateId = draftData.template_id || inv.template_id || 'mor-pankh';
+  const planCfg = getEffectivePlanConfig(inv.plan, effectiveTemplateId);
   const isUnlimitedUpdates = planCfg.liveUpdates === 'unlimited';
 
   return (
