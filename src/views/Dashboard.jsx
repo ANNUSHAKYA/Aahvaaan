@@ -648,7 +648,7 @@ export default function Dashboard() {
         />
       )}
 
-      {/* Modern Payment Options Modal (PhonePe QR & Razorpay) */}
+      {/* Modern Payment Options Modal (Razorpay) */}
       {activePaymentInvite && (
         <PaymentModal
           isOpen={Boolean(activePaymentInvite)}

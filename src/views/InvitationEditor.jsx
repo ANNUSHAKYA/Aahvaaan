@@ -411,7 +411,7 @@ export default function InvitationEditor() {
     }));
   };
 
-  // Payment & Publish Flow (Opens Modern Payment Options Modal with PhonePe & Razorpay)
+  // Payment & Publish Flow (Opens Modern Payment Options Modal with Razorpay)
   const handleRazorpayPublish = () => {
     setShowPublishModal(false);
     setShowPaymentModal(true);
@@ -2017,7 +2017,7 @@ export default function InvitationEditor() {
         )}
       </AnimatePresence>
 
-      {/* Modern Payment Options Modal (PhonePe QR & Razorpay) */}
+      {/* Modern Payment Options Modal (Razorpay) */}
       <PaymentModal
         isOpen={showPaymentModal}
         onClose={() => setShowPaymentModal(false)}

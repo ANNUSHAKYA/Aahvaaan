@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { createClient } from '../../lib/supabase/server';
 import { getPlanConfig, type PlanId } from '../../lib/siteConfig';
+import { PLAN_ORDER_TYPES, getAdminSupabase } from '../../lib/payments/addons';
 
 // ─── Zod Schemas ─────────────────────────────────────────────────────────────
 
@@ -180,6 +181,7 @@ export async function setDraftPlan(invitationId: string, planId: PlanId) {
     .select('id')
     .eq('invitation_id', invitationId)
     .eq('status', 'paid')
+    .in('order_type', PLAN_ORDER_TYPES)
     .limit(1)
     .maybeSingle();
 
@@ -330,6 +332,7 @@ export async function publishInvitation(invitationId: string, chosenPlanId?: Pla
     .select('status, plan')
     .eq('invitation_id', invitationId)
     .eq('status', 'paid')
+    .in('order_type', PLAN_ORDER_TYPES)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -360,7 +363,9 @@ export async function publishInvitation(invitationId: string, chosenPlanId?: Pla
   const windowEnds = new Date(now);
   windowEnds.setMonth(windowEnds.getMonth() + planCfg.windowMonths);
 
-  const { error: pubErr } = await supabase
+  // Ownership and payment are checked above. The server key makes the change, so that
+  // the database can refuse customers who try to publish directly.
+  const { error: pubErr } = await (getAdminSupabase() || supabase)
     .from('invitations')
     .update({
       status: 'published',
@@ -433,7 +438,7 @@ export async function updateLive(invitationId: string) {
     return { error: 'Custom audio upload requires Signature or Luxury plan.' };
   }
 
-  const { error: upErr } = await supabase
+  const { error: upErr } = await (getAdminSupabase() || supabase)
     .from('invitations')
     .update({
       couple_names: buildCoupleNamesPayload(draftData),

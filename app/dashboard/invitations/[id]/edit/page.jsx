@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import InvitationEditor from '@/src/components/dashboard/InvitationEditor';
 import siteConfig, { getEffectivePlanConfig } from '@/lib/siteConfig';
+import { PLAN_ORDER_TYPES } from '@/lib/payments/addons';
 
 export const metadata = {
   title: 'Edit Invitation',
@@ -45,6 +46,7 @@ export default async function EditInvitationPage({ params }) {
       .select('id')
       .eq('invitation_id', id)
       .eq('status', 'paid')
+      .in('order_type', PLAN_ORDER_TYPES)
       .limit(1)
       .maybeSingle(),
   ]);
