@@ -43,9 +43,11 @@ export default function GuestRsvpForm({
     { id: 'vivaah', name: 'Vivaah' },
     { id: 'reception', name: 'Reception' },
   ];
-  // The new look never shows sample ceremonies on a real invitation.
+  // A real invitation never lists sample ceremonies.
   const emptyEvents =
-    variant === 'mor-pankh-palace' ? [{ id: 'wedding', name: 'Wedding', name_hi: 'विवाह' }] : fallbackEvents;
+    variant === 'mor-pankh-palace' || !(demoMode || invitation.is_sample)
+      ? [{ id: 'wedding', name: 'Wedding', name_hi: 'विवाह' }]
+      : fallbackEvents;
   const events: Array<{ id?: string; name: string; name_hi?: string }> =
     invitation.events?.length > 0 ? invitation.events : emptyEvents;
 

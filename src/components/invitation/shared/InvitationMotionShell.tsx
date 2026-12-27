@@ -203,7 +203,7 @@ function InvitationMotionShellInner({
     window.dispatchEvent(new CustomEvent('aahvaaan:skip-intro'));
     setIntroSkipped(true);
     setTimeout(() => {
-      scrollToAny(['mp-invite', 'gb-date', 'rajwada-ceremonies', 'section-events']);
+      scrollToAny(['mp-invite', 'gb-date', 'rajwada-ceremonies', 'section-events', 'rajwada-date', 'rajwada-rsvp']);
     }, 100);
   }, [scrollToAny]);
 
