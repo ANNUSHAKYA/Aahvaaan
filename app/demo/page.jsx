@@ -7,7 +7,7 @@ export function generateMetadata() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
   const title = 'Live Wedding Invitation Demo · Ananya & Kabir | Aahvaaan';
   const description =
-    'Experience a full interactive Indian wedding invitation demo for Ananya & Kabir — named envelope greeting, wedding music, ceremonies, maps, calendar, EN/HI toggle, and demo RSVP.';
+    'Experience Ananya & Kabir’s interactive Indian wedding invite demo — named envelope greeting, music, ceremonies, maps, EN | हिं toggle & RSVP.';
   const ogImageUrl = `${siteUrl}/demo/opengraph-image`;
 
   return {

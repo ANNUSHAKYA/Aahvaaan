@@ -395,9 +395,14 @@ export function getHomeSeoMeta() {
 
 export function getTemplateSeoMeta(tmpl: { id: string; name: string; shortDescription: string }) {
   const minPriceDisplay = getMinPlanPriceDisplay();
+  const detailed = `${tmpl.shortDescription} Starts from ${minPriceDisplay} with ${commonPlanFeatures.reveal.toLowerCase()}, ${plans.starter.namedLinks}–${plans.luxury.namedLinks} named links, ${commonPlanFeatures.hindiToggle} toggle, maps & RSVP.`;
+  const compact = `${tmpl.shortDescription} Starts from ${minPriceDisplay} with named links, ${commonPlanFeatures.hindiToggle} & RSVP.`;
+  const fallback = `${tmpl.shortDescription} From ${minPriceDisplay} on Aahvaaan.`;
+  const description =
+    detailed.length <= 158 ? detailed : compact.length <= 158 ? compact : fallback;
   return {
     title: `${tmpl.name} – Luxury Indian Wedding Invitation | Aahvaaan`,
-    description: `${tmpl.shortDescription} Starts from ${minPriceDisplay} with ${commonPlanFeatures.reveal.toLowerCase()}, ${plans.starter.namedLinks}–${plans.luxury.namedLinks} named links, ${commonPlanFeatures.hindiToggle} toggle, maps & RSVP.`,
+    description,
   };
 }
 

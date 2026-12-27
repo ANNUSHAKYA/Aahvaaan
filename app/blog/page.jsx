@@ -8,7 +8,7 @@ import { buildBreadcrumbSchema, buildPublicPageMetadata, SITE_ORIGIN } from '../
 export const metadata = buildPublicPageMetadata({
   title: 'Indian Wedding Invitation Guides & Etiquette Blog',
   description:
-    'Practical guides for Indian couples on digital wedding invitations, bilingual English & Hindi wording, multi-function invites, WhatsApp sharing, checklists, and transparent costs.',
+    'Practical guides for Indian couples on digital wedding invitations, English & Hindi wording, WhatsApp sharing, checklists & transparent costs.',
   path: '/blog',
 });
 

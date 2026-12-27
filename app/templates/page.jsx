@@ -6,7 +6,7 @@ import { buildBreadcrumbSchema, buildPublicPageMetadata } from '../../lib/seo';
 
 export const metadata = buildPublicPageMetadata({
   title: 'Wedding Invitation Designs & Themes',
-  description: `Explore digital wedding invitation designs from ${plans.starter.priceDisplay}. Every plan includes all designs, ${commonPlanFeatures.reveal.toLowerCase()}, curated music, ${commonPlanFeatures.hindiToggle} toggle, maps & RSVP dashboard.`,
+  description: `Explore digital wedding invite designs from ${plans.starter.priceDisplay} with ${commonPlanFeatures.reveal.toLowerCase()}, curated music, ${commonPlanFeatures.hindiToggle} toggle, maps & RSVP.`,
   path: '/templates',
 });
 

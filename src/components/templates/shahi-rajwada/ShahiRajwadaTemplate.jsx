@@ -312,16 +312,29 @@ export default function ShahiRajwadaTemplate({
             {isHindi ? 'सात पवित्र वचन · एक अटूट बंधन' : 'Seven Sacred Promises. One Eternal Bond.'}
           </p>
 
-          <h1
-            className={`${isHindi ? 'font-hindi' : 'font-serif'} text-4xl sm:text-6xl md:text-7xl font-bold tracking-wide drop-shadow-sm my-2`}
-            style={{ color: palette.primary }}
-          >
-            {displayBride}
-            <span className="block text-2xl sm:text-3xl font-normal my-1 font-serif" style={{ color: palette.accent }}>
-              {isHindi ? '— संग —' : '— & —'}
-            </span>
-            {displayGroom}
-          </h1>
+          {isPreview ? (
+            <h2
+              className={`${isHindi ? 'font-hindi' : 'font-serif'} text-4xl sm:text-6xl md:text-7xl font-bold tracking-wide drop-shadow-sm my-2`}
+              style={{ color: palette.primary }}
+            >
+              {displayBride}
+              <span className="block text-2xl sm:text-3xl font-normal my-1 font-serif" style={{ color: palette.accent }}>
+                {isHindi ? '— संग —' : '— & —'}
+              </span>
+              {displayGroom}
+            </h2>
+          ) : (
+            <h1
+              className={`${isHindi ? 'font-hindi' : 'font-serif'} text-4xl sm:text-6xl md:text-7xl font-bold tracking-wide drop-shadow-sm my-2`}
+              style={{ color: palette.primary }}
+            >
+              {displayBride}
+              <span className="block text-2xl sm:text-3xl font-normal my-1 font-serif" style={{ color: palette.accent }}>
+                {isHindi ? '— संग —' : '— & —'}
+              </span>
+              {displayGroom}
+            </h1>
+          )}
 
           {guestName && (
             <div

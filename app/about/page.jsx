@@ -6,7 +6,7 @@ import { buildBreadcrumbSchema, buildPublicPageMetadata, SITE_ORIGIN } from '../
 export const metadata = buildPublicPageMetadata({
   title: 'About Us',
   description:
-    'Meet Aahvaaan — luxury interactive digital wedding invitations crafted for Indian celebrations with bilingual Hindi & English support, music, maps, and RSVP tracking.',
+    'Meet Aahvaaan — interactive Indian digital wedding invitations with Hindi & English toggle, music, Google Maps, calendar & RSVP tracking.',
   path: '/about',
 });
 

@@ -39,16 +39,25 @@ export default function BuyTemplate() {
 
   const basePrice = planCfg.priceInr;
   const addonCost = guestAddon === '50' ? 249 : guestAddon === '500' ? 1499 : 0;
-  const couponDiscount = couponApplied ? 150 : 0;
+  const minPlanPrice = siteConfig.plans.starter.priceInr;
+  const canApplyCoupon = basePrice + addonCost - 150 >= minPlanPrice;
+  const effectiveCouponApplied = couponApplied && canApplyCoupon;
+  const couponDiscount = effectiveCouponApplied ? 150 : 0;
   const finalTotal = Math.max(0, basePrice + addonCost - couponDiscount);
 
   const handleApplyCoupon = (e) => {
     e.preventDefault();
     setCouponError('');
     if (!coupon.trim()) return;
+    if (!canApplyCoupon) {
+      setCouponApplied(false);
+      setCouponError(`Coupons apply on Signature, Luxury, or orders above ₹${minPlanPrice + 149}.`);
+      return;
+    }
     if (coupon.trim().toUpperCase() === 'SPECIAL50' || coupon.trim().toUpperCase() === 'VOW2026') {
       setCouponApplied(true);
     } else {
+      setCouponApplied(false);
       setCouponError('Invalid coupon code');
     }
   };
@@ -314,7 +323,7 @@ export default function BuyTemplate() {
                     Apply
                   </button>
                 </form>
-                {couponApplied && (
+                {effectiveCouponApplied && (
                   <p className="text-[11px] text-emerald-600 mt-1 pl-1">
                     Coupon applied! ₹150 discount added.
                   </p>
@@ -360,7 +369,7 @@ export default function BuyTemplate() {
         templateId={selectedTemplate.id}
         packageId={planCfg.id}
         guestAddon={guestAddon}
-        couponCode={couponApplied ? coupon.trim().toUpperCase() : ''}
+        couponCode={effectiveCouponApplied ? coupon.trim().toUpperCase() : ''}
         windowMonths={planCfg.windowMonths}
         userEmail={user?.email || ''}
         templateName={templateDisplayName}

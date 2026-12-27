@@ -6,7 +6,7 @@ import { buildBreadcrumbSchema, buildPublicPageMetadata, SITE_ORIGIN } from '../
 export const metadata = buildPublicPageMetadata({
   title: 'Frequently Asked Questions — Digital Wedding Invitations',
   description:
-    'Clear answers about creating Aahvaaan digital wedding invitations, WhatsApp sharing, multiple ceremonies, Hindi toggle, named family links, customisation, pricing, and support.',
+    'Answers about Aahvaaan digital wedding invitations, WhatsApp sharing, Hindi toggle, named family links, multi-event schedules, pricing & support.',
   path: '/faq',
 });
 
