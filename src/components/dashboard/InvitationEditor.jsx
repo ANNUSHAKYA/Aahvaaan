@@ -1667,22 +1667,20 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
       {/* Mobile preview button */}
       <div className="fixed bottom-0 left-0 right-0 z-30 flex md:hidden gap-2 border-t border-stone-200 bg-white px-4 py-3">
         <button
-          type="button" onClick={() => setShowPreview(true)}
+          type="button"
+          onClick={() => setShowPreview(true)}
           className="flex flex-1 items-center justify-center gap-2 bg-[#0E4D4F] py-2.5 text-sm font-medium text-white"
         >
           <Eye className="h-4 w-4" /> Preview invitation
         </button>
         <button
-          type="button" onClick={handleOpenPhonePreview}
-          className="flex items-center justify-center gap-2 border border-[#0E4D4F]/40 px-3 py-2.5 text-sm font-medium text-[#0E4D4F]"
+          type="button"
+          onClick={handleOpenPhonePreview}
+          className="flex items-center justify-center gap-1.5 border border-[#0E4D4F]/40 bg-[#FAF7F2] px-3.5 py-2.5 text-xs font-semibold text-[#0E4D4F]"
         >
           <Smartphone className="h-4 w-4" /> QR
         </button>
       </div>
-
-      {showPreview && (
-        <PreviewOverlay onClose={() => setShowPreview(false)}>{preview}</PreviewOverlay>
-      )}
 
       {/* Preview on my phone QR modal */}
       {phoneModalOpen && (
@@ -1725,6 +1723,10 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
             </div>
           </div>
         </div>
+      )}
+
+      {showPreview && (
+        <PreviewOverlay onClose={() => setShowPreview(false)}>{preview}</PreviewOverlay>
       )}
     </div>
   );

@@ -2,7 +2,9 @@
 
 import { cloneElement, isValidElement, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
-import { Laila, Rozha_One } from 'next/font/google';
+import '@fontsource/rozha-one/400.css';
+import '@fontsource/laila/400.css';
+import '@fontsource/laila/500.css';
 import GuestRsvpForm from '@/src/components/invitation/GuestRsvpForm';
 import { useInviteLanguage } from '@/src/components/invitation/shared/InviteLanguageContext';
 import JharokhaFrame from '@/src/components/invitation/shared/JharokhaFrame';
@@ -12,10 +14,7 @@ import { mountPalace } from './engine';
 import PreviewFrame from './PreviewFrame';
 import './palace.css';
 
-// Two families that both cover English and Hindi, the same pair as Gulbahaar.
-const display = Rozha_One({ subsets: ['latin', 'devanagari'], weight: '400', variable: '--mp-display', display: 'swap' });
-const body = Laila({ subsets: ['latin', 'devanagari'], weight: ['400', '500'], variable: '--mp-body', display: 'swap' });
-const FONTS = `${display.variable} ${body.variable}`;
+const FONTS = '';
 
 /** The artwork is painted in this teal. Any other choice from the template page tints it. */
 const ARTWORK_COLOUR = '#0E4D4F';

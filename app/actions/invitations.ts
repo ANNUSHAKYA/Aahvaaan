@@ -419,10 +419,10 @@ export async function publishInvitation(invitationId: string, chosenPlanId?: Pla
     updated_at: now.toISOString(),
   };
 
+  const publishClient = getAdminSupabase() || supabase;
   // Ownership and payment are checked above. The server key makes the change, so that
   // the database can refuse customers who try to publish directly.
-  const writer = getAdminSupabase() || supabase;
-  let { error: pubErr } = await writer
+  let { error: pubErr } = await publishClient
     .from('invitations')
     .update(publishPayload)
     .eq('id', invitationId)
@@ -430,7 +430,7 @@ export async function publishInvitation(invitationId: string, chosenPlanId?: Pla
 
   if (pubErr?.message?.includes('place_id')) {
     delete publishPayload.place_id;
-    const retry = await writer
+    const retry = await publishClient
       .from('invitations')
       .update(publishPayload)
       .eq('id', invitationId)
