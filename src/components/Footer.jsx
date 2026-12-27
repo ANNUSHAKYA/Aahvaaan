@@ -207,7 +207,7 @@ export default function Footer() {
 
         {/* Bottom Bar: Copyright & Back to Top */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
-          <p>© {currentYear} Aahvaaan. All rights reserved.</p>
+          <p>{`© ${currentYear} Aahvaaan. All rights reserved.`}</p>
 
           <button
             type="button"
