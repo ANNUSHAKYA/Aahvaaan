@@ -56,16 +56,16 @@ export default async function handler(req, res) {
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Aahvaaan by Vow & Vision | Luxury Digital Wedding Invitations</title>
+  <title>Aahvaaan | Luxury Digital Wedding Invitations</title>
   <meta name="description" content="Experience royal Indian digital wedding invitations with 3D arch gate opening, shehnai music, and seamless WhatsApp guest tracking.">
-  <meta property="og:title" content="Aahvaaan by Vow & Vision | Luxury Wedding Invitations">
+  <meta property="og:title" content="Aahvaaan | Luxury Wedding Invitations">
   <meta property="og:description" content="Every celebration deserves a beautiful beginning. Craft your royal digital wedding invitation.">
   <meta property="og:image" content="https://aahvaaan.vercel.app/templates/mor-pankh.svg">
   <meta property="og:url" content="https://aahvaaan.vercel.app">
   <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
-  <h2>Aahvaaan by Vow & Vision</h2>
+  <h2>Aahvaaan</h2>
   <a href="https://aahvaaan.vercel.app">Visit Website</a>
 </body>
 </html>`);
@@ -118,7 +118,7 @@ export default async function handler(req, res) {
   <meta property="og:image" content="${previewImage}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:site_name" content="Aahvaaan by Vow & Vision">
+  <meta property="og:site_name" content="Aahvaaan">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${title}">
   <meta name="twitter:description" content="${description}">

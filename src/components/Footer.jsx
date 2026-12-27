@@ -22,7 +22,7 @@ export default function Footer() {
                 Aahvaaan
               </span>
               <span className="text-[11px] uppercase tracking-[0.22em] text-gold-light block mt-0.5">
-                by {siteConfig.businessName}
+                Interactive Digital Wedding Invitations
               </span>
             </Link>
 
@@ -196,7 +196,7 @@ export default function Footer() {
 
         {/* Bottom Bar: Copyright & Back to Top */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
-          <p>© {currentYear} Aahvaaan · {siteConfig.businessName}. All rights reserved.</p>
+          <p>© {currentYear} Aahvaaan. All rights reserved.</p>
 
           <button
             type="button"

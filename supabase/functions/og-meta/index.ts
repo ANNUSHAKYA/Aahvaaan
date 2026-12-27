@@ -75,7 +75,7 @@ serve(async (req) => {
   <meta property="og:image" content="${previewImage}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:site_name" content="Aahvaaan by Vow & Vision">
+  <meta property="og:site_name" content="Aahvaaan">
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">

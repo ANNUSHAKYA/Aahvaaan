@@ -53,7 +53,7 @@ export async function generateMetadata({ params }) {
       title,
       description,
       url: `${baseUrl}/invite/r/${guestSlug}`,
-      siteName: 'Aahvaaan by Vow & Vision',
+      siteName: 'Aahvaaan',
       images: [
         {
           url: ogImage,

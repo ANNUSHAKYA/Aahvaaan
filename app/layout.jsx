@@ -40,8 +40,8 @@ export const metadata = {
     'online wedding invitation card',
     'shubh vivah digital card',
   ],
-  authors: [{ name: 'Aahvaaan by Vow & Vision' }],
-  creator: 'Vow & Vision',
+  authors: [{ name: 'Aahvaaan' }],
+  creator: 'Aahvaaan',
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: '32x32' },
@@ -58,7 +58,7 @@ export const metadata = {
     type: 'website',
     locale: 'en_IN',
     url: siteOrigin,
-    siteName: 'Aahvaaan by Vow & Vision',
+    siteName: 'Aahvaaan',
     title: defaultHomeMeta.title,
     description: defaultHomeMeta.description,
     images: [
@@ -82,7 +82,7 @@ export default function RootLayout({ children }) {
   const organizationSchema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'Aahvaaan by Vow & Vision',
+    name: 'Aahvaaan',
     url: siteOrigin,
     logo: `${siteOrigin}/apple-touch-icon.png`,
     description:
@@ -99,7 +99,6 @@ export default function RootLayout({ children }) {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'Aahvaaan',
-    alternateName: 'Aahvaaan by Vow & Vision',
     url: siteOrigin,
   };
 

@@ -168,7 +168,7 @@ export default function Admin() {
   return (
     <div className="pt-24 pb-20 min-h-screen bg-ivory/40">
       <SEO
-        title="Admin Dashboard | Aahvaaan by Vow & Vision"
+        title="Admin Dashboard | Aahvaaan"
         description="Platform administration, template management, orders, and user insights."
       />
       <div className="container-custom mx-auto px-4 sm:px-8 max-w-6xl">

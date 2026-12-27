@@ -1,5 +1,5 @@
 /**
- * Central Configuration & Plan Rules for Aahvaaan by Vow & Vision
+ * Central Configuration & Plan Rules for Aahvaaan
  *
  * Rules:
  * - Single source of truth for all plans, limits, features, and business metadata.
@@ -475,8 +475,8 @@ export const siteConfig: SiteConfig = {
   testimonials: [],
 
   // Brand & Site metadata
-  brandName: 'Aahvaaan by Vow & Vision',
-  businessName: 'Vow & Vision',
+  brandName: 'Aahvaaan',
+  businessName: 'Aahvaaan',
   websiteName: 'Aahvaaan',
   tagline: 'Interactive wedding invitations, shared in one link.',
   domain: process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com',

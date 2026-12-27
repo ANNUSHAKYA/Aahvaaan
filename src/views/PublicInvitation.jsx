@@ -463,7 +463,7 @@ export default function PublicInvitation({ isPersonalized = false }) {
         <div className="text-center">
           <div className="w-12 h-12 rounded-full border-3 border-wine border-t-transparent animate-spin mx-auto mb-4" />
           <h2 className="font-heading text-xl font-bold text-wine">Opening Auspicious Invitation...</h2>
-          <p className="font-body text-xs text-charcoal/60 mt-1">Aahvaaan by Vow & Vision</p>
+          <p className="font-body text-xs text-charcoal/60 mt-1">Aahvaaan</p>
         </div>
       </div>
     );
@@ -584,7 +584,7 @@ export default function PublicInvitation({ isPersonalized = false }) {
               Aahvaaan
             </span>
             <span className="text-[10px] uppercase tracking-[0.2em] text-gold font-semibold block">
-              by Vow & Vision
+              Interactive Wedding Invitations
             </span>
           </Link>
           <p className="text-[10px] text-charcoal/40 mt-1">

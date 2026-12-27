@@ -1,5 +1,5 @@
 -- ==============================================================================
--- Aahvaaan by Vow & Vision - Supabase Initial Schema & Security Migration
+-- Aahvaaan - Supabase Initial Schema & Security Migration
 -- Migration: 20261123_0001_initial_schema.sql
 -- Description: Core tables, RLS policies, and SECURITY DEFINER RPC functions for
 --              public guest reads, RSVP submissions, and host management.

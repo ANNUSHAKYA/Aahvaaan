@@ -52,7 +52,7 @@ export default function BlogPostOgImage({ params }) {
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 20, color: '#E9D8CC' }}>
-          <span>Aahvaaan by Vow &amp; Vision</span>
+          <span>Aahvaaan</span>
           <span>Digital Wedding Invitations</span>
         </div>
       </div>

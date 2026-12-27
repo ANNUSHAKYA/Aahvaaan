@@ -5,7 +5,7 @@ import { buildBreadcrumbSchema, buildPublicPageMetadata } from '../../lib/seo';
 export const metadata = buildPublicPageMetadata({
   title: 'Contact Us',
   description:
-    'Get in touch with Aahvaaan by Vow & Vision. Reach out directly on WhatsApp or email for digital wedding invitation assistance.',
+    'Get in touch with Aahvaaan. Reach out directly on WhatsApp or email for digital wedding invitation assistance.',
   path: '/contact',
 });
 

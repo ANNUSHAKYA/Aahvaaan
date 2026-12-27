@@ -74,7 +74,7 @@ export default function About() {
                 Our Story
               </span>
               <h1 className="heading-xl mb-6">
-                About <span className="text-gold italic">Aahvaaan</span> by {siteConfig.businessName}
+                About <span className="text-gold italic">Aahvaaan</span>
               </h1>
               <div className="gold-divider mb-6" />
               <p className="font-body text-lg text-charcoal/80 leading-relaxed">
@@ -126,8 +126,7 @@ export default function About() {
               </h2>
               <div className="space-y-4 font-body text-charcoal/80 leading-relaxed">
                 <p>
-                  <strong className="text-wine">Aahvaaan</strong> (meaning &ldquo;invitation&rdquo;), operated by{' '}
-                  <strong className="text-wine">{siteConfig.businessName}</strong>, was built to help Indian couples and families share the warmth of a traditional wedding invite in a format designed for mobile browsers and WhatsApp.
+                  <strong className="text-wine">Aahvaaan</strong> (meaning &ldquo;invitation&rdquo;) was built to help Indian couples and families share the warmth of a traditional wedding invite in a format designed for mobile browsers and WhatsApp.
                 </p>
                 <p>
                   Our collection spans heritage palace themes like{' '}

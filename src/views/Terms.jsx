@@ -40,7 +40,7 @@ export default function Terms() {
               1. Acceptance &amp; Eligibility
             </h2>
             <p>
-              By accessing or using {siteConfig.brandName} (“Aahvaaan”, “we”, “our”, or “the Service”), you agree to be bound by these Terms of Service. You confirm that you are at least 18 years old or using the Service with a parent or guardian&apos;s consent. If you do not agree to these terms, please do not use the platform.
+              By accessing or using {siteConfig.brandName} (“we”, “our”, or “the Service”), you agree to be bound by these Terms of Service. You confirm that you are at least 18 years old or using the Service with a parent or guardian&apos;s consent. If you do not agree to these terms, please do not use the platform.
             </p>
           </section>
 

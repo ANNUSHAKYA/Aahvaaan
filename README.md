@@ -1,5 +1,5 @@
 # 🪷 Aahvaaan (आह्वान) — Luxury Digital Wedding Invitations
-> **By Vow & Vision** • Handcrafted with authentic Indian heritage, RSVP inbox, and personal guest greetings.
+> **Aahvaaan** • Handcrafted with authentic Indian heritage, RSVP inbox, and personal guest greetings.
 
 [![Vite](https://img.shields.io/badge/Vite-6.4-646CFF?style=flat&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![React](https://img.shields.io/badge/React-18.3-61DAFB?style=flat&logo=react&logoColor=black)](https://reactjs.org/)
@@ -233,7 +233,7 @@ Follow this checklist to verify the complete end-to-end user and guest journey:
 
 ## 📄 License
 
-Proprietary © 2026 **Aahvaaan by Vow & Vision**. All rights reserved.
+Proprietary © 2026 **Aahvaaan**. All rights reserved.
 
 
 ---

@@ -48,7 +48,7 @@ function PageLoader() {
     <div className="min-h-[60vh] flex flex-col items-center justify-center p-6">
       <div className="w-10 h-10 rounded-full border-3 border-wine border-t-transparent animate-spin mb-3" />
       <span className="font-heading text-sm text-wine tracking-wider font-semibold">
-        Aahvaaan by Vow & Vision
+        Aahvaaan
       </span>
     </div>
   );

@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 
 export const runtime = 'edge';
-export const alt = 'Aahvaaan by Vow & Vision – Luxury Digital Wedding Invitations';
+export const alt = 'Aahvaaan – Luxury Digital Wedding Invitations';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -86,7 +86,7 @@ export default async function Image() {
             textTransform: 'uppercase',
           }}
         >
-          By Vow &amp; Vision
+          Interactive Digital Invitations
         </div>
       </div>
     ),

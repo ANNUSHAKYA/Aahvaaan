@@ -1,5 +1,5 @@
 -- ==============================================================================
--- Aahvaaan by Vow & Vision - Phase 5A Migration: Supabase Database & Auth
+-- Aahvaaan - Phase 5A Migration: Supabase Database & Auth
 -- File: supabase/migrations/001_init.sql
 -- Idempotent: Safe to run on fresh or existing databases
 -- ==============================================================================

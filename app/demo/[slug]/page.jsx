@@ -27,7 +27,7 @@ export async function generateMetadata({ params }) {
       title,
       description,
       url: `${siteUrl}/demo/${canonical}`,
-      siteName: 'Aahvaaan by Vow & Vision',
+      siteName: 'Aahvaaan',
       type: 'website',
       images: [
         {

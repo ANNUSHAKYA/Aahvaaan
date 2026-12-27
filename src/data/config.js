@@ -1,6 +1,6 @@
 import siteConfig, { isValidWhatsAppNumber, isValidEmail, getWhatsAppUrl } from '../config/site.config';
 
-// Central configuration file for Vow & Vision / Aahvaaan
+// Central configuration file for Aahvaaan
 const config = {
   // Brand
   brandName: siteConfig.brandName,

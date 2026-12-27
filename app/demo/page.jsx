@@ -19,7 +19,7 @@ export function generateMetadata() {
       title,
       description,
       url: `${siteUrl}/demo`,
-      siteName: 'Aahvaaan by Vow & Vision',
+      siteName: 'Aahvaaan',
       type: 'website',
       images: [
         {

@@ -1,4 +1,4 @@
-# Production Runbook — Aahvaaan (Vow & Vision)
+# Production Runbook — Aahvaaan
 
 Canonical production origin: `https://www.aahvaaan.com` (`aahvaaan.com` and `aahvaaan.vercel.app` issue permanent 308 redirects to `https://www.aahvaaan.com`).
 

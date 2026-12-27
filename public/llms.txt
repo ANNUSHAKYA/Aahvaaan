@@ -1,9 +1,9 @@
-# Aahvaaan (by Vow & Vision)
+# Aahvaaan
 
 > Aahvaaan creates interactive, mobile-first digital wedding invitations crafted specifically for Indian weddings and multi-function celebrations, designed for sharing over WhatsApp.
 
 ## Core Platform Details
-- Brand Name: Aahvaaan by Vow & Vision
+- Brand Name: Aahvaaan
 - Website: https://www.aahvaaan.com
 - Support Email: hello@aahvaaan.com
 - Instagram: https://instagram.com/aahvaaan.invites

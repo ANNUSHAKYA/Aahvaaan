@@ -1,6 +1,6 @@
 # Aahvaaan Supabase Database & Auth Architecture (Phase 5A)
 
-This document describes the database schema, Row-Level Security (RLS), authentication flows, storage bucket policies, and recommended rate-limiting strategy for Aahvaaan by Vow & Vision.
+This document describes the database schema, Row-Level Security (RLS), authentication flows, storage bucket policies, and recommended rate-limiting strategy for Aahvaaan.
 
 ---
 

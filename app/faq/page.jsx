@@ -13,7 +13,7 @@ export const metadata = buildPublicPageMetadata({
 const DEDICATED_FAQS = [
   {
     q: 'What is Aahvaaan?',
-    a: `Aahvaaan (operated by ${siteConfig.businessName}) is an Indian digital wedding invitation platform. It enables couples and families to design, preview, and share interactive web wedding invitations tailored for WhatsApp and mobile browsers.`,
+    a: 'Aahvaaan is an Indian digital wedding invitation platform. It enables couples and families to design, preview, and share interactive web wedding invitations tailored for WhatsApp and mobile browsers.',
   },
   {
     q: 'What is a digital wedding invitation?',
@@ -109,7 +109,7 @@ export default function FaqPage() {
               Digital Wedding Invitation FAQs
             </h1>
             <p className="font-body text-[15px] sm:text-lg text-charcoal/80 leading-relaxed">
-              Clear, accurate answers about creating, customising, previewing, and sharing interactive Indian wedding invitations with {siteConfig.brandName}.
+              Clear, accurate answers about creating, customising, previewing, and sharing interactive Indian wedding invitations with {siteConfig.websiteName}.
             </p>
           </header>
 

@@ -66,7 +66,7 @@ export default function TemplatePreviewPage({ params }) {
     description,
     brand: {
       '@type': 'Brand',
-      name: 'Aahvaaan by Vow & Vision',
+      name: 'Aahvaaan',
     },
     offers: {
       '@type': 'AggregateOffer',

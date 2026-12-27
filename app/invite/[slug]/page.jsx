@@ -52,7 +52,7 @@ export async function generateMetadata({ params }) {
       title,
       description,
       url: `${baseUrl}/invite/${slug}`,
-      siteName: 'Aahvaaan by Vow & Vision',
+      siteName: 'Aahvaaan',
       images: [
         {
           url: ogImage,

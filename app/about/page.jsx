@@ -4,9 +4,9 @@ import siteConfig from '../../lib/siteConfig';
 import { buildBreadcrumbSchema, buildPublicPageMetadata, SITE_ORIGIN } from '../../lib/seo';
 
 export const metadata = buildPublicPageMetadata({
-  title: 'About Us — Vow & Vision',
+  title: 'About Us',
   description:
-    'Meet Aahvaaan by Vow & Vision — luxury interactive digital wedding invitations crafted for Indian celebrations with bilingual Hindi & English support, music, maps, and RSVP tracking.',
+    'Meet Aahvaaan — luxury interactive digital wedding invitations crafted for Indian celebrations with bilingual Hindi & English support, music, maps, and RSVP tracking.',
   path: '/about',
 });
 
@@ -19,7 +19,7 @@ export default function AboutPage() {
   const aboutPageSchema = {
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
-    name: 'About Aahvaaan by Vow & Vision',
+    name: 'About Aahvaaan',
     url: `${SITE_ORIGIN}/about`,
     mainEntity: {
       '@type': 'Organization',

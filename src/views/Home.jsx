@@ -359,7 +359,7 @@ export default function Home({
               How it works
             </h2>
             <p className="font-body text-[15px] sm:text-base text-charcoal/80 leading-relaxed">
-              Aahvaaan (by {siteConfig.businessName}) creates interactive digital wedding invitations inspired by Indian traditions and modern multi-function celebrations. Explore thoughtfully designed themes, personalise couple details, English &amp; Hindi text, events, music, Google Maps links, and guest RSVPs, then share one mobile-ready link on WhatsApp.
+              Aahvaaan creates interactive digital wedding invitations inspired by Indian traditions and modern multi-function celebrations. Explore thoughtfully designed themes, personalise couple details, English &amp; Hindi text, events, music, Google Maps links, and guest RSVPs, then share one mobile-ready link on WhatsApp.
             </p>
           </div>
 
@@ -1088,7 +1088,7 @@ export default function Home({
                   Aahvaaan
                 </span>
                 <span className="text-xs text-gold-light uppercase tracking-widest mt-1 font-semibold">
-                  By Vow &amp; Vision
+                  Interactive Digital Invites
                 </span>
               </div>
             </div>

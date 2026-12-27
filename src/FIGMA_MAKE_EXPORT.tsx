@@ -169,7 +169,7 @@ export default function App() {
               aahvaaan<span className="text-[#C9A24B]">.</span>
             </span>
             <span className="mt-0.5 block text-[11px] uppercase tracking-[0.14em] text-stone-600">
-              by Vow &amp; Vision
+              Digital Wedding Invitations
             </span>
           </div>
 
@@ -602,7 +602,7 @@ export default function App() {
           <p className="font-serif italic text-lg text-[#FAF6F0] mb-2">With love &amp; blessings, Aarav &amp; Meera</p>
           <div className="w-12 h-0.5 bg-[#C9A24B] mx-auto mb-3" />
           <p className="text-[11px] uppercase tracking-widest text-[#E3D3AE]/80 font-mono">
-            Crafted with love by Aahvaaan by Vow &amp; Vision
+            Crafted with love by Aahvaaan
           </p>
           <p className="text-[10px] text-[#C9A24B] mt-1 font-mono">Mor Pankh · № 01 · Jaipur, Rajasthan</p>
         </footer>

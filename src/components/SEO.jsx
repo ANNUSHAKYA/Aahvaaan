@@ -8,7 +8,7 @@ const SITE_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.co
  * Lightweight SEO & Meta tags manager for SPA
  */
 export default function SEO({
-  title = 'Aahvaaan | Luxury Digital Wedding Invitations by Vow & Vision',
+  title = 'Aahvaaan | Luxury Digital Wedding Invitations',
   description = 'Interactive Indian wedding invitations with a diya reveal, named guest links, maps and music, shared in one WhatsApp-ready link.',
   image = '/og-preview.png',
   url,
@@ -50,7 +50,7 @@ export default function SEO({
 
     // Open Graph
     setMetaTag('property', 'og:type', type);
-    setMetaTag('property', 'og:site_name', 'Aahvaaan by Vow & Vision');
+    setMetaTag('property', 'og:site_name', 'Aahvaaan');
     setMetaTag('property', 'og:title', title);
     setMetaTag('property', 'og:description', description);
     setMetaTag('property', 'og:url', finalUrl);

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const SITE_ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com').replace(/\/$/, '');
-export const SITE_BRAND = 'Aahvaaan by Vow & Vision';
+export const SITE_BRAND = 'Aahvaaan';
 
 /** Last reviewed/updated date for static marketing & policy routes. */
 export const STATIC_ROUTE_LASTMOD = '2026-12-28';
