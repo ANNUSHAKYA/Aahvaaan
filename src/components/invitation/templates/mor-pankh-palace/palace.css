@@ -4,6 +4,7 @@
  */
 .mpp {
   color-scheme: light;
+  font-size: calc(clamp(16px, 1.9vw, 18px) * var(--invite-font-scale, 1));
   --ink: #0a4753;
   --gold: #94681f;
   --foil: #f3dfa6;

@@ -56,6 +56,8 @@ export interface PalaceContent {
   families: Array<{ name: string; relation: string }>;
   note: Bilingual[];
   storySubtitle: string;
+  beforeYouComeHeading: Bilingual;
+  closingHeading: Bilingual;
   rsvpDeadline: string;
   instagramUrl: string;
   phone: string;
@@ -478,6 +480,16 @@ export function buildPalaceContent(content: Raw = {}, isPreview = false): Palace
         : [],
     note: personalNote ? personalNote.split(/\n{2,}/).map((p) => same(p.trim())) : DEFAULT_NOTE,
     storySubtitle: text(raw.storySubtitle),
+    beforeYouComeHeading: (() => {
+      const custom = text(raw.beforeYouComeHeading) || text(content.beforeYouComeHeading);
+      const customHi = text(hindi.before_you_come_heading) || custom;
+      return custom ? { en: custom, hi: customHi || custom } : { en: 'Before You Come', hi: 'आने से पहले' };
+    })(),
+    closingHeading: (() => {
+      const custom = text(raw.closingHeading) || text(content.closingHeading);
+      const customHi = text(hindi.closing_heading) || custom;
+      return custom ? { en: custom, hi: customHi || custom } : { en: 'See you at the palace', hi: 'महल में मिलते हैं' };
+    })(),
     rsvpDeadline: pick('rsvpDeadline', '31 January 2027'),
     instagramUrl: instagram ? `https://www.instagram.com/${encodeURIComponent(instagram)}` : '',
     phone: pick('contactNumber'),

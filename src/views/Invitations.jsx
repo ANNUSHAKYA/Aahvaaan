@@ -88,7 +88,7 @@ export default function Invitations() {
         </div>
 
         {/* Template Catalog Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
           {filteredTemplates.map((template, index) => (
             <motion.div
               key={template.id}
@@ -112,7 +112,7 @@ export default function Invitations() {
                     </span>
                   </div>
                   <div className="absolute top-3.5 right-3.5 bg-wine text-white px-3 py-1 rounded-full shadow-xs text-xs font-semibold">
-                    {template.priceDisplay || fromPrice}
+                    {fromPrice}
                   </div>
                 </Link>
 
