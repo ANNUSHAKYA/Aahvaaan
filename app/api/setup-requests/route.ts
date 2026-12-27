@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import siteConfig from '@/lib/siteConfig';
+import { getAdminSupabase } from '@/lib/payments/addons';
 
 const SetupRequestSchema = z.object({
   invitationId: z.string().uuid().optional().nullable(),
@@ -35,7 +36,18 @@ export async function POST(req: NextRequest) {
   const d = parsed.data;
   const priceInr = siteConfig.addons.doneForYouSetup.priceInr;
 
-  const { data: inserted, error } = await supabase
+  if (d.invitationId) {
+    const { data: inv } = await supabase
+      .from('invitations')
+      .select('id')
+      .eq('id', d.invitationId)
+      .eq('owner_id', user.id)
+      .maybeSingle();
+    if (!inv) return NextResponse.json({ error: 'Invitation not found' }, { status: 403 });
+  }
+
+  // The server key writes the request, so that a customer can never choose the price or status.
+  const { data: inserted, error } = await (getAdminSupabase() || supabase)
     .from('setup_requests')
     .insert({
       owner_id: user.id,

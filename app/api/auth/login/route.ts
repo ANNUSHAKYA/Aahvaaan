@@ -17,6 +17,29 @@ const LoginRequestSchema = z.discriminatedUnion('mode', [
   }),
 ]);
 
+const DEFAULT_SITE_ORIGIN = 'https://www.aahvaaan.com';
+
+/**
+ * The sign-in email carries a one-time token, so its link may only point at our own site.
+ * The address in the request is chosen by whoever sent it and cannot be trusted.
+ */
+function trustedRedirect(raw?: string): { origin: string; next: string } {
+  let siteOrigin = DEFAULT_SITE_ORIGIN;
+  try {
+    if (process.env.NEXT_PUBLIC_SITE_URL) siteOrigin = new URL(process.env.NEXT_PUBLIC_SITE_URL).origin;
+  } catch {
+    // Keep the default when the setting is not a full address.
+  }
+  const fallback = { origin: siteOrigin, next: '/dashboard' };
+  if (!raw) return fallback;
+
+  const url = new URL(raw);
+  if (![siteOrigin, DEFAULT_SITE_ORIGIN, 'https://aahvaaan.com'].includes(url.origin)) return fallback;
+  const next = url.searchParams.get('next') || '';
+  const safeNext = next.startsWith('/') && !next.startsWith('//') && !next.includes('\\') ? next : '/dashboard';
+  return { origin: url.origin, next: safeNext };
+}
+
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const parsed = LoginRequestSchema.safeParse(body);
@@ -88,12 +111,8 @@ export async function POST(req: NextRequest) {
         if (!linkErr && (hashedToken || actionLink)) {
           let verifyUrl = actionLink || '';
           if (hashedToken) {
-            const siteBase = redirectTo
-              ? new URL(redirectTo).origin
-              : process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
-            const nextParam = redirectTo ? new URL(redirectTo).searchParams.get('next') : '/dashboard';
-            const safeNext = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/dashboard';
-            verifyUrl = `${siteBase}/auth/callback?token_hash=${encodeURIComponent(hashedToken)}&type=magiclink&next=${encodeURIComponent(safeNext)}`;
+            const target = trustedRedirect(redirectTo);
+            verifyUrl = `${target.origin}/auth/callback?token_hash=${encodeURIComponent(hashedToken)}&type=magiclink&next=${encodeURIComponent(target.next)}`;
           }
 
           const buildEmailPayload = (fromHeader: string) => ({
