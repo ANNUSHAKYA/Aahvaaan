@@ -134,6 +134,10 @@ export default function About() {
                   <Link href="/templates/mor-pankh" className="text-wine font-semibold underline underline-offset-2">
                     Mor Pankh
                   </Link>{' '}
+                  and{' '}
+                  <Link href="/templates/rajwada-sandhya" className="text-wine font-semibold underline underline-offset-2">
+                    Rajwada Sandhya
+                  </Link>{' '}
                   to botanical garden palace styles like{' '}
                   <Link href="/templates/gulbahaar" className="text-wine font-semibold underline underline-offset-2">
                     Gulbahaar

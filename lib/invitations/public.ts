@@ -1,5 +1,6 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { resolveTemplateSlug } from '@/lib/templates';
+import { formatCeremonyDate } from '@/lib/dates';
 
 function createPublicAnonClient() {
   const supabaseUrl =
@@ -80,7 +81,7 @@ const SAMPLE_EVENTS: PublicEvent[] = [
   {
     name: 'Haldi',
     date: '2027-02-12',
-    fullDate: 'Friday, 12 February 2027',
+    fullDate: formatCeremonyDate('2027-02-12'),
     time: '10:30 AM IST',
     venue: 'Courtyard Lawns, Rajmahal Gardens, Jaipur (sample)',
     maps_url: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
@@ -91,7 +92,7 @@ const SAMPLE_EVENTS: PublicEvent[] = [
   {
     name: 'Sangeet',
     date: '2027-02-13',
-    fullDate: 'Saturday, 13 February 2027',
+    fullDate: formatCeremonyDate('2027-02-13'),
     time: '7:00 PM IST',
     venue: 'Diwan-e-Khas Pavilion, Rajmahal Gardens, Jaipur (sample)',
     maps_url: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
@@ -102,7 +103,7 @@ const SAMPLE_EVENTS: PublicEvent[] = [
   {
     name: 'Vivaah / Phere',
     date: '2027-02-14',
-    fullDate: 'Sunday, 14 February 2027',
+    fullDate: formatCeremonyDate('2027-02-14'),
     time: '4:30 PM IST (Baraat) · 7:15 PM (Phere)',
     venue: 'Suryavanshi Mandap, Rajmahal Gardens, Jaipur (sample)',
     maps_url: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
@@ -113,7 +114,7 @@ const SAMPLE_EVENTS: PublicEvent[] = [
   {
     name: 'Reception',
     date: '2027-02-15',
-    fullDate: 'Monday, 15 February 2027',
+    fullDate: formatCeremonyDate('2027-02-15'),
     time: '8:00 PM IST',
     venue: 'Royal Ballroom, Rajmahal Gardens, Jaipur (sample)',
     maps_url: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',

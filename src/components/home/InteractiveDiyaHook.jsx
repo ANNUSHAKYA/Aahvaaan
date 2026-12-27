@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Heart, RotateCcw, ArrowRight } from 'lucide-react';
 import { Link } from '../../lib/router-compat';
+import { formatCeremonyDate } from '@/lib/dates';
 
 /**
  * Traditional Brass Diya SVG Icon with dynamic flame animation
@@ -223,7 +224,7 @@ export default function InteractiveDiyaHook() {
                     Ananya <span className="text-gold font-light">&amp;</span> Kabir
                   </p>
                   <p className="font-body text-sm font-semibold text-wine mt-1">
-                    Monday, 22 February 2027
+                    {formatCeremonyDate('2027-02-22')}
                   </p>
                   <p className="font-body text-xs text-gray-700">
                     The Oberoi Udaivilas • Udaipur, Rajasthan

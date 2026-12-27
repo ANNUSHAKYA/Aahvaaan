@@ -41,7 +41,7 @@ const DEDICATED_FAQS = [
   },
   {
     q: 'Can I choose a traditional Indian wedding design?',
-    a: 'Yes. We offer authentic Indian wedding aesthetics including Mor Pankh (deep peacock teal, antique gold, diya palace reveal, and lotus/peacock motifs) as well as Gulbahaar (carved palace doors opening onto a sunset rose garden courtyard).',
+    a: 'Yes. We offer authentic Indian wedding aesthetics including Mor Pankh (deep peacock teal, antique gold, diya palace reveal, and lotus/peacock motifs), Rajwada Sandhya (maroon-gold palace courtyard, jharokha frames, and lantern ceremony rail), and Gulbahaar (carved palace doors opening onto a sunset rose garden courtyard).',
   },
   {
     q: 'How do I select a wedding invitation template?',
@@ -57,7 +57,7 @@ const DEDICATED_FAQS = [
   },
   {
     q: 'How do I contact Aahvaaan for support?',
-    a: `You can message our team via the WhatsApp buttons on the website, submit our Contact page form, or email ${siteConfig.email}. Starter orders include support replies within ${plans.starter.supportHours} hours, Signature includes replies within ${plans.signature.supportHours} hours, and Luxury includes a 1-on-1 WhatsApp setup call.`,
+    a: `For general questions before purchasing, message our team on WhatsApp or via our Contact page (typical WhatsApp reply ${siteConfig.support.replyTime}), or email ${siteConfig.email}. Plan-specific post-purchase support is within ${plans.starter.supportHours} hours on Starter, within ${plans.signature.supportHours} hours on Signature, and a 1-on-1 WhatsApp setup call on Luxury.`,
   },
 ];
 

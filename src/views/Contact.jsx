@@ -3,11 +3,10 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Send, Phone, Mail, Instagram, MessageCircle, CheckCircle } from 'lucide-react';
-import siteConfig, { getWhatsAppUrl } from '../../lib/siteConfig';
+import siteConfig, { getWhatsAppUrl, isValidEmail, isValidWhatsAppNumber } from '../../lib/siteConfig';
 import packages from '../data/pricing';
 import templates from '../data/templates';
 import SectionHeading from '../components/SectionHeading';
-import SEO from '../components/SEO';
 
 const initialForm = {
   name: '',
@@ -30,10 +29,10 @@ export default function Contact() {
     const errs = {};
     if (!form.name.trim()) errs.name = 'Please enter your name';
     if (!form.whatsapp.trim()) errs.whatsapp = 'Please enter your WhatsApp number';
-    else if (!/^[0-9+ ]{10,16}$/.test(form.whatsapp.trim()))
-      errs.whatsapp = 'Please enter a valid phone number';
+    else if (!isValidWhatsAppNumber(form.whatsapp.trim()))
+      errs.whatsapp = 'Please enter a valid 10–15 digit WhatsApp number';
     if (!form.email.trim()) errs.email = 'Please enter your email';
-    else if (!/\S+@\S+\.\S+/.test(form.email.trim()))
+    else if (!isValidEmail(form.email.trim()))
       errs.email = 'Please enter a valid email address';
     if (!form.brideName.trim()) errs.brideName = 'Please enter the bride\'s name';
     if (!form.groomName.trim()) errs.groomName = 'Please enter the groom\'s name';
@@ -52,7 +51,7 @@ export default function Contact() {
   const buildWhatsAppMessage = () => {
     const lines = [
       `✨ *Wedding Invitation Enquiry* ✨`,
-      `*Brand:* ${config.brandName}`,
+      `*Brand:* ${siteConfig.brandName}`,
       ``,
       `👤 *Name:* ${form.name}`,
       `📱 *WhatsApp:* ${form.whatsapp}`,
@@ -121,11 +120,6 @@ export default function Contact() {
 
   return (
     <div className="pt-20">
-      <SEO
-        title="Contact Us | Aahvaaan"
-        description="Get in touch with Aahvaaan by Vow & Vision. Discuss custom requirements, copyright takedown requests, or chat on WhatsApp."
-        url="https://www.aahvaaan.com/contact"
-      />
       {/* Header */}
       <section className="section-padding bg-champagne/30 pb-8">
         <div className="container-custom mx-auto">

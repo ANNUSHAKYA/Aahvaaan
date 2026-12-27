@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import RootLayoutShell from '../../shell';
 import { BLOG_POSTS, getBlogPostBySlug } from '../../../lib/blog/posts';
 import templates from '../../../src/data/templates';
+import { formatDateLong } from '../../../lib/dates';
 import { plans } from '../../../lib/siteConfig';
 import { buildBreadcrumbSchema, buildPublicPageMetadata, SITE_BRAND, SITE_ORIGIN } from '../../../lib/seo';
 
@@ -14,7 +15,7 @@ export function generateStaticParams() {
 export function generateMetadata({ params }) {
   const post = getBlogPostBySlug(params.slug);
   if (!post) {
-    return { title: 'Guide Not Found' };
+    return { title: 'Guide Not Found', robots: { index: false, follow: false } };
   }
 
   return buildPublicPageMetadata({
@@ -108,7 +109,7 @@ export default function BlogArticlePage({ params }) {
               <span>By Aahvaaan Editorial Desk</span>
               <span>•</span>
               <span>
-                Last updated: <time dateTime={post.updatedAt}>December 25, 2026</time>
+                Last updated: <time dateTime={post.updatedAt}>{formatDateLong(post.updatedAt)}</time>
               </span>
               <span>•</span>
               <span>{post.readTime}</span>

@@ -13,6 +13,7 @@ import LanternTimeline from '../../invitation/shared/LanternTimeline';
 import DepthParallaxFrame from '../../invitation/shared/DepthParallaxFrame';
 import { useInviteLanguage } from '../../invitation/shared/InviteLanguageContext';
 import { TEMPLATES } from '@/lib/templates';
+import { formatCeremonyDate, parseCalendarDate } from '@/lib/dates';
 
 // Sample details, for the demo and previews only. A published invitation hides what is empty.
 const DEFAULT_CEREMONIES = [
@@ -20,7 +21,7 @@ const DEFAULT_CEREMONIES = [
     name: 'Haldi',
     chapter: '01',
     tagline: 'A little sunshine, fragrant turmeric, and flower showers',
-    date: 'Friday, 16 April 2027',
+    date: formatCeremonyDate('2027-04-16'),
     time: '10:00 AM IST',
     venue: 'The Marigold Courtyard, Rambagh Palace',
     attire: 'Sunshine Yellows & Florals',
@@ -31,7 +32,7 @@ const DEFAULT_CEREMONIES = [
     name: 'Mehendi',
     chapter: '02',
     tagline: 'Love written in fragrant henna and folk tunes',
-    date: 'Friday, 16 April 2027',
+    date: formatCeremonyDate('2027-04-16'),
     time: '4:00 PM IST',
     venue: 'The Garden Pavilion, Rambagh Palace',
     attire: 'Garden Greens & Pastel Florals',
@@ -42,7 +43,7 @@ const DEFAULT_CEREMONIES = [
     name: 'Sangeet & Jaago',
     chapter: '03',
     tagline: 'An energetic evening of family dance battles & live dhol',
-    date: 'Friday, 16 April 2027',
+    date: formatCeremonyDate('2027-04-16'),
     time: '7:00 PM IST',
     venue: 'The Palace Courtyard, Rambagh Palace',
     attire: 'Jewel Tones, Velvet & Sequins',
@@ -53,7 +54,7 @@ const DEFAULT_CEREMONIES = [
     name: 'Baraat & Swagat',
     chapter: '04',
     tagline: 'Royal procession with brass band & dhol beats',
-    date: 'Saturday, 17 April 2027',
+    date: formatCeremonyDate('2027-04-17'),
     time: '3:30 PM IST',
     venue: 'The Grand Palace Gates, Rambagh Palace',
     attire: 'Regal Safas & Sherwanis',
@@ -64,7 +65,7 @@ const DEFAULT_CEREMONIES = [
     name: 'Vivaah & Pheras',
     chapter: '05',
     tagline: 'Seven sacred promises under Vedic chants at golden hour',
-    date: 'Saturday, 17 April 2027',
+    date: formatCeremonyDate('2027-04-17'),
     time: '5:00 PM IST',
     venue: 'The Royal Mandap, Rambagh Palace',
     attire: 'Royal Rajputana Silks & Zari',
@@ -75,7 +76,7 @@ const DEFAULT_CEREMONIES = [
     name: 'Reception',
     chapter: '06',
     tagline: 'To new beginnings and celebratory royal banquet toasts',
-    date: 'Saturday, 17 April 2027',
+    date: formatCeremonyDate('2027-04-17'),
     time: '7:30 PM IST',
     venue: 'The Grand Palace Lawns, Rambagh Palace',
     attire: 'Black Tie, Tuxedo & Evening Glamour',
@@ -183,12 +184,30 @@ export default function ShahiRajwadaTemplate({
   };
 
   const downloadCalendar = (event) => {
-    const title = `${brideName} & ${groomName}'s ${event.name || 'Wedding Ceremony'}`;
+    const title = `${displayBride} & ${displayGroom}'s ${event.name || 'Wedding Ceremony'}`;
+    const parsed = parseCalendarDate(event.rawDate || event.date || weddingDate);
+    let dtStartLine = '';
+    let dtEndLine = '';
+    if (parsed) {
+      const m = String(event.time || '').match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+      let h = m ? parseInt(m[1], 10) : 16;
+      const min = m ? parseInt(m[2], 10) : 0;
+      const ap = m?.[3]?.toUpperCase();
+      if (ap === 'PM' && h < 12) h += 12;
+      if (ap === 'AM' && h === 12) h = 0;
+      const startUtc = new Date(Date.UTC(parsed.year, parsed.month - 1, parsed.day, h, min));
+      const endUtc = new Date(startUtc.getTime() + 3 * 60 * 60 * 1000);
+      const fmt = (d) =>
+        `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}T${String(d.getUTCHours()).padStart(2, '0')}${String(d.getUTCMinutes()).padStart(2, '0')}00`;
+      dtStartLine = `DTSTART;TZID=Asia/Kolkata:${fmt(startUtc)}`;
+      dtEndLine = `DTEND;TZID=Asia/Kolkata:${fmt(endUtc)}`;
+    }
     const ics = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
       'PRODID:-//Aahvaaan//RajwadaSandhya//EN',
       'BEGIN:VEVENT',
+      ...(dtStartLine ? [dtStartLine, dtEndLine] : []),
       `SUMMARY:${title}`,
       `DESCRIPTION:${event.tagline || ''}`,
       `LOCATION:${event.venue || venue}`,
@@ -361,8 +380,9 @@ export default function ShahiRajwadaTemplate({
             <LanternTimeline
               ceremonies={events.map((evt) => ({
                 ...evt,
+                rawDate: evt.date || weddingDate,
                 name: isHindi && evt.name_hi?.trim() ? evt.name_hi.trim() : evt.name,
-                date: evt.date || evt.fullDate || weddingDate,
+                date: evt.fullDate || formatCeremonyDate(evt.date) || formatCeremonyDate(weddingDate),
                 dressCode: evt.dressCode || evt.attire,
                 mapsUrl: evt.maps_url || evt.mapUrl || mapsUrl,
               }))}

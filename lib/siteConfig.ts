@@ -361,7 +361,7 @@ export function buildHomeFaqs(
     },
     {
       q: 'What happens after 9 months?',
-      a: `Editing locks after your plan's edit window (${plans.starter.windowMonths} months for ${plans.starter.name}, ${plans.signature.windowMonths} months for ${plans.signature.name} and ${plans.luxury.name}). The invitation itself stays viewable.`,
+      a: `Editing locks after your plan's edit window (${plans.starter.windowMonths} months for ${plans.starter.name}, ${plans.signature.windowMonths} months for ${plans.signature.name} and ${plans.luxury.name}). Your published invitation remains viewable while hosted on Aahvaaan unless you archive or delete it.`,
     },
     {
       q: 'How do I pay and when is the invitation ready?',
@@ -381,7 +381,7 @@ export function buildHomeFaqs(
     },
     {
       q: 'How do I reach you if I need help?',
-      a: `Use the WhatsApp chat button on the page or email ${emailAddress}. Starter support replies within ${plans.starter.supportHours} hours, Signature replies within ${plans.signature.supportHours} hours, and Luxury includes a 1-on-1 WhatsApp setup call.`,
+      a: `For general questions before purchasing, message us via the WhatsApp chat button or email ${emailAddress} (replies ${supportConfig.replyTime}). After ordering, plan-specific support follows your package: ${plans.starter.name} replies within ${plans.starter.supportHours} hours, ${plans.signature.name} replies within ${plans.signature.supportHours} hours, and ${plans.luxury.name} includes a 1-on-1 WhatsApp setup call.`,
     },
   ];
 }

@@ -110,12 +110,17 @@ export default function Home({
     weddingDate: '',
     message: '',
   });
-  const [contactSubmitted, setContactSubmitted] = useState(false);
+  const [contactSubmittedUrl, setContactSubmittedUrl] = useState('');
   const [contactError, setContactError] = useState('');
 
   const handleContactSubmit = (e) => {
     e.preventDefault();
     setContactError('');
+
+    if (!contactForm.name.trim() || !contactForm.email.trim() || !contactForm.city.trim() || !contactForm.weddingDate.trim()) {
+      setContactError('Please fill in your name, email, city, and wedding date or month.');
+      return;
+    }
 
     const rl = checkRateLimit('contact_form', 3, 15);
     if (!rl.allowed) {
@@ -124,11 +129,20 @@ export default function Home({
     }
 
     recordRateLimitAction('contact_form');
-    setContactSubmitted(true);
-    setTimeout(() => {
-      setContactSubmitted(false);
-      setContactForm({ name: '', email: '', city: '', weddingDate: '', message: '' });
-    }, 4000);
+    const lines = [
+      '✨ *Wedding Invitation Enquiry* ✨',
+      `*Name:* ${contactForm.name.trim()}`,
+      `*Email:* ${contactForm.email.trim()}`,
+      `*City:* ${contactForm.city.trim()}`,
+      `*Wedding Date / Month:* ${contactForm.weddingDate.trim()}`,
+      contactForm.message.trim() ? `*Notes:* ${contactForm.message.trim()}` : '',
+      `— Sent via ${siteConfig.websiteName}`,
+    ];
+    const whatsappUrl = getWhatsAppUrl(lines.filter(Boolean).join('\n'));
+    setContactSubmittedUrl(whatsappUrl);
+    if (typeof window !== 'undefined') {
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    }
   };
 
   const handleScrollToSection = (id) => (e) => {
@@ -825,13 +839,16 @@ export default function Home({
               </div>
             </div>
 
-            {/* Small chips below */}
+            {/* Small plan-specific update limit chips */}
             <div className="mt-8 pt-6 border-t border-champagne/60 flex flex-wrap items-center justify-center gap-3">
               <span className="px-4 py-1.5 rounded-full bg-white border border-champagne/80 text-wine font-body text-[13px] font-bold shadow-2xs">
-                ✦ Unlimited live updates
+                {siteConfig.plans.starter.name}: {siteConfig.plans.starter.liveUpdates} update ({siteConfig.plans.starter.windowMonths} mo)
               </span>
               <span className="px-4 py-1.5 rounded-full bg-white border border-champagne/80 text-wine font-body text-[13px] font-bold shadow-2xs">
-                ✦ {siteConfig.plans.starter.windowMonths}–{siteConfig.plans.signature.windowMonths} months edit window
+                {siteConfig.plans.signature.name}: {siteConfig.plans.signature.liveUpdates} updates ({siteConfig.plans.signature.windowMonths} mo)
+              </span>
+              <span className="px-4 py-1.5 rounded-full bg-white border border-gold/60 text-wine font-body text-[13px] font-bold shadow-2xs">
+                {siteConfig.plans.luxury.name}: Unlimited updates ({siteConfig.plans.luxury.windowMonths} mo)
               </span>
             </div>
           </div>
@@ -1139,19 +1156,43 @@ export default function Home({
           <h2 className="font-heading text-3xl sm:text-4xl font-bold text-wine tracking-tight mb-2">
             Planning a wedding? Tell us about it.
           </h2>
-          <p className="font-body text-[15px] sm:text-base text-charcoal/75 max-w-md mx-auto mt-2">
-            Share your date and city and we&apos;ll reply {siteConfig.support.replyTime}.
+          <p className="font-body text-[15px] sm:text-base text-charcoal/75 max-w-lg mx-auto mt-2">
+            Share your date and city to open a prefilled WhatsApp enquiry — general WhatsApp replies arrive {siteConfig.support.replyTime}. Plan support after publishing is {siteConfig.plans.starter.supportHours}h ({siteConfig.plans.starter.name}), {siteConfig.plans.signature.supportHours}h ({siteConfig.plans.signature.name}), or a 1-on-1 call ({siteConfig.plans.luxury.name}).
           </p>
         </div>
 
         <div className="bg-[#FAF4EE] rounded-[36px] p-6 sm:p-10 border border-champagne/70 shadow-xs max-w-2xl mx-auto">
-          {contactSubmitted ? (
-            <div className="py-8 text-center text-emerald-800">
-              <CheckCircle2 size={36} className="text-emerald-600 mx-auto mb-2" />
-              <h4 className="font-heading text-lg font-bold">Message Received</h4>
-              <p className="text-[14px] sm:text-[15px] text-charcoal/70 mt-1">
-                Thank you for sharing your details. We will reply {siteConfig.support.replyTime}.
+          {contactSubmittedUrl ? (
+            <div className="py-8 text-center text-emerald-900 space-y-3">
+              <CheckCircle2 size={36} className="text-emerald-600 mx-auto" />
+              <h4 className="font-heading text-lg font-bold">Enquiry Ready on WhatsApp</h4>
+              <p className="text-[14px] sm:text-[15px] text-charcoal/75 max-w-md mx-auto">
+                Your details have been prefilled in WhatsApp. Please tap send there, or email{' '}
+                <a href={`mailto:${siteConfig.email}`} className="text-wine underline font-medium">
+                  {siteConfig.email}
+                </a>{' '}
+                (we reply {siteConfig.support.replyTime}).
               </p>
+              <div className="flex flex-wrap justify-center gap-3 pt-2">
+                <a
+                  href={contactSubmittedUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-6 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+                >
+                  Open WhatsApp again
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setContactSubmittedUrl('');
+                    setContactForm({ name: '', email: '', city: '', weddingDate: '', message: '' });
+                  }}
+                  className="px-6 py-2.5 rounded-full border border-champagne bg-white text-wine text-xs font-semibold hover:bg-ivory transition cursor-pointer"
+                >
+                  Send another enquiry
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleContactSubmit} className="space-y-4">

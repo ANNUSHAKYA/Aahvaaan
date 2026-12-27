@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import InvitationPreview from '../../../src/views/InvitationPreview';
 import RootLayoutShell from '../../shell';
@@ -94,7 +95,9 @@ export default function TemplatePreviewPage({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <InvitationPreview />
+      <Suspense fallback={null}>
+        <InvitationPreview />
+      </Suspense>
     </RootLayoutShell>
   );
 }

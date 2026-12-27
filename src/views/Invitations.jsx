@@ -7,7 +7,6 @@ import { ArrowLeft, ChevronRight, Sparkles, Clock, Play } from 'lucide-react';
 import { motion } from 'framer-motion';
 import templates, { TEMPLATE_STYLE_FILTERS } from '../data/templates';
 import siteConfig from '../../lib/siteConfig';
-import SEO from '../components/SEO';
 
 export default function Invitations() {
   const [searchParams] = useSearchParams();
@@ -29,11 +28,6 @@ export default function Invitations() {
 
   return (
     <div className="pt-24 pb-24 min-h-screen bg-[#FAF7F2]">
-      <SEO
-        title="Wedding Invitation Designs & Themes | Aahvaaan"
-        description={`Explore interactive Indian wedding invitation designs from ${siteConfig.plans.starter.priceDisplay} with diya reveal, named guest links, EN / हिं toggle, maps & RSVP.`}
-        url="https://www.aahvaaan.com/templates"
-      />
       <div className="container-custom mx-auto px-4 sm:px-8 max-w-6xl">
         {/* Back Link */}
         <div className="mb-4">

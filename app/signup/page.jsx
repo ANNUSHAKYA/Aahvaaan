@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Signup from '../../src/views/Signup';
 import RootLayoutShell from '../shell';
 
@@ -12,7 +13,9 @@ export const metadata = {
 export default function SignupPage() {
   return (
     <RootLayoutShell>
-      <Signup />
+      <Suspense fallback={null}>
+        <Signup />
+      </Suspense>
     </RootLayoutShell>
   );
 }

@@ -19,7 +19,7 @@ export interface BlogPost {
   heroImage: string;
   heroAlt: string;
   sections: BlogSection[];
-  relatedTemplateIds: Array<'mor-pankh' | 'gulbahaar'>;
+  relatedTemplateIds: Array<'mor-pankh' | 'rajwada-sandhya' | 'gulbahaar'>;
   relatedSlugs: string[];
 }
 
@@ -147,7 +147,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: 'Step 1: Choose a Cultural Theme That Fits Your Venue',
         paragraphs: [
-          'Start by exploring live interactive demos rather than static thumbnails so you can feel how the opening gate or diya reveal, scroll transitions, and typography read on a smartphone. Heritage venues pair naturally with peacock and lakeside palace themes like Mor Pankh, while carved rose-garden courtyard weddings suit Gulbahaar.',
+          'Start by exploring live interactive demos rather than static thumbnails so you can feel how the opening gate or diya reveal, scroll transitions, and typography read on a smartphone. Heritage palace themes like Mor Pankh and Rajwada Sandhya pair naturally with evening ceremonies and palace courtyards, while rose-garden courtyard weddings suit Gulbahaar.',
         ],
       },
       {
@@ -159,8 +159,8 @@ export const BLOG_POSTS: BlogPost[] = [
           'Bride and groom names, plus optional Hindi spellings if offering a bilingual toggle.',
           'Parents’ and grandparents’ names with proper honorifics (Shri / Smt. / Late Smt.).',
           'Exact ceremony list (Haldi, Mehendi, Sangeet, Vivaah, Reception) with dates, IST timings, dress codes, and Google Maps links.',
-          'Curated or custom background music (only use custom audio you own or hold distribution rights for).',
-          'A clean CSV or spreadsheet list of key households for named greeting links.',
+          'Curated wedding audio (included on all plans) or custom audio upload on Signature and Luxury plans (confirm you own or hold distribution rights).',
+          'Named guest rows prepared individually or imported via a simple CSV file (Name, Party Size) up to your plan’s named-link limit.',
         ],
       },
       {
@@ -352,7 +352,7 @@ export const BLOG_POSTS: BlogPost[] = [
         ],
       },
       {
-        heading: 'Warm Modern Couple Note (A Note From Us)',
+        heading: 'Warm Modern Couple Welcome Note',
         paragraphs: [
           '"Two families, countless memories, and one celebration we cannot wait to share with you. All we ask is your love, your blessings, and your brightest smile on the dance floor—please open our link for ceremony timings, map directions, and your RSVP."',
         ],
@@ -428,7 +428,8 @@ export const BLOG_POSTS: BlogPost[] = [
         ],
         bullets: [
           'Mor Pankh (Peacock & Lotus Heritage): Deep peacock teal (#0E4D4F) paired with antique gold filigree and moonlit water reflections.',
-          'Gulbahaar (Palace Rose Garden): Carved wooden doors opening onto rose and jasmine courtyard scenes, fountain coins, and sunset gold borders.',
+          'Rajwada Sandhya (Maroon & Gold Courtyard): Carved jharokha frames, royal palace gates, and glowing brass lantern ceremony rails.',
+          'Gulbahaar (Palace Rose Garden): Carved wooden doors opening onto rose and jasmine courtyard scenes, fountain coins, and terrace swings.',
         ],
       },
       {
@@ -479,7 +480,7 @@ export const BLOG_POSTS: BlogPost[] = [
         bullets: [
           `${plans.starter.name} (${plans.starter.priceDisplay}): ${plans.starter.namedLinks} named link, ${plans.starter.liveUpdates} live update, ${plans.starter.windowMonths}-month edit window, curated music, and support within ${plans.starter.supportHours} hours.`,
           `${plans.signature.name} (${plans.signature.priceDisplay}): ${plans.signature.namedLinks} named links, ${plans.signature.liveUpdates} live updates, ${plans.signature.windowMonths}-month edit window, custom audio upload, and support within ${plans.signature.supportHours} hours.`,
-          `${plans.luxury.name} (${plans.luxury.priceDisplay}): ${plans.luxury.namedLinks} named links, unlimited live updates, ${plans.luxury.windowMonths}-month edit window, custom audio, custom palette & typography guidance, and a 1-on-1 WhatsApp setup call.`,
+          `${plans.luxury.name} (${plans.luxury.priceDisplay}): ${plans.luxury.namedLinks} named links, unlimited live updates within the ${plans.luxury.windowMonths}-month edit window, custom audio, custom palette & typography guidance, and a 1-on-1 WhatsApp setup call.`,
         ],
       },
     ],
@@ -558,13 +559,14 @@ export const BLOG_POSTS: BlogPost[] = [
         ],
         bullets: [
           'Mor Pankh (Deep Peacock Teal & Antique Gold): Opens with a moonlit lake where guests light a ceremonial diya to awaken a golden palace. Suits grand traditional evenings and lotus/peacock motifs.',
+          'Rajwada Sandhya (Royal Maroon & Gold): Carved elephant palace gates open to jharokha family cards and a lantern-lit ceremony rail.',
           'Gulbahaar (Rani Pink, Sunset Gold & Rose Courtyard): Carved palace doors open onto painted rose and jasmine gardens with a coin-toss fountain wish and terrace swings—great for courtyard pheras, resorts, and floral palettes.',
         ],
       },
       {
         heading: 'Test Colourways and Demo Mode First',
         paragraphs: [
-          'You do not have to guess from a thumbnail. Open each template detail page to switch between curated colourways live, or explore `/demo` for Mor Pankh and Gulbahaar on your mobile browser before creating a free draft.',
+          'You do not have to guess from a thumbnail. Open each template detail page to switch between curated colourways live, or explore `/demo` for Mor Pankh, Rajwada Sandhya, and Gulbahaar on your mobile browser before creating a free draft.',
         ],
       },
     ],

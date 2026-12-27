@@ -4,7 +4,7 @@ export const SITE_ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aah
 export const SITE_BRAND = 'Aahvaaan by Vow & Vision';
 
 /** Last reviewed/updated date for static marketing & policy routes. */
-export const STATIC_ROUTE_LASTMOD = '2026-12-25';
+export const STATIC_ROUTE_LASTMOD = '2026-12-28';
 
 interface PublicPageMetaInput {
   title: string;

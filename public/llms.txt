@@ -14,8 +14,8 @@
 - Bilingual content: English and Hindi (`EN | हिं`) toggle across couple names, shlokas, family notes, ceremony headings, and venue names
 - Multi-ceremony support: Haldi, Mehendi, Sangeet, Baraat, Vivaah, and Reception with event-specific scenes, dress codes, venue Google Maps links, and `.ics` Add-to-Calendar downloads (Asia/Kolkata timezone)
 - Sharing modes: Open link for WhatsApp groups plus individual Named Family Links that greet each household on opening
-- Music: Curated wedding music library (and custom rights-confirmed audio upload on Signature and Luxury plans), starting only after guest tap
-- Host dashboard: Free interactive draft editor and preview before payment, real-time RSVP inbox per event, analytics overview, and post-publish live updates within plan limits
+- Custom audio: Curated wedding music library on all plans; custom rights-confirmed audio upload on Signature and Luxury plans (starts playback only after guest interaction)
+- Host dashboard: Free interactive draft editor and preview before payment, real-time RSVP inbox per event, analytics overview, and post-publish live updates within plan limits and edit window
 
 ## Plans (INR, Inclusive of GST)
 - Starter (₹999): All designs, open link, 1 named family link, 1 live update, 3-month edit window, curated music, RSVP dashboard, email/WhatsApp reply within 48 hours
@@ -24,6 +24,7 @@
 
 ## Templates
 - Mor Pankh: https://www.aahvaaan.com/templates/mor-pankh (Demo: https://www.aahvaaan.com/demo/mor-pankh)
+- Rajwada Sandhya: https://www.aahvaaan.com/templates/rajwada-sandhya (Demo: https://www.aahvaaan.com/demo/rajwada-sandhya)
 - Gulbahaar: https://www.aahvaaan.com/templates/gulbahaar (Demo: https://www.aahvaaan.com/demo/gulbahaar)
 
 ## Primary Public Pages

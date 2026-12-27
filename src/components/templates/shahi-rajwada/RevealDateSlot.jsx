@@ -3,6 +3,7 @@
 import React, { useRef, useState } from 'react';
 import gsap from 'gsap';
 import { Calendar, Sparkles } from 'lucide-react';
+import { getDateSlotParts } from '@/lib/dates';
 
 const DUMMY_DAYS = ['05', '12', '18', '21', '09', '15', '24', '11', '01'];
 const DUMMY_MONTHS = ['JAN', 'NOV', 'DEC', 'MAY', 'OCT', 'MAR', 'AUG', 'JUL'];
@@ -19,17 +20,11 @@ export default function RevealDateSlot({
   const monthColRef = useRef(null);
   const yearColRef = useRef(null);
 
-  // Parse wedding date
-  const parsedDate = new Date(weddingDate);
-  const isValid = !isNaN(parsedDate.getTime());
-
-  const targetDay = isValid
-    ? String(parsedDate.getDate()).padStart(2, '0')
-    : '27';
-  const targetMonth = isValid
-    ? parsedDate.toLocaleDateString('en-US', { month: 'short' }).toUpperCase()
-    : 'FEB';
-  const targetYear = isValid ? String(parsedDate.getFullYear()) : '2027';
+  // Parse wedding date in UTC calendar space so timezones never shift the day
+  const slotParts = getDateSlotParts(weddingDate);
+  const targetDay = slotParts ? slotParts.day : '27';
+  const targetMonth = slotParts ? slotParts.month : 'FEB';
+  const targetYear = slotParts ? slotParts.year : '2027';
 
   // Build slot sequences ending on targets
   const daySequence = [...DUMMY_DAYS, targetDay];

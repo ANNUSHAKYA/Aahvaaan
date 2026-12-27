@@ -1,6 +1,7 @@
 import { buildGulbahaarDemo } from '@/src/components/invitation/templates/gulbahaar/demo';
 import type { PublicInvitation } from './public';
 import { resolveTemplateSlug } from '@/lib/templates';
+import { formatCeremonyDate } from '@/lib/dates';
 import { SAMPLE_PHOTOS } from '@/src/components/invitation/templates/mor-pankh-palace/content';
 
 export const DEMO_GALLERY_IMAGES = [
@@ -48,7 +49,7 @@ export function buildDemoInvitation(
         name: 'Haldi',
         name_hi: 'हल्दी समारोह',
         date: '2027-02-12',
-        fullDate: 'Friday, 12 February 2027',
+        fullDate: formatCeremonyDate('2027-02-12'),
         time: '10:30 AM IST',
         venue: 'Courtyard Lawns, Rajmahal Gardens, Jaipur (sample)',
         maps_url: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
@@ -61,7 +62,7 @@ export function buildDemoInvitation(
         name: 'Sangeet',
         name_hi: 'संगीत संध्या',
         date: '2027-02-13',
-        fullDate: 'Saturday, 13 February 2027',
+        fullDate: formatCeremonyDate('2027-02-13'),
         time: '7:00 PM IST',
         venue: 'Diwan Pavilion, Rajmahal Gardens, Jaipur (sample)',
         maps_url: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
@@ -74,7 +75,7 @@ export function buildDemoInvitation(
         name: 'Vivaah / Phere',
         name_hi: 'शुभ विवाह एवं फेरे',
         date: '2027-02-14',
-        fullDate: 'Sunday, 14 February 2027',
+        fullDate: formatCeremonyDate('2027-02-14'),
         time: '4:30 PM (Baraat) · 7:15 PM (Phere)',
         venue: 'Surya Mandap, Rajmahal Gardens, Jaipur (sample)',
         maps_url: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',

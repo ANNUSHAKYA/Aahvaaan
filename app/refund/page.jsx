@@ -5,7 +5,7 @@ import { buildBreadcrumbSchema, buildPublicPageMetadata } from '../../lib/seo';
 export const metadata = buildPublicPageMetadata({
   title: 'Refund & Cancellation Policy',
   description:
-    'Refund, revision, and free-draft review terms for Aahvaaan digital wedding invitations.',
+    'Refund policy, free-draft previews, technical publish protection, and duplicate payment rules for Aahvaaan digital wedding invitations.',
   path: '/refund',
 });
 

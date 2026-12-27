@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import BuyTemplate from '../../src/views/BuyTemplate';
 import RootLayoutShell from '../shell';
 
@@ -9,7 +10,9 @@ export const metadata = {
 export default function BuyPage() {
   return (
     <RootLayoutShell>
-      <BuyTemplate />
+      <Suspense fallback={null}>
+        <BuyTemplate />
+      </Suspense>
     </RootLayoutShell>
   );
 }

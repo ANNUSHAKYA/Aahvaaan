@@ -10,6 +10,7 @@ import InvitationMotionShell from '@/src/components/invitation/shared/Invitation
 import GuestRsvpForm from '@/src/components/invitation/GuestRsvpForm';
 import type { PublicInvitation } from '@/lib/invitations/public';
 import { getTemplateTheme } from '@/lib/templates';
+import { formatDateLong } from '@/lib/dates';
 import { rememberSelectedTemplate, trackEvent } from '@/lib/analytics/track';
 
 export default function DemoInvitationClient({
@@ -35,7 +36,7 @@ export default function DemoInvitationClient({
       brideName: invitation.bride_name,
       groomName: invitation.groom_name,
       weddingDate: invitation.wedding_date || '2027-02-14',
-      weddingDateDisplay: '14 February 2027',
+      weddingDateDisplay: formatDateLong(invitation.wedding_date || '2027-02-14'),
       familyNote: invitation.family_note || '',
       hindi: invitation.hindi || null,
       venue: invitation.venue_name,
@@ -59,7 +60,7 @@ export default function DemoInvitationClient({
 
   const summary = {
     coupleName: `${invitation.bride_name} & ${invitation.groom_name}`,
-    dateLabel: '14 February 2027',
+    dateLabel: formatDateLong(invitation.wedding_date || '2027-02-14'),
     venueLabel: invitation.venue_name || invitation.venue_address,
     eventsCount: Array.isArray(invitation.events) ? invitation.events.length : 0,
     mapsUrl: invitation.maps_url || undefined,

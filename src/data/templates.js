@@ -1,5 +1,6 @@
 import siteConfig, { getMinPlanPrice, getMinPlanPriceDisplay } from '../../lib/siteConfig';
 import { TEMPLATES } from '@/lib/templates';
+import { formatCeremonyDate } from '@/lib/dates';
 
 const startingPrice = getMinPlanPrice();
 const startingPriceLabel = `From ${getMinPlanPriceDisplay()}`;
@@ -93,7 +94,7 @@ const templates = [
           name: 'Haldi',
           name_hi: 'हल्दी समारोह',
           tagline: 'A SPLASH OF LOVE · A BRIGHTER TOMORROW',
-          date: 'Friday, 12 February 2027',
+          date: formatCeremonyDate('2027-02-12'),
           time: '10:30 AM IST',
           venue: 'Courtyard Lawns, Rajmahal Gardens, Jaipur (sample)',
           mapUrl: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
@@ -105,7 +106,7 @@ const templates = [
           name: 'Sangeet',
           name_hi: 'संगीत संध्या',
           tagline: 'MUSIC BRINGS US CLOSER',
-          date: 'Saturday, 13 February 2027',
+          date: formatCeremonyDate('2027-02-13'),
           time: '7:00 PM IST',
           venue: 'Diwan-e-Khas Pavilion, Rajmahal Gardens, Jaipur (sample)',
           mapUrl: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
@@ -117,7 +118,7 @@ const templates = [
           name: 'Vivaah / Phere',
           name_hi: 'शुभ विवाह एवं फेरे',
           tagline: 'TWO SOULS · SEVEN PROMISES · A LIFETIME TOGETHER',
-          date: 'Sunday, 14 February 2027',
+          date: formatCeremonyDate('2027-02-14'),
           time: '4:30 PM IST (Baraat) · 7:15 PM (Phere)',
           venue: 'Suryavanshi Mandap, Rajmahal Gardens, Jaipur (sample)',
           mapUrl: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
@@ -129,7 +130,7 @@ const templates = [
           name: 'Reception',
           name_hi: 'स्वागत प्रीतिभोज',
           tagline: 'GOOD FOOD · GREAT COMPANY · NEW BEGINNINGS',
-          date: 'Monday, 15 February 2027',
+          date: formatCeremonyDate('2027-02-15'),
           time: '8:00 PM IST',
           venue: 'Grand Pavilion, Rajmahal Gardens, Jaipur (sample)',
           mapUrl: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan',
@@ -219,7 +220,7 @@ const templates = [
           name_hi: 'हल्दी',
           chapter: '01',
           tagline: 'A little sunshine, fragrant turmeric, and flower showers',
-          date: 'Saturday, 12 February 2027',
+          date: formatCeremonyDate('2027-02-12'),
           time: '10:30 AM IST',
           venue: 'The Marigold Courtyard, Rajmahal Gardens (sample)',
           icon: '✨',
@@ -229,7 +230,7 @@ const templates = [
           name_hi: 'संगीत',
           chapter: '02',
           tagline: 'An evening of family dance performances & folk melodies',
-          date: 'Sunday, 13 February 2027',
+          date: formatCeremonyDate('2027-02-13'),
           time: '7:00 PM IST',
           venue: 'The Palace Courtyard, Rajmahal Gardens (sample)',
           icon: '🎶',
@@ -239,7 +240,7 @@ const templates = [
           name_hi: 'विवाह एवं फेरे',
           chapter: '03',
           tagline: 'Seven sacred promises under Vedic chants at dusk',
-          date: 'Sunday, 14 February 2027',
+          date: formatCeremonyDate('2027-02-14'),
           time: '7:15 PM IST',
           venue: 'The Royal Mandap, Rajmahal Gardens (sample)',
           icon: '🔥',
@@ -287,8 +288,8 @@ const templates = [
     features: [
       'Carved Palace Doors that Open onto a Rose Garden',
       'Bilingual English & Hindi Switch',
-      'Silk Scroll with Both Families',
-      'Rolling Date Reveal with Elephants & Countdown',
+      'Hanging Jharokha Frame with Both Families',
+      'Rose-Petal Date Reveal & Live Countdown',
       'Coin-Toss Fountain with a Wish for the Couple',
       'A Carved Window for Every Celebration',
       'Seven Lamps, Seven Vows & a Flower Swing',

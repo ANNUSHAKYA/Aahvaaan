@@ -2,24 +2,26 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { useParams, useSearchParams, Link, useNavigate } from '../lib/router-compat';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useParams, useSearchParams, Link } from '../lib/router-compat';
 import {
-  ArrowLeft, ShoppingBag, Smartphone, Monitor,
+  ArrowLeft, Smartphone, Monitor,
   Edit3, Eye, Check, Play, Sparkles
 } from 'lucide-react';
 import supabase, { isSupabaseConfigured } from '../lib/supabase';
-import templates, { getTemplateById } from '../data/templates';
+import { getTemplateById } from '../data/templates';
 import TemplateRenderer from '../components/invitation/TemplateRenderer';
-import siteConfig, { buildPlanFeatureList, getMinPlanPriceDisplay, getPlanConfig } from '../../lib/siteConfig';
+import siteConfig, { commonPlanFeatures, getMinPlanPriceDisplay, getPlanConfig } from '../../lib/siteConfig';
 import { TEMPLATES } from '@/lib/templates';
 import { rememberSelectedTemplate, trackEvent } from '@/lib/analytics/track';
 import { useAuth } from '../context/AuthContext';
 
+const PREVIEW_WATERMARK_SVG = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='220' height='150' viewBox='0 0 220 150'><text x='110' y='82' text-anchor='middle' transform='rotate(-18 110 75)' fill='#512D38' fill-opacity='0.045' font-family='Georgia,serif' font-size='26' font-weight='700' letter-spacing='4'>AAHVAAAN</text></svg>`
+)}")`;
+
 export default function InvitationPreview() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const { user } = useAuth();
   const liveStageRef = useRef(null);
   const previewRef = useRef(null);
@@ -32,7 +34,7 @@ export default function InvitationPreview() {
 
   const draftTarget = `/dashboard?create=1&template=${template.id}&plan=${selectedPlan}`;
   const startDraftHref = user ? draftTarget : `/login?next=${encodeURIComponent(draftTarget)}`;
-  const selectedPlanFeatures = buildPlanFeatureList(selectedPlan, siteConfig.features);
+  const activePlanConfig = getPlanConfig(selectedPlan);
 
   useEffect(() => {
     rememberSelectedTemplate(template.id);
@@ -74,8 +76,6 @@ export default function InvitationPreview() {
     groomName: template.defaultData?.groom || template.defaultData?.groomName || 'Kabir',
     paletteOverride: activeVariant,
   }));
-  const [showBuyModal, setShowBuyModal] = useState(false);
-  const [guestAddon, setGuestAddon] = useState('none');
 
   const scrollToLiveSection = (anchorId = 'live-invite-stage') => {
     // The Mor Pankh preview runs in its own frame and scrolls itself.
@@ -114,10 +114,6 @@ export default function InvitationPreview() {
       isMounted = false;
     };
   }, [template.id]);
-
-  const basePrice = siteConfig.plans.signature.priceInr;
-  const addonCost = guestAddon === '50' ? 499 : guestAddon === '500' ? 999 : 0;
-  const totalModalPrice = basePrice + addonCost;
 
   return (
     <div className="pt-16 min-h-screen bg-[#FAF8F5]">
@@ -158,29 +154,70 @@ export default function InvitationPreview() {
       <section className="relative z-20 border-b border-champagne/70 bg-gradient-to-b from-[#FAF7F2] via-[#FAF7F2] to-white px-4 py-10 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Left: Interactive Phone-Frame Live Preview + Instant Palette Switcher */}
+            {/* Left: Interactive Colourway Showcase Card + Instant Palette Switcher */}
             <div className="lg:col-span-5 flex flex-col items-center">
               <div
-                className="relative w-full max-w-[350px] h-[610px] overflow-hidden rounded-[40px] border-[6px] shadow-2xl flex flex-col transition-colors duration-300"
+                className="relative w-full max-w-[350px] h-[590px] overflow-hidden rounded-[40px] border-[6px] shadow-2xl flex flex-col transition-colors duration-300"
                 style={{
                   borderColor: activeVariant.accent,
                   backgroundColor: activeVariant.textDark,
                 }}
               >
                 <div
-                  className="flex items-center justify-between px-5 py-2 text-[11px] font-semibold tracking-wider text-white/90 border-b border-white/10"
+                  className="flex items-center justify-between px-5 py-2.5 text-[11px] font-semibold tracking-wider text-white/95 border-b border-white/10"
                   style={{ backgroundColor: activeVariant.primary }}
                 >
                   <span>{templateDisplayName}</span>
                   <span>{activeVariant.name}</span>
                 </div>
-                <div className="flex-1 overflow-y-auto overscroll-contain">
-                  <TemplateRenderer
-                    template={themedPreviewTemplate}
-                    content={{ ...dynamicContent, paletteOverride: activeVariant }}
-                    guestName={guestName}
-                    isPreview={true}
+                <div className="relative flex-1 overflow-hidden">
+                  <Image
+                    src={template.portraitCover || template.image}
+                    alt={`${templateDisplayName} wedding invitation cover`}
+                    fill
+                    priority
+                    sizes="350px"
+                    className="object-cover object-top"
                   />
+                  <div
+                    className="absolute inset-0 transition-colors duration-300"
+                    style={{
+                      background: `linear-gradient(180deg, ${activeVariant.primary}38 0%, transparent 40%, ${activeVariant.textDark}E8 100%)`,
+                    }}
+                  />
+                  <div className="absolute inset-x-0 bottom-0 p-5 text-center space-y-2.5">
+                    <span
+                      className="inline-block rounded-full border px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em]"
+                      style={{
+                        borderColor: `${activeVariant.accent}99`,
+                        color: activeVariant.parchment,
+                        backgroundColor: `${activeVariant.primary}CC`,
+                      }}
+                    >
+                      {activeVariant.name}
+                    </span>
+                    <p
+                      className="font-heading text-2xl font-bold tracking-wide"
+                      style={{ color: activeVariant.parchment }}
+                    >
+                      {dynamicContent.brideName || 'Ananya'} &amp; {dynamicContent.groomName || 'Kabir'}
+                    </p>
+                    <p className="text-xs text-white/80">
+                      {dynamicContent.venue || 'Rajmahal Gardens, Jaipur (sample)'}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => scrollToLiveSection('live-invite-stage')}
+                      className="mt-1 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold shadow-md transition hover:brightness-110 cursor-pointer"
+                      style={{
+                        backgroundColor: activeVariant.accent,
+                        color: activeVariant.textDark,
+                      }}
+                    >
+                      <Play size={12} className="fill-current" />
+                      <span>Explore Interactive Preview</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -284,15 +321,30 @@ export default function InvitationPreview() {
                     );
                   })}
                 </div>
-                <p className="text-[11px] text-charcoal/65">{siteConfig.gstNote} No payment needed to try — pay only when you publish.</p>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-champagne/50 text-xs sm:text-[13px] text-charcoal/85">
-                  {selectedPlanFeatures.map((feat, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <Check size={14} className="mt-0.5 shrink-0 text-[#0E4D4F]" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="rounded-xl border border-champagne/60 bg-white/85 px-4 py-3 text-xs text-charcoal/80 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-wine">
+                      Selected: {activePlanConfig.name} ({activePlanConfig.priceDisplay})
+                    </span>
+                    <span className="text-[11px] text-charcoal/65">{siteConfig.gstNote}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-charcoal/75">
+                    {[
+                      commonPlanFeatures.designs,
+                      commonPlanFeatures.reveal,
+                      commonPlanFeatures.openLink,
+                      commonPlanFeatures.hindiToggle,
+                      commonPlanFeatures.mapsAndCalendar,
+                      commonPlanFeatures.rsvpDashboard,
+                      ...(activePlanConfig.customPaletteGuidance ? ['Custom palette & typography guidance'] : []),
+                    ].map((shared) => (
+                      <span key={shared} className="inline-flex items-center gap-1">
+                        <Check size={12} className="text-[#0E4D4F]" />
+                        <span>{shared}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               {/* Primary CTAs */}
@@ -438,20 +490,12 @@ export default function InvitationPreview() {
         </div>
       </div>
 
-      {/* Repeating Diagonal Watermark Grid (Matches Screenshot 1 trial/preview mode) */}
+      {/* Subtle CSS SVG Watermark Overlay (zero repeated DOM text nodes) */}
       <div
-        className="fixed inset-0 pointer-events-none z-30 overflow-hidden select-none opacity-[0.04] flex flex-wrap gap-x-24 gap-y-16 -rotate-12 scale-125 items-center justify-center"
+        className="fixed inset-0 pointer-events-none z-30 overflow-hidden select-none"
+        style={{ backgroundImage: PREVIEW_WATERMARK_SVG, backgroundRepeat: 'repeat' }}
         aria-hidden="true"
-      >
-        {Array.from({ length: 90 }).map((_, i) => (
-          <span
-            key={i}
-            className="font-heading text-4xl sm:text-5xl font-black tracking-widest text-[#512D38] uppercase"
-          >
-            Aahvaaan
-          </span>
-        ))}
-      </div>
+      />
 
       {/* Main Preview Container */}
       <div ref={previewRef} className={`w-full relative z-10 scroll-mt-[60px] transition-all ${previewDevice === 'mobile' ? 'bg-stone-900 py-8 px-3' : ''}`}>
@@ -482,155 +526,6 @@ export default function InvitationPreview() {
           <span>Start free draft</span>
         </Link>
       </div>
-
-      {/* ─── EXACT MODAL FROM SCREENSHOT 1 ─── */}
-      <AnimatePresence>
-        {showBuyModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-gray-100 text-left relative max-h-[92vh] overflow-y-auto"
-            >
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[#512D38] block mb-1">
-                WEDDING
-              </span>
-              <h3 className="font-heading text-2xl sm:text-3xl font-bold text-gray-900 mb-5">
-                {templateDisplayName}
-              </h3>
-
-              {/* Your Invitation Box (Royal Wine border with warm ivory bg) */}
-              <div className="rounded-2xl border border-[#512D38]/20 bg-[#FAF7F2] p-5 mb-5 text-xs text-gray-700 space-y-2.5">
-                <h4 className="font-bold text-[#512D38] text-sm mb-3">Your Invitation</h4>
-                <div className="flex items-start gap-2">
-                  <span className="text-[#B69A70] font-bold">✓</span>
-                  <span>One common invitation link to share with everyone</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="text-[#B69A70] font-bold">✓</span>
-                  <span>The complete, interactive invitation experience</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="text-[#B69A70] font-bold">✓</span>
-                  <span>5 guests greeted by name, each with their own link</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="text-[#B69A70] font-bold">✓</span>
-                  <span>RSVP replies and guest tracking</span>
-                </div>
-              </div>
-
-              {/* Want to greet guests by name? */}
-              <div className="mb-6">
-                <h4 className="font-bold text-sm text-gray-900 mb-1">
-                  Want to greet guests by name?
-                </h4>
-                <p className="text-xs text-gray-500 leading-relaxed mb-3">
-                  Everyone opens the same invitation link. A personalized guest gets their own instead, which opens with their name on it. Add more now, or anytime later from your dashboard.
-                </p>
-
-                {/* 3 Radio options matching refined palette */}
-                <div className="space-y-2 text-xs">
-                  <label
-                    onClick={() => setGuestAddon('none')}
-                    className={`flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer transition-all ${
-                      guestAddon === 'none'
-                        ? 'border-[#512D38] bg-[#FAF7F2] ring-1 ring-[#512D38]'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <input
-                        type="radio"
-                        name="modalAddon"
-                        checked={guestAddon === 'none'}
-                        onChange={() => setGuestAddon('none')}
-                        className="accent-[#512D38]"
-                      />
-                      <span className="font-semibold text-gray-800">Not now</span>
-                    </div>
-                    <span className="font-semibold text-gray-700">₹0</span>
-                  </label>
-
-                  <label
-                    onClick={() => setGuestAddon('50')}
-                    className={`flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer transition-all ${
-                      guestAddon === '50'
-                        ? 'border-[#512D38] bg-[#FAF7F2] ring-1 ring-[#512D38]'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <input
-                        type="radio"
-                        name="modalAddon"
-                        checked={guestAddon === '50'}
-                        onChange={() => setGuestAddon('50')}
-                        className="accent-[#512D38]"
-                      />
-                      <span className="font-semibold text-gray-800">50 Guests</span>
-                    </div>
-                    <span className="font-semibold text-gray-700">+₹249</span>
-                  </label>
-
-                  <label
-                    onClick={() => setGuestAddon('500')}
-                    className={`flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer transition-all ${
-                      guestAddon === '500'
-                        ? 'border-[#512D38] bg-[#FAF7F2] ring-1 ring-[#512D38]'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <input
-                        type="radio"
-                        name="modalAddon"
-                        checked={guestAddon === '500'}
-                        onChange={() => setGuestAddon('500')}
-                        className="accent-[#512D38]"
-                      />
-                      <span className="font-semibold text-gray-800">500 Guests</span>
-                    </div>
-                    <span className="font-semibold text-gray-700">+₹1,499</span>
-                  </label>
-                </div>
-              </div>
-
-              {/* Modal Footer */}
-              <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
-                    TOTAL
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl font-bold text-gray-900">
-                      ₹{totalModalPrice.toLocaleString('en-IN')}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setShowBuyModal(false)}
-                    className="px-5 py-2.5 rounded-full border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/buy/${template.id}/checkout?addon=${guestAddon}`)}
-                    className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#512D38] via-[#6B3D4A] to-[#8C3A50] hover:from-[#3E212A] hover:to-[#732F42] text-white text-xs font-semibold shadow-md hover:shadow-lg transition-all border border-[#B69A70]/30"
-                  >
-                    Proceed to Buy
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

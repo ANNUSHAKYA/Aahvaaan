@@ -10,14 +10,13 @@ import {
 import packages from '../data/pricing';
 import PricingCard from '../components/PricingCard';
 import SectionHeading from '../components/SectionHeading';
-import SEO from '../components/SEO';
 import siteConfig, { buildPlanComparisonRows, buildHomeFaqs } from '../../lib/siteConfig';
 
 const GOOD_TO_KNOW_ITEMS = [
   {
     icon: Clock,
     title: `${siteConfig.plans.starter.windowMonths}–${siteConfig.plans.signature.windowMonths} Months Edit Window`,
-    desc: `Your live invitation link stays viewable forever, with ${siteConfig.plans.starter.windowMonths} months of edits on Starter and ${siteConfig.plans.signature.windowMonths} months on Signature and Luxury.`,
+    desc: `Your published invitation stays viewable beyond your edit window while hosted on Aahvaaan, with ${siteConfig.plans.starter.windowMonths} months of edits on Starter and ${siteConfig.plans.signature.windowMonths} months on Signature and Luxury.`,
   },
   {
     icon: RefreshCw,
@@ -52,11 +51,6 @@ export default function Pricing() {
   };
   return (
     <div className="pt-20">
-      <SEO
-        title="Pricing & Packages | Aahvaaan"
-        description={`Transparent wedding invitation packages starting from ${siteConfig.plans.starter.priceDisplay}. Start a free draft with diya reveal, named guest links, Hindi toggle, maps & RSVP dashboard.`}
-        url="https://www.aahvaaan.com/pricing"
-      />
       {/* Header */}
       <section className="section-padding bg-champagne/30">
         <div className="container-custom mx-auto">
@@ -130,7 +124,7 @@ export default function Pricing() {
               Good To Know Before You Begin
             </h2>
             <p className="font-body text-xs sm:text-sm text-charcoal/70 max-w-xl mx-auto">
-              Everything you need to know about our turnaround, revision guarantees, and hassle-free guest experience.
+              Clear details on editing windows, live update limits, transparent pricing, and your guests&apos; experience.
             </p>
           </div>
 

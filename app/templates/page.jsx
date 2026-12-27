@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Invitations from '../../src/views/Invitations';
 import RootLayoutShell from '../shell';
 import { commonPlanFeatures, plans } from '../../lib/siteConfig';
@@ -21,7 +22,9 @@ export default function TemplatesPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <Invitations />
+      <Suspense fallback={null}>
+        <Invitations />
+      </Suspense>
     </RootLayoutShell>
   );
 }
