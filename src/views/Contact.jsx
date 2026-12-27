@@ -138,7 +138,7 @@ export default function Contact() {
             {/* Form */}
             <div className="lg:col-span-2">
               <form onSubmit={handleSubmit} className="bg-white rounded-xl p-6 md:p-8 card-shadow border border-champagne/40">
-                <h3 className="font-heading text-2xl font-bold text-wine mb-6">Wedding Invitation Enquiry</h3>
+                <h2 className="font-heading text-2xl font-bold text-wine mb-6">Wedding Invitation Enquiry</h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   {/* Name */}
@@ -320,7 +320,7 @@ export default function Contact() {
             {/* Contact Info Sidebar */}
             <div className="space-y-6">
               <div className="bg-white rounded-xl p-6 card-shadow border border-champagne/40">
-                <h3 className="font-heading text-lg font-bold text-wine mb-4">Contact Directly</h3>
+                <h2 className="font-heading text-lg font-bold text-wine mb-4">Contact Directly</h2>
                 <ul className="space-y-4">
                   <li>
                     <a
@@ -372,14 +372,14 @@ export default function Contact() {
               </div>
 
               <div className="bg-champagne/30 rounded-xl p-6 border border-champagne/50">
-                <h3 className="font-heading text-lg font-bold text-wine mb-2">Free Draft &amp; Support</h3>
+                <h2 className="font-heading text-lg font-bold text-wine mb-2">Free Draft &amp; Support</h2>
                 <p className="font-body text-xs text-charcoal/70 leading-relaxed">
                   Create a free draft and preview it live right away — no payment needed to try. Starter support replies within 48 hours, Signature within 24 hours, and Luxury includes a 1-on-1 WhatsApp setup call.
                 </p>
               </div>
 
               <div className="bg-champagne/30 rounded-xl p-6 border border-champagne/50">
-                <h3 className="font-heading text-lg font-bold text-wine mb-3">Order Flow</h3>
+                <h2 className="font-heading text-lg font-bold text-wine mb-3">Order Flow</h2>
                 <ol className="space-y-2.5 font-body text-xs text-charcoal/70">
                   <li className="flex gap-2">
                     <span className="text-gold font-bold">1.</span>

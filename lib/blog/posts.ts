@@ -128,7 +128,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: 'How to Create a Digital Wedding Invitation in India',
     metaTitle: 'How to Create a Digital Wedding Invitation in India',
     metaDescription:
-      'Step-by-step guide to creating a personalised interactive digital wedding invitation in India—from picking a cultural theme to adding Hindi text, events, music, and guest links.',
+      'Step-by-step guide to creating an interactive digital wedding invitation in India with Hindi text, events, music & guest links.',
     category: 'Step-by-Step',
     readTime: '6 min read',
     publishedAt: '2026-12-25',
@@ -182,7 +182,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: 'Best Digital Wedding Invitation Ideas for Indian Weddings',
     metaTitle: 'Best Digital Wedding Invitation Ideas for Indian Weddings',
     metaDescription:
-      'Discover tasteful, culturally grounded digital wedding invitation ideas for Indian weddings—diya reveals, jharokha arches, bilingual blessings, and named guest envelopes.',
+      'Culturally grounded Indian digital wedding invitation ideas—diya reveals, jharokha arches, bilingual blessings & named envelopes.',
     category: 'Design Ideas',
     readTime: '5 min read',
     publishedAt: '2026-12-25',
@@ -229,7 +229,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: 'What to Include in an Indian Wedding Invitation?',
     metaTitle: 'What to Include in an Indian Wedding Invitation?',
     metaDescription:
-      'Complete checklist of everything an Indian wedding invitation should include—Ganesh Vandana, family lineages, function timings, dress codes, travel notes, and RSVP details.',
+      'Checklist of what to include in an Indian wedding invite: Ganesh Vandana, family names, function timings, dress codes, travel & RSVP.',
     category: 'Checklists & Etiquette',
     readTime: '5 min read',
     publishedAt: '2026-12-25',
@@ -317,7 +317,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: 'Wedding Invitation Wording Examples in English and Hindi',
     metaTitle: 'Wedding Invitation Wording Examples: English & Hindi',
     metaDescription:
-      'Copy-ready traditional, warm, and modern Indian wedding invitation wording examples in English and Hindi for WhatsApp messages, family blessings, and couple notes.',
+      'Copy-ready Indian wedding invitation wording in English & Hindi for WhatsApp messages, family blessings, and couple welcome notes.',
     category: 'Wording & Copy',
     readTime: '6 min read',
     publishedAt: '2026-12-25',
@@ -364,7 +364,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: 'How to Share Wedding Invitations on WhatsApp',
     metaTitle: 'How to Share Wedding Invitations on WhatsApp Properly',
     metaDescription:
-      'Best practices for sharing wedding invitations on WhatsApp—preview cards, timing, named family links vs group links, polite follow-ups, and avoiding broken crops.',
+      'Best practices for sharing wedding invitations on WhatsApp—preview cards, timing, named family links vs group links, and polite follow-ups.',
     category: 'WhatsApp Etiquette',
     readTime: '5 min read',
     publishedAt: '2026-12-25',
@@ -405,7 +405,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: 'Traditional Indian Wedding Invitation Design Ideas',
     metaTitle: 'Traditional Indian Wedding Invitation Design Ideas',
     metaDescription:
-      'Explore authentic Indian heritage motifs for digital wedding invitations—peacock feathers, Rajasthani jharokhas, lotus ponds, marigold torans, and archival serif typography.',
+      'Authentic Indian heritage motifs for digital wedding invites—peacock feathers, Rajasthani jharokhas, lotus ponds, and serif typography.',
     category: 'Design Ideas',
     readTime: '5 min read',
     publishedAt: '2026-12-25',
@@ -445,7 +445,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: 'How Much Does a Digital Wedding Invitation Cost in India?',
     metaTitle: 'Digital Wedding Invitation Cost in India | Guide',
     metaDescription:
-      'Transparent breakdown of digital wedding invitation pricing in India—comparing free DIY images, bespoke studio retainers, and structured interactive platforms like Aahvaaan.',
+      'Transparent breakdown of digital wedding invitation pricing in India—comparing DIY graphics, custom studios, and plans from ₹999.',
     category: 'Pricing & Budget',
     readTime: '5 min read',
     publishedAt: '2026-12-25',
@@ -490,7 +490,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: 'Wedding Invitation Checklist for Indian Couples',
     metaTitle: 'Wedding Invitation Checklist for Indian Couples',
     metaDescription:
-      'A practical pre-send checklist for Indian couples—finalise guest lists, verify Hindi/English spellings, double-check ceremony times, test maps pins, and configure RSVPs.',
+      'Pre-send checklist for Indian couples—finalise guest lists, verify Hindi/English spellings, double-check ceremony timings, maps & RSVPs.',
     category: 'Checklists & Etiquette',
     readTime: '5 min read',
     publishedAt: '2026-12-25',
@@ -536,7 +536,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: 'How to Choose the Right Digital Wedding Invitation Template',
     metaTitle: 'How to Choose a Digital Wedding Invitation Template',
     metaDescription:
-      'Compare palace heritage, royal Rajasthani courtyard, and botanical garden digital wedding invitation templates to match your venue, wardrobe palette, and ceremony mood.',
+      'Compare palace heritage, Rajasthani courtyard, and floral garden wedding invitation templates to match your venue and celebration mood.',
     category: 'Design Ideas',
     readTime: '5 min read',
     publishedAt: '2026-12-25',

@@ -68,7 +68,7 @@ export default function BlogArticlePage({ params }) {
       url: SITE_ORIGIN,
       logo: {
         '@type': 'ImageObject',
-        url: `${SITE_ORIGIN}/apple-touch-icon.png`,
+        url: `${SITE_ORIGIN}/logo-aahvaaan.png`,
       },
     },
   };

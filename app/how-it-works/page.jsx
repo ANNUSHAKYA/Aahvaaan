@@ -3,7 +3,7 @@ import RootLayoutShell from '../shell';
 import { buildBreadcrumbSchema, buildPublicPageMetadata } from '../../lib/seo';
 
 export const metadata = buildPublicPageMetadata({
-  title: 'How It Works — Create & Share Your Digital Wedding Invitation',
+  title: 'How It Works — Digital Wedding Invitations',
   description:
     'Pick an Indian wedding template, build a free draft with ceremonies, photos, music, and Hindi text, preview interactively, and share on WhatsApp.',
   path: '/how-it-works',

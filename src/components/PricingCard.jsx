@@ -7,7 +7,8 @@ import { Link } from '../lib/router-compat';
 import { getRememberedTemplate, trackEvent } from '@/lib/analytics/track';
 import siteConfig from '../../lib/siteConfig';
 
-export default function PricingCard({ plan, featured = false }) {
+export default function PricingCard({ plan, featured = false, headingTag = 'h3' }) {
+  const Heading = headingTag;
   const [rememberedTpl, setRememberedTpl] = useState(null);
 
   useEffect(() => {
@@ -37,9 +38,9 @@ export default function PricingCard({ plan, featured = false }) {
 
       <div className={`p-8 ${featured ? 'pt-12' : ''} flex-1 flex flex-col`}>
         {/* Plan Name */}
-        <h3 className={`font-heading text-2xl font-bold mb-1.5 ${featured ? 'text-white' : 'text-wine'}`}>
+        <Heading className={`font-heading text-2xl font-bold mb-1.5 ${featured ? 'text-white' : 'text-wine'}`}>
           {plan.name}
-        </h3>
+        </Heading>
         <p className={`font-body text-xs mb-6 ${featured ? 'text-white/70' : 'text-charcoal/60'} leading-relaxed`}>
           {plan.description}
         </p>

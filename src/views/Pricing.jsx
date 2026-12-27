@@ -64,7 +64,7 @@ export default function Pricing() {
           {/* Pricing Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto">
             {packages.map((plan) => (
-              <PricingCard key={plan.id} plan={plan} featured={plan.popular} />
+              <PricingCard key={plan.id} plan={plan} featured={plan.popular} headingTag="h2" />
             ))}
           </div>
 
