@@ -43,7 +43,11 @@ export async function POST(req: NextRequest) {
         .maybeSingle();
 
       if (order) {
-        await fulfillPaidOrder(order.id, rzpPaymentId);
+        const fulfilled = await fulfillPaidOrder(order.id, rzpPaymentId);
+        if (!fulfilled.ok) {
+          // A non-2xx answer makes Razorpay send the event again later.
+          return NextResponse.json({ error: 'Fulfillment failed' }, { status: 500 });
+        }
       }
     } else if (event?.event === 'payment.failed') {
       await admin

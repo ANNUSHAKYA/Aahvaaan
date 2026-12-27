@@ -810,6 +810,45 @@ function StepGuests({ invitationId, initialGuests, config, extraLinks, onAddonBo
   );
 }
 
+// ─── Full-screen draft preview ───────────────────────────────────────────────
+
+function PreviewOverlay({ onClose, children }) {
+  const closeRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    const opener = document.activeElement;
+    const { overflow } = document.body.style;
+    const onKey = (e) => { if (e.key === 'Escape') onCloseRef.current(); };
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
+    closeRef.current?.focus();
+    return () => {
+      document.body.style.overflow = overflow;
+      document.removeEventListener('keydown', onKey);
+      opener?.focus?.();
+    };
+  }, []);
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Invitation preview" className="fixed inset-0 z-50 flex flex-col bg-white">
+      <div className="flex items-center justify-between gap-3 border-b border-stone-200 px-4 py-2.5">
+        <span className="flex items-center gap-2 text-xs font-medium text-stone-500">
+          <Eye className="h-3.5 w-3.5 text-stone-400" /> Draft preview · only you can see this
+        </span>
+        <button
+          ref={closeRef} type="button" onClick={onClose}
+          className="inline-flex items-center gap-1.5 border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-50 transition"
+        >
+          <X className="h-3.5 w-3.5" /> Close
+        </button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+    </div>
+  );
+}
+
 // ─── Main Editor ──────────────────────────────────────────────────────────────
 
 export default function InvitationEditor({ invitation, initialDraft, initialGuests, config }) {
@@ -826,6 +865,8 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
     venue_name: '',
     venue_address: '',
     maps_url: '',
+    // A draft started from the dashboard has no design of its own yet.
+    template_id: invitation.template_id || 'mor-pankh',
     ...initialDraft,
   });
   const [saveStatus, setSaveStatus] = useState('saved'); // 'saved' | 'saving' | 'error'
@@ -914,10 +955,14 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
           description: `${activePlanCfg.name} Wedding Invitation Plan`,
         });
         setIsPaid(true);
-        trackEvent('payment_success', {
-          plan: activePlan,
-          testMode: Boolean(payRes?.testMode),
-        });
+        if (payRes?.alreadyPaid) {
+          if (payRes.planId) setActivePlan(getPlanConfig(payRes.planId).id);
+        } else {
+          trackEvent('payment_success', {
+            plan: activePlan,
+            testMode: Boolean(payRes?.testMode),
+          });
+        }
       } catch (err) {
         setPublishError(
           err?.message === 'AUTH_REQUIRED'
@@ -978,6 +1023,15 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
     template_slug: data.template_id === 'gulbahaar' ? 'gulbahaar' : 'mor-pankh',
   };
 
+  const preview = data.template_id === 'gulbahaar' ? (
+    <GulbahaarInvitation
+      content={{ ...previewContent, weddingDate: data.wedding_date || undefined }}
+      isPreview
+    />
+  ) : (
+    <MorPankhInvitation content={previewContent} isPreview />
+  );
+
   return (
     <div className="min-h-screen bg-[#FAF7F2]">
       {/* Top bar */}
@@ -1014,7 +1068,7 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
               <Users className="h-3.5 w-3.5" /> RSVPs
             </a>
             <button
-              type="button" onClick={() => setShowPreview(v => !v)}
+              type="button" onClick={() => setShowPreview(true)}
               className="hidden md:inline-flex items-center gap-1.5 border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-50 transition"
             >
               <Eye className="h-3.5 w-3.5" /> Preview
@@ -1242,45 +1296,31 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
         </div>
 
         {/* ── Right: Preview (desktop) ── */}
-        {data.template_id === 'gulbahaar' ? (
-          <div className="hidden md:block">
-            <div className="sticky top-20 flex h-[calc(100vh-6rem)] flex-col overflow-hidden rounded-sm border border-stone-200 bg-white">
-              <div className="border-b border-stone-100 px-4 py-2.5 flex items-center gap-2">
-                <Eye className="h-3.5 w-3.5 text-stone-400" />
-                <span className="text-xs font-medium text-stone-500">Live preview</span>
-              </div>
-              <div className="min-h-0 flex-1 overflow-y-auto">
-                <GulbahaarInvitation
-                  content={{ ...previewContent, weddingDate: data.wedding_date || undefined }}
-                  isPreview
-                />
-              </div>
-            </div>
-          </div>
-        ) : (
         <div className="hidden md:block">
-          <div className="sticky top-20 flex h-[calc(100vh-6rem)] flex-col overflow-y-auto rounded-sm border border-stone-200 bg-white">
+          <div className="sticky top-20 flex h-[calc(100vh-6rem)] flex-col overflow-hidden rounded-sm border border-stone-200 bg-white">
             <div className="border-b border-stone-100 px-4 py-2.5 flex items-center gap-2">
               <Eye className="h-3.5 w-3.5 text-stone-400" />
               <span className="text-xs font-medium text-stone-500">Live preview</span>
             </div>
-              <div className="min-h-0 flex-1 overflow-y-auto">
-                <MorPankhInvitation content={previewContent} isPreview />
-              </div>
+            {/* One copy at a time, so that sound and animation never run twice. */}
+            <div className="min-h-0 flex-1 overflow-y-auto">{!showPreview && preview}</div>
           </div>
         </div>
-        )}
       </div>
 
       {/* Mobile preview button */}
       <div className="fixed bottom-0 left-0 right-0 z-30 flex md:hidden border-t border-stone-200 bg-white px-4 py-3">
-        <a
-          href={`/i/${invitation.slug}`} target="_blank" rel="noopener noreferrer"
+        <button
+          type="button" onClick={() => setShowPreview(true)}
           className="flex flex-1 items-center justify-center gap-2 bg-[#0E4D4F] py-2.5 text-sm font-medium text-white"
         >
           <Eye className="h-4 w-4" /> Preview invitation
-        </a>
+        </button>
       </div>
+
+      {showPreview && (
+        <PreviewOverlay onClose={() => setShowPreview(false)}>{preview}</PreviewOverlay>
+      )}
     </div>
   );
 }

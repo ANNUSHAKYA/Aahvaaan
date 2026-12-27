@@ -1,10 +1,11 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import siteConfig, { getEffectivePlanConfig, getPlanConfig, type PlanId } from '@/lib/siteConfig';
 import { resolveTemplateSlug } from '@/lib/templates';
-import { fulfillPaidOrder } from '@/lib/payments/addons';
+import { PLAN_ORDER_TYPES, fulfillPaidOrder, getAdminSupabase } from '@/lib/payments/addons';
 import { enforceRateLimit, rateLimitedResponse } from '@/lib/security/rateLimit';
 
 const CreateOrderSchema = z.object({
@@ -26,6 +27,76 @@ const CHECKOUT_ADDON_MAP: Record<'none' | '50' | '500', { priceInr: number; quan
   '50': { priceInr: 249, quantity: 50 },
   '500': { priceInr: 1499, quantity: 500 },
 };
+
+/**
+ * Find a draft that an earlier, unfinished checkout for this design left behind and
+ * that the host has not touched since, so that a new try does not add another one.
+ */
+async function findUnusedCheckoutDraft(
+  supabase: SupabaseClient,
+  ownerId: string,
+  templateSlug: string
+): Promise<string | null> {
+  const { data: drafts } = await supabase
+    .from('invitations')
+    .select('id, couple_names')
+    .eq('owner_id', ownerId)
+    .eq('template_id', templateSlug)
+    .eq('status', 'draft')
+    .order('created_at', { ascending: false })
+    .limit(20);
+
+  const ids = (drafts || [])
+    .filter((d) => {
+      const names = (d.couple_names || {}) as { bride?: string; groom?: string };
+      return !names.bride && !names.groom;
+    })
+    .map((d) => d.id as string);
+  if (ids.length === 0) return null;
+
+  const [draftRes, orderRes, guestRes] = await Promise.all([
+    supabase.from('invitation_drafts').select('invitation_id, data').in('invitation_id', ids),
+    supabase.from('orders').select('invitation_id, status').in('invitation_id', ids),
+    supabase.from('guests').select('invitation_id').in('invitation_id', ids),
+  ]);
+  // When anything about the drafts is unknown, start a new one instead of risking real work.
+  if (draftRes.error || orderRes.error || guestRes.error) return null;
+
+  const edited = new Set(
+    (draftRes.data || [])
+      .filter((d) => Object.keys((d.data as object) || {}).some((key) => key !== 'template_id'))
+      .map((d) => d.invitation_id)
+  );
+  const withGuests = new Set((guestRes.data || []).map((g) => g.invitation_id));
+
+  return (
+    ids.find((id) => {
+      const orders = (orderRes.data || []).filter((o) => o.invitation_id === id);
+      return (
+        orders.length > 0 &&
+        orders.every((o) => o.status === 'created' || o.status === 'failed') &&
+        !edited.has(id) &&
+        !withGuests.has(id)
+      );
+    }) || null
+  );
+}
+
+async function findPaidPlan(
+  supabase: SupabaseClient,
+  invitationId: string
+): Promise<{ plan: string | null } | null> {
+  const { data } = await supabase
+    .from('orders')
+    .select('plan')
+    .eq('invitation_id', invitationId)
+    .eq('status', 'paid')
+    .in('order_type', PLAN_ORDER_TYPES)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return data;
+}
 
 export async function POST(req: NextRequest) {
   const supabase = createClient();
@@ -113,6 +184,17 @@ export async function POST(req: NextRequest) {
       if (!effectiveTemplateSlug && inv.template_id) {
         effectiveTemplateSlug = resolveTemplateSlug(inv.template_id);
       }
+
+      // A payment can be confirmed by the webhook after the checkout window was closed.
+      const paidPlan = await findPaidPlan(supabase as unknown as SupabaseClient, targetInvitationId);
+      if (paidPlan) {
+        return NextResponse.json({
+          ok: true,
+          alreadyPaid: true,
+          invitationId: targetInvitationId,
+          planId: paidPlan.plan,
+        });
+      }
     }
 
     const safeTemplate = effectiveTemplateSlug || 'mor-pankh';
@@ -128,6 +210,14 @@ export async function POST(req: NextRequest) {
     amountInr = Math.max(1, planCfg.priceInr + addonInfo.priceInr - discount);
 
     if (!existingInv) {
+      targetInvitationId = await findUnusedCheckoutDraft(
+        supabase as unknown as SupabaseClient,
+        user.id,
+        safeTemplate
+      );
+    }
+
+    if (!targetInvitationId) {
       const generatedSlug = `${safeTemplate.split('-')[0]}-${crypto.randomBytes(4).toString('hex')}`;
       const { data: createdInv, error: createErr } = await supabase
         .from('invitations')
@@ -249,8 +339,11 @@ export async function POST(req: NextRequest) {
   } | null = null;
   let orderErr: { message?: string; code?: string } | null = null;
 
+  // Orders are written with the server key, so that a customer never needs write access to them.
+  const orderWriter = getAdminSupabase() || supabase;
+
   for (let attempt = 0; attempt < 12; attempt++) {
-    const res = await supabase
+    const res = await orderWriter
       .from('orders')
       .insert(insertPayload)
       .select('id, invitation_id, razorpay_order_id, amount_inr, order_type, addon_quantity, plan')
