@@ -2,7 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { Laila, Rozha_One } from 'next/font/google';
+import '@fontsource/rozha-one/400.css';
+import '@fontsource/laila/400.css';
+import '@fontsource/laila/500.css';
+import '@fontsource/laila/600.css';
 import { useInviteLanguage } from '@/src/components/invitation/shared/InviteLanguageContext';
 import JharokhaFrame from '@/src/components/invitation/shared/JharokhaFrame';
 import LanternTimeline from '@/src/components/invitation/shared/LanternTimeline';
@@ -15,19 +18,7 @@ import PreviewFrame from './PreviewFrame';
 import type { Goto } from './PreviewFrame';
 import './gulbahaar.css';
 
-const display = Rozha_One({
-  subsets: ['latin', 'devanagari'],
-  weight: '400',
-  variable: '--gb-display',
-  display: 'swap',
-});
-const body = Laila({
-  subsets: ['latin', 'devanagari'],
-  weight: ['400', '500', '600'],
-  variable: '--gb-body',
-  display: 'swap',
-});
-const FONTS = `${display.variable} ${body.variable}`;
+const FONTS = '';
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 type Engine = ReturnType<typeof mountGulbahaar>;

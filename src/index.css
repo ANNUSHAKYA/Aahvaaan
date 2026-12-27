@@ -2,6 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --font-cormorant: 'Cormorant Garamond';
+  --font-dm-sans: 'DM Sans';
+  --font-petit: 'Petit Formal Script';
+  --font-hindi: 'Noto Serif Devanagari';
+  --mp-display: 'Rozha One';
+  --mp-body: 'Laila';
+  --gb-display: 'Rozha One';
+  --gb-body: 'Laila';
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;

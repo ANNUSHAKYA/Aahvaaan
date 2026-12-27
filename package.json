@@ -14,6 +14,12 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource/cormorant-garamond": "^6.0.1",
+    "@fontsource/dm-sans": "^6.0.0",
+    "@fontsource/laila": "^6.0.0",
+    "@fontsource/noto-serif-devanagari": "^6.0.0",
+    "@fontsource/petit-formal-script": "^6.0.0",
+    "@fontsource/rozha-one": "^6.0.0",
     "@sentry/nextjs": "^11.29.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",

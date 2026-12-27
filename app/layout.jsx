@@ -1,40 +1,19 @@
 import '../src/index.css';
+import '@fontsource/cormorant-garamond/400.css';
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/cormorant-garamond/700.css';
+import '@fontsource/cormorant-garamond/400-italic.css';
+import '@fontsource/dm-sans/400.css';
+import '@fontsource/dm-sans/500.css';
+import '@fontsource/dm-sans/600.css';
+import '@fontsource/petit-formal-script/400.css';
+import '@fontsource/noto-serif-devanagari/400.css';
+import '@fontsource/noto-serif-devanagari/500.css';
+import '@fontsource/noto-serif-devanagari/600.css';
+import '@fontsource/noto-serif-devanagari/700.css';
 import Providers from './providers';
-import {
-  Cormorant_Garamond,
-  DM_Sans,
-  Petit_Formal_Script,
-  Noto_Serif_Devanagari,
-} from 'next/font/google';
 import siteConfig, { getHomeSeoMeta } from '../lib/siteConfig';
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-cormorant',
-  display: 'swap',
-});
-
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-dm-sans',
-  display: 'swap',
-});
-
-const petit = Petit_Formal_Script({
-  subsets: ['latin'],
-  weight: ['400'],
-  variable: '--font-petit',
-  display: 'swap',
-});
-
-const notoDevanagari = Noto_Serif_Devanagari({
-  subsets: ['devanagari', 'latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-hindi',
-  display: 'swap',
-});
 
 const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.aahvaaan.com';
 const defaultHomeMeta = getHomeSeoMeta();
@@ -125,7 +104,7 @@ export default function RootLayout({ children }) {
   };
 
   return (
-    <html lang="en" className={`${cormorant.variable} ${dmSans.variable} ${petit.variable} ${notoDevanagari.variable}`}>
+    <html lang="en">
       <head>
         <script
           type="application/ld+json"
