@@ -64,7 +64,8 @@ export async function POST(
 
   const extFromName = file.name?.split('.').pop()?.toLowerCase() || '';
   const validExt = ['mp3', 'm4a', 'wav', 'ogg', 'aac'].includes(extFromName);
-  if (!ALLOWED_AUDIO_TYPES.includes(file.type) && !validExt) {
+  const hasAllowedMime = !file.type || file.type === 'application/octet-stream' || ALLOWED_AUDIO_TYPES.includes(file.type);
+  if ((!ALLOWED_AUDIO_TYPES.includes(file.type) && !validExt) || !hasAllowedMime) {
     return NextResponse.json(
       { error: 'Supported formats: MP3, M4A, WAV, OGG, or AAC.' },
       { status: 400 }
@@ -79,6 +80,14 @@ export async function POST(
   }
 
   const ext = validExt ? extFromName : 'mp3';
+  const AUDIO_MIME_BY_EXT: Record<string, string> = {
+    mp3: 'audio/mpeg',
+    m4a: 'audio/mp4',
+    wav: 'audio/wav',
+    ogg: 'audio/ogg',
+    aac: 'audio/aac',
+  };
+  const safeAudioMime = AUDIO_MIME_BY_EXT[ext] || 'audio/mpeg';
   const safeBase = (file.name || 'custom-music')
     .replace(/\.[^.]+$/, '')
     .toLowerCase()
@@ -91,7 +100,7 @@ export async function POST(
   const { error: uploadErr } = await supabase.storage
     .from('invitation-music')
     .upload(storagePath, buffer, {
-      contentType: file.type || 'audio/mpeg',
+      contentType: safeAudioMime,
       upsert: false,
     });
 

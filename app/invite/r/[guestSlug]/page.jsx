@@ -28,7 +28,7 @@ export async function generateMetadata({ params }) {
       if (res.ok) {
         const data = await res.json();
         const guestName = data?.guest?.name || 'Respected Guest';
-        if (data?.content) {
+        if (data?.status === 'published' && data?.content) {
           const bride = data.content.brideName || data.content.bride || 'Bride';
           const groom = data.content.groomName || data.content.groom || 'Groom';
           title = `${guestName} – You are cordially invited to ${bride} & ${groom}'s Wedding`;

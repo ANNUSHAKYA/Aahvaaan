@@ -43,15 +43,19 @@ serve(async (req: Request) => {
     // ─── Scenario A: Razorpay Webhook Event ───
     if (body.event && body.payload) {
       const webhookSig = req.headers.get('x-razorpay-signature');
-      if (razorpayWebhookSecret && webhookSig) {
-        const rawBody = JSON.stringify(body);
-        const isValid = await verifyHmacSha256(razorpayWebhookSecret, rawBody, webhookSig);
-        if (!isValid) {
-          return new Response(JSON.stringify({ error: 'Invalid webhook signature' }), {
-            status: 400,
-            headers: corsHeaders,
-          });
-        }
+      if (!razorpayWebhookSecret || !webhookSig) {
+        return new Response(JSON.stringify({ error: 'Missing webhook signature or secret' }), {
+          status: 400,
+          headers: corsHeaders,
+        });
+      }
+      const rawBody = JSON.stringify(body);
+      const isValid = await verifyHmacSha256(razorpayWebhookSecret, rawBody, webhookSig);
+      if (!isValid) {
+        return new Response(JSON.stringify({ error: 'Invalid webhook signature' }), {
+          status: 400,
+          headers: corsHeaders,
+        });
       }
 
       if (body.event === 'order.paid' || body.event === 'payment.captured') {
@@ -96,16 +100,20 @@ serve(async (req: Request) => {
       );
     }
 
-    // Verify signature if secret is present
-    if (razorpayKeySecret && razorpay_signature) {
-      const message = `${razorpay_order_id}|${razorpay_payment_id}`;
-      const isValid = await verifyHmacSha256(razorpayKeySecret, message, razorpay_signature);
-      if (!isValid) {
-        return new Response(
-          JSON.stringify({ error: 'Payment signature verification failed. Untrusted request.' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
+    // Require and verify signature unconditionally
+    if (!razorpayKeySecret || !razorpay_signature) {
+      return new Response(
+        JSON.stringify({ error: 'Payment signature verification failed. Missing signature or secret.' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    const message = `${razorpay_order_id}|${razorpay_payment_id}`;
+    const isValid = await verifyHmacSha256(razorpayKeySecret, message, razorpay_signature);
+    if (!isValid) {
+      return new Response(
+        JSON.stringify({ error: 'Payment signature verification failed. Untrusted request.' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     // 1. Fulfill order idempotently

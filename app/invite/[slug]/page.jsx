@@ -27,7 +27,7 @@ export async function generateMetadata({ params }) {
 
       if (res.ok) {
         const data = await res.json();
-        if (data?.content) {
+        if (data?.status === 'published' && data?.content) {
           const bride = data.content.brideName || data.content.bride || 'Bride';
           const groom = data.content.groomName || data.content.groom || 'Groom';
           title = `${bride} & ${groom}'s Royal Wedding Invitation`;

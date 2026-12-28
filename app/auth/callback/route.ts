@@ -33,7 +33,10 @@ function resolveDestination(request: NextRequest, requestUrl: URL): string {
       candidate = cookieNext;
     }
   }
-  return candidate.startsWith('/') && !candidate.startsWith('//') ? candidate : '/dashboard';
+  if (!candidate.startsWith('/') || candidate.startsWith('//') || candidate.includes('\\') || /%5c/i.test(candidate)) {
+    return '/dashboard';
+  }
+  return candidate;
 }
 
 export async function GET(request: NextRequest) {
