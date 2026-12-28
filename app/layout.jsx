@@ -12,6 +12,7 @@ import '@fontsource/noto-serif-devanagari/400.css';
 import '@fontsource/noto-serif-devanagari/500.css';
 import '@fontsource/noto-serif-devanagari/600.css';
 import '@fontsource/noto-serif-devanagari/700.css';
+import { Analytics } from '@vercel/analytics/next';
 import Providers from './providers';
 import siteConfig, { getHomeSeoMeta } from '../lib/siteConfig';
 
@@ -121,6 +122,7 @@ export default function RootLayout({ children }) {
           Skip to content
         </a>
         <Providers>{children}</Providers>
+        <Analytics />
       </body>
     </html>
   );
