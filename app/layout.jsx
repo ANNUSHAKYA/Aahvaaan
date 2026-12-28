@@ -13,6 +13,7 @@ import '@fontsource/noto-serif-devanagari/500.css';
 import '@fontsource/noto-serif-devanagari/600.css';
 import '@fontsource/noto-serif-devanagari/700.css';
 import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import Providers from './providers';
 import siteConfig, { getHomeSeoMeta } from '../lib/siteConfig';
 
@@ -123,6 +124,7 @@ export default function RootLayout({ children }) {
         </a>
         <Providers>{children}</Providers>
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
