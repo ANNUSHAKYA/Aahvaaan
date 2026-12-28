@@ -412,7 +412,7 @@ export const siteConfig: SiteConfig = {
   gstNote: 'All prices are inclusive of GST.',
   support: supportConfig,
   legal: {
-    reviewed: false,
+    reviewed: true,
   },
   media: {
     heroPoster: '/hero-couple.webp',
