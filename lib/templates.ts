@@ -69,11 +69,12 @@ export const TEMPLATE_ALIASES: Record<string, string> = {
   'shahi-patra': 'rajwada-sandhya',
 };
 
-export function resolveTemplateSlug(slug?: string | null): 'mor-pankh' | 'rajwada-sandhya' | 'gulbahaar' {
+export function resolveTemplateSlug(slug?: string | null): 'mor-pankh' | 'rajwada-sandhya' | 'gulbahaar' | 'lifafa' {
   if (!slug) return 'mor-pankh';
   const normalized = TEMPLATE_ALIASES[slug] || slug;
   if (normalized === 'rajwada-sandhya') return 'rajwada-sandhya';
   if (normalized === 'gulbahaar') return 'gulbahaar';
+  if (normalized === 'lifafa') return 'lifafa';
   return 'mor-pankh';
 }
 
@@ -281,6 +282,54 @@ export const TEMPLATES: Record<string, TemplateTheme> = {
         vivaah: '/templates/gulbahaar/vivaah.webp',
         sangeet: '/templates/gulbahaar/sangeet.webp',
         reception: '/templates/gulbahaar/reception.webp',
+      },
+    },
+  },
+  lifafa: {
+    id: 'lifafa',
+    name: 'Lifafa',
+    badge: 'Wax-Sealed Envelope',
+    colors: {
+      primary: '#7A1024',
+      accent: '#D9B25F',
+      parchment: '#F6EAD6',
+      textDark: '#4B0B1C',
+    },
+    colorVariants: [
+      {
+        id: 'wine-gold',
+        name: 'Wine & Antique Gold',
+        primary: '#7A1024',
+        accent: '#D9B25F',
+        parchment: '#F6EAD6',
+        textDark: '#4B0B1C',
+      },
+    ],
+    fonts: {
+      display: "'Lifafa Marcellus', serif",
+      body: "'Cormorant Garamond', serif",
+      hindi: "'Lifafa Tiro', serif",
+    },
+    // The page brings its own petals and movement, so the shared ones stay off.
+    motion: {
+      smoothScroll: false,
+      depthTilt: false,
+      ambientParticles: false,
+      particleTint: '#D9B25F',
+    },
+    assets: {
+      doorLeft: '/templates/lifafa/emboss.webp',
+      doorRight: '/templates/lifafa/emboss.webp',
+      heroMandap: '/templates/lifafa/mandap.webp',
+      courtyardFountain: '/templates/lifafa/lake.webp',
+      rsvpBackdrop: '/templates/lifafa/letter.webp',
+      ceremonies: {
+        haldi: '/templates/lifafa/c-haldi.webp',
+        mehendi: '/templates/lifafa/c-mehendi.webp',
+        baraat: '/templates/lifafa/c-phere.webp',
+        vivaah: '/templates/lifafa/c-phere.webp',
+        sangeet: '/templates/lifafa/c-sangeet.webp',
+        reception: '/templates/lifafa/c-reception.webp',
       },
     },
   },

@@ -234,7 +234,9 @@ function normalizeRpcPayload(raw: Record<string, any>): Omit<PublicInvitation, '
           ? 'rajwada-sandhya'
           : raw.template?.name?.toLowerCase().includes('gulbahaar')
             ? 'gulbahaar'
-            : 'mor-pankh')
+            : raw.template?.name?.toLowerCase().includes('lifafa')
+              ? 'lifafa'
+              : 'mor-pankh')
     ),
     mor_pankh_details: (couple.mor_pankh_details && typeof couple.mor_pankh_details === 'object') ? couple.mor_pankh_details : null,
   };

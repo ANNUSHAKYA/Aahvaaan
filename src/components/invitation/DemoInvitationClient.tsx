@@ -6,6 +6,7 @@ import { Sparkles, ArrowRight } from 'lucide-react';
 import MorPankhInvitation from '@/src/components/invitation/templates/MorPankhInvitation';
 import ShahiRajwadaTemplate from '@/src/components/templates/shahi-rajwada/ShahiRajwadaTemplate';
 import GulbahaarInvitation from '@/src/components/invitation/templates/gulbahaar/GulbahaarInvitation';
+import LifafaInvitation from '@/src/components/invitation/templates/lifafa/LifafaInvitation';
 import InvitationMotionShell from '@/src/components/invitation/shared/InvitationMotionShell';
 import GuestRsvpForm from '@/src/components/invitation/GuestRsvpForm';
 import type { PublicInvitation } from '@/lib/invitations/public';
@@ -23,6 +24,7 @@ export default function DemoInvitationClient({
   const theme = getTemplateTheme(invitation.template_slug);
   const isRajwada = theme.id === 'rajwada-sandhya';
   const isGulbahaar = theme.id === 'gulbahaar';
+  const isLifafa = theme.id === 'lifafa';
 
   useEffect(() => {
     rememberSelectedTemplate(theme.id);
@@ -91,6 +93,8 @@ export default function DemoInvitationClient({
 
       {isGulbahaar ? (
         <GulbahaarInvitation content={content} isDemo />
+      ) : isLifafa ? (
+        <LifafaInvitation content={content} isDemo />
       ) : isRajwada ? (
         <ShahiRajwadaTemplate
           theme={theme}
