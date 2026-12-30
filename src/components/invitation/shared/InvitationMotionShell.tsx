@@ -203,7 +203,7 @@ function InvitationMotionShellInner({
     window.dispatchEvent(new CustomEvent('aahvaaan:skip-intro'));
     setIntroSkipped(true);
     setTimeout(() => {
-      scrollToAny(['mp-invite', 'gb-date', 'rajwada-ceremonies', 'section-events', 'rajwada-date', 'rajwada-rsvp']);
+      scrollToAny(['mp-invite', 'gb-date', 'section-events']);
     }, 100);
   }, [scrollToAny]);
 
@@ -505,7 +505,7 @@ function InvitationMotionShellInner({
               <div className="mt-3 pt-2.5 border-t border-white/10 flex flex-wrap gap-1.5">
                 <button
                   type="button"
-                  onClick={() => scrollToAny(['section-events', 'section-haldi-sangeet', 'mp-cers', 'gb-cers', 'rajwada-ceremonies'])}
+                  onClick={() => scrollToAny(['section-events', 'section-haldi-sangeet', 'mp-cers', 'gb-cers'])}
                   className="rounded-full px-2.5 py-1 text-[11px] font-semibold text-[#181414]"
                   style={{ backgroundColor: theme.colors.accent }}
                 >
@@ -513,7 +513,7 @@ function InvitationMotionShellInner({
                 </button>
                 <button
                   type="button"
-                  onClick={() => scrollToAny(['section-rsvp', 'mp-rsvp', 'gb-rsvp', 'rajwada-rsvp'])}
+                  onClick={() => scrollToAny(['section-rsvp', 'mp-rsvp', 'gb-rsvp'])}
                   className="rounded-full border px-2.5 py-1 text-[11px] font-semibold text-[#FAF5E8]"
                   style={{ borderColor: `${theme.colors.accent}88` }}
                 >
@@ -596,21 +596,21 @@ function InvitationMotionShellInner({
           >
             <button
               type="button"
-              onClick={() => scrollToAny(['section-events', 'section-haldi-sangeet', 'mp-cers', 'gb-cers', 'rajwada-ceremonies'])}
+              onClick={() => scrollToAny(['section-events', 'section-haldi-sangeet', 'mp-cers', 'gb-cers'])}
               className="min-h-9 rounded-full px-3 py-1 text-xs font-semibold tracking-wide hover:bg-white/15 transition"
             >
               {lang === 'hi' ? 'समारोह' : 'Events'}
             </button>
             <button
               type="button"
-              onClick={() => scrollToAny(['section-venue', 'mp-venue', 'gb-venue', 'rajwada-venue'])}
+              onClick={() => scrollToAny(['section-venue', 'mp-venue', 'gb-venue'])}
               className="min-h-9 rounded-full px-3 py-1 text-xs font-semibold tracking-wide hover:bg-white/15 transition"
             >
               {lang === 'hi' ? 'स्थान' : 'Venue'}
             </button>
             <button
               type="button"
-              onClick={() => scrollToAny(['section-rsvp', 'mp-rsvp', 'gb-rsvp', 'rajwada-rsvp'])}
+              onClick={() => scrollToAny(['section-rsvp', 'mp-rsvp', 'gb-rsvp'])}
               className="min-h-9 rounded-full px-3 py-1 text-xs font-bold tracking-wide transition"
               style={{
                 backgroundColor: theme.colors.accent,

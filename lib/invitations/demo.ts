@@ -8,8 +8,8 @@ import { SAMPLE_PHOTOS } from '@/src/components/invitation/templates/mor-pankh-p
 export const DEMO_GALLERY_IMAGES = [
   '/hero-couple.webp',
   '/invitation-frame.webp',
-  '/templates/shahi-rajwada/hero-mandap.webp',
-  '/templates/shahi-rajwada/courtyard.webp',
+  '/templates/mor-pankh/palace/cover-landscape.webp',
+  '/templates/mor-pankh/palace/cer-vivaah.webp',
   '/templates/gulbahaar/samples/ph1.webp',
   '/templates/gulbahaar/samples/ph2.webp',
 ];

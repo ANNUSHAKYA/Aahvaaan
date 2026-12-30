@@ -129,17 +129,17 @@ export default function About() {
                   <strong className="text-wine">Aahvaaan</strong> (meaning &ldquo;invitation&rdquo;) was built to help Indian couples and families share the warmth of a traditional wedding invite in a format designed for mobile browsers and WhatsApp.
                 </p>
                 <p>
-                  Our collection spans heritage palace themes like{' '}
-                  <Link href="/templates/mor-pankh" className="text-wine font-semibold underline underline-offset-2">
-                    Mor Pankh
-                  </Link>{' '}
-                  and{' '}
-                  <Link href="/templates/rajwada-sandhya" className="text-wine font-semibold underline underline-offset-2">
-                    Rajwada Sandhya
-                  </Link>{' '}
-                  to botanical garden palace styles like{' '}
+                  Our collection features botanical rose-garden elegance in{' '}
                   <Link href="/templates/gulbahaar" className="text-wine font-semibold underline underline-offset-2">
                     Gulbahaar
+                  </Link>
+                  , wax-sealed royal stationery storytelling in{' '}
+                  <Link href="/templates/lifafa" className="text-wine font-semibold underline underline-offset-2">
+                    Lifafa
+                  </Link>
+                  , and heritage peacock palace motifs in{' '}
+                  <Link href="/templates/mor-pankh" className="text-wine font-semibold underline underline-offset-2">
+                    Mor Pankh
                   </Link>
                   . Each theme supports custom couple details, family introductions, photo galleries, music tracks, bilingual English and Hindi display, Google Maps navigation, and per-event guest RSVPs.
                 </p>

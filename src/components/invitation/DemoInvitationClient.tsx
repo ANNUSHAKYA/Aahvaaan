@@ -4,7 +4,6 @@ import React, { useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import MorPankhInvitation from '@/src/components/invitation/templates/MorPankhInvitation';
-import ShahiRajwadaTemplate from '@/src/components/templates/shahi-rajwada/ShahiRajwadaTemplate';
 import GulbahaarInvitation from '@/src/components/invitation/templates/gulbahaar/GulbahaarInvitation';
 import LifafaInvitation from '@/src/components/invitation/templates/lifafa/LifafaInvitation';
 import InvitationMotionShell from '@/src/components/invitation/shared/InvitationMotionShell';
@@ -22,7 +21,6 @@ export default function DemoInvitationClient({
   bannerLabel?: string;
 }) {
   const theme = getTemplateTheme(invitation.template_slug);
-  const isRajwada = theme.id === 'rajwada-sandhya';
   const isGulbahaar = theme.id === 'gulbahaar';
   const isLifafa = theme.id === 'lifafa';
 
@@ -83,10 +81,10 @@ export default function DemoInvitationClient({
           <span>{bannerLabel}</span>
           <span className="text-white/40 hidden sm:inline">·</span>
           <Link
-            href={isRajwada ? '/demo/mor-pankh' : '/demo/rajwada-sandhya'}
+            href={isGulbahaar ? '/demo/lifafa' : isLifafa ? '/demo/mor-pankh' : '/demo/gulbahaar'}
             className="hidden sm:inline underline underline-offset-2 hover:text-[#F4E7C8]"
           >
-            Try {isRajwada ? 'Mor Pankh' : 'Rajwada Sandhya'}
+            Try {isGulbahaar ? 'Lifafa' : isLifafa ? 'Mor Pankh' : 'Gulbahaar'}
           </Link>
         </div>
       </div>
@@ -95,14 +93,6 @@ export default function DemoInvitationClient({
         <GulbahaarInvitation content={content} isDemo />
       ) : isLifafa ? (
         <LifafaInvitation content={content} isDemo />
-      ) : isRajwada ? (
-        <ShahiRajwadaTemplate
-          theme={theme}
-          content={content}
-          guestName={greetingDisplay}
-          rsvpComponent={<GuestRsvpForm invitation={invitation} demoMode />}
-          isPreview={false}
-        />
       ) : (
         <MorPankhInvitation
           template={theme}

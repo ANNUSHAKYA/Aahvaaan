@@ -17,7 +17,7 @@ export default function HowItWorks() {
       number: '01',
       title: 'Explore Designs & Live Demos',
       description:
-        'Browse our curated Indian wedding invitation themes—Mor Pankh, Rajwada Sandhya, and Gulbahaar—and test interactive live demos before choosing your design.',
+        'Browse our curated Indian wedding invitation themes—Gulbahaar, Lifafa, and Mor Pankh—and test interactive live demos before choosing your design.',
       tip: 'You can switch colour palettes right inside each template detail page.',
       color: 'bg-rose/10',
     },

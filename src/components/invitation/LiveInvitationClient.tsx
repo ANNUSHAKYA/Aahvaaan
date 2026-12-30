@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo } from 'react';
 import MorPankhInvitation from '@/src/components/invitation/templates/MorPankhInvitation';
-import ShahiRajwadaTemplate from '@/src/components/templates/shahi-rajwada/ShahiRajwadaTemplate';
 import GulbahaarInvitation from '@/src/components/invitation/templates/gulbahaar/GulbahaarInvitation';
 import LifafaInvitation from '@/src/components/invitation/templates/lifafa/LifafaInvitation';
 import InvitationMotionShell from '@/src/components/invitation/shared/InvitationMotionShell';
@@ -114,20 +113,6 @@ export default function LiveInvitationClient({
     return (
       <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={true} summary={summary}>
         <LifafaInvitation content={contentAsGiven} invitation={invitation} />
-      </InvitationMotionShell>
-    );
-  }
-
-  if (canonicalSlug === 'rajwada-sandhya') {
-    return (
-      <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={true} summary={summary}>
-        <ShahiRajwadaTemplate
-          theme={theme}
-          content={content}
-          guestName={invitation.guest?.display_name}
-          rsvpComponent={<GuestRsvpForm invitation={invitation} />}
-          isPreview={Boolean(invitation.is_sample)}
-        />
       </InvitationMotionShell>
     );
   }

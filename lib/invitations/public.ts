@@ -230,13 +230,11 @@ function normalizeRpcPayload(raw: Record<string, any>): Omit<PublicInvitation, '
     template_slug: resolveTemplateSlug(
       raw.template?.slug ||
         raw.template_id ||
-        (raw.template?.name?.toLowerCase().includes('rajwada')
-          ? 'rajwada-sandhya'
-          : raw.template?.name?.toLowerCase().includes('gulbahaar')
-            ? 'gulbahaar'
-            : raw.template?.name?.toLowerCase().includes('lifafa')
-              ? 'lifafa'
-              : 'mor-pankh')
+        (raw.template?.name?.toLowerCase().includes('gulbahaar')
+          ? 'gulbahaar'
+          : raw.template?.name?.toLowerCase().includes('lifafa')
+            ? 'lifafa'
+            : 'mor-pankh')
     ),
     mor_pankh_details: (couple.mor_pankh_details && typeof couple.mor_pankh_details === 'object') ? couple.mor_pankh_details : null,
   };

@@ -62,27 +62,117 @@ export const DEFAULT_TEMPLATE_MOTION: TemplateMotionProfile = {
   particleTint: '#D4AF37',
 };
 
-export const TEMPLATE_ALIASES: Record<string, string> = {
-  'shahi-rajwada': 'rajwada-sandhya',
-  'royal-maroon-and-gold': 'rajwada-sandhya',
-  'maharaja-royal': 'rajwada-sandhya',
-  'shahi-patra': 'rajwada-sandhya',
-};
+export const TEMPLATE_ALIASES: Record<string, string> = {};
 
-export function resolveTemplateSlug(slug?: string | null): 'mor-pankh' | 'rajwada-sandhya' | 'gulbahaar' | 'lifafa' {
+export function resolveTemplateSlug(slug?: string | null): 'gulbahaar' | 'lifafa' | 'mor-pankh' {
   if (!slug) return 'mor-pankh';
   const normalized = TEMPLATE_ALIASES[slug] || slug;
-  if (normalized === 'rajwada-sandhya') return 'rajwada-sandhya';
   if (normalized === 'gulbahaar') return 'gulbahaar';
   if (normalized === 'lifafa') return 'lifafa';
   return 'mor-pankh';
 }
 
 export const TEMPLATES: Record<string, TemplateTheme> = {
+  gulbahaar: {
+    id: 'gulbahaar',
+    name: 'Gulbahaar',
+    badge: '№ 01 · Palace Rose Garden',
+    colors: {
+      primary: '#D11A66',
+      accent: '#F3CF83',
+      parchment: '#FFF8F0',
+      textDark: '#6B0F3C',
+    },
+    colorVariants: [
+      {
+        id: 'rose-gold',
+        name: 'Rose & Sunset Gold',
+        primary: '#D11A66',
+        accent: '#F3CF83',
+        parchment: '#FFF8F0',
+        textDark: '#6B0F3C',
+      },
+    ],
+    fonts: {
+      display: "'Rozha One', serif",
+      body: "'Laila', serif",
+      hindi: "'Laila', serif",
+    },
+    // The page brings its own petals and movement, so the shared ones stay off.
+    motion: {
+      smoothScroll: false,
+      depthTilt: false,
+      ambientParticles: false,
+      particleTint: '#F3CF83',
+    },
+    assets: {
+      doorLeft: '/templates/gulbahaar/dp-l.webp',
+      doorRight: '/templates/gulbahaar/dp-r.webp',
+      heroMandap: '/templates/gulbahaar/pal-l.webp',
+      courtyardFountain: '/templates/gulbahaar/fount.webp',
+      rsvpBackdrop: '/templates/gulbahaar/ter-l.webp',
+      ceremonies: {
+        haldi: '/templates/gulbahaar/haldi.webp',
+        mehendi: '/templates/gulbahaar/mehendi.webp',
+        baraat: '/templates/gulbahaar/vivaah.webp',
+        vivaah: '/templates/gulbahaar/vivaah.webp',
+        sangeet: '/templates/gulbahaar/sangeet.webp',
+        reception: '/templates/gulbahaar/reception.webp',
+      },
+    },
+  },
+  lifafa: {
+    id: 'lifafa',
+    name: 'Lifafa',
+    badge: '№ 02 · Wax-Sealed Envelope',
+    colors: {
+      primary: '#7A1024',
+      accent: '#D9B25F',
+      parchment: '#F6EAD6',
+      textDark: '#4B0B1C',
+    },
+    colorVariants: [
+      {
+        id: 'wine-gold',
+        name: 'Wine & Antique Gold',
+        primary: '#7A1024',
+        accent: '#D9B25F',
+        parchment: '#F6EAD6',
+        textDark: '#4B0B1C',
+      },
+    ],
+    fonts: {
+      display: "'Lifafa Marcellus', serif",
+      body: "'Cormorant Garamond', serif",
+      hindi: "'Lifafa Tiro', serif",
+    },
+    // The page brings its own petals and movement, so the shared ones stay off.
+    motion: {
+      smoothScroll: false,
+      depthTilt: false,
+      ambientParticles: false,
+      particleTint: '#D9B25F',
+    },
+    assets: {
+      doorLeft: '/templates/lifafa/emboss.webp',
+      doorRight: '/templates/lifafa/emboss.webp',
+      heroMandap: '/templates/lifafa/mandap.webp',
+      courtyardFountain: '/templates/lifafa/lake.webp',
+      rsvpBackdrop: '/templates/lifafa/letter.webp',
+      ceremonies: {
+        haldi: '/templates/lifafa/c-haldi.webp',
+        mehendi: '/templates/lifafa/c-mehendi.webp',
+        baraat: '/templates/lifafa/c-phere.webp',
+        vivaah: '/templates/lifafa/c-phere.webp',
+        sangeet: '/templates/lifafa/c-sangeet.webp',
+        reception: '/templates/lifafa/c-reception.webp',
+      },
+    },
+  },
   'mor-pankh': {
     id: 'mor-pankh',
     name: 'Mor Pankh',
-    badge: '№ 01 · Signature',
+    badge: '№ 03 · Signature',
     colors: {
       primary: '#0E4D4F',
       accent: '#C8A253',
@@ -156,180 +246,6 @@ export const TEMPLATES: Record<string, TemplateTheme> = {
         vivaah: '/templates/mor-pankh/palace/thumb-07.webp',
         sangeet: '/templates/mor-pankh/palace/thumb-06.webp',
         reception: '/templates/mor-pankh/palace/thumb-07.webp',
-      },
-    },
-  },
-  'rajwada-sandhya': {
-    id: 'rajwada-sandhya',
-    name: 'Rajwada Sandhya',
-    badge: 'Royal Palace',
-    colors: {
-      primary: '#5A0E24',
-      accent: '#D4AF37',
-      parchment: '#F7EEDB',
-      textDark: '#3B1810',
-    },
-    colorVariants: [
-      {
-        id: 'maroon-gold',
-        name: 'Maroon & Rajwada Gold',
-        primary: '#5A0E24',
-        accent: '#D4AF37',
-        parchment: '#F7EEDB',
-        textDark: '#3B1810',
-      },
-      {
-        id: 'sindoor-ivory',
-        name: 'Sindoor & Palace Ivory',
-        primary: '#7A1E14',
-        accent: '#D4AF37',
-        parchment: '#FAF3E4',
-        textDark: '#3B110A',
-      },
-      {
-        id: 'velvet-plum',
-        name: 'Velvet Plum & Gold',
-        primary: '#4A1840',
-        accent: '#C8A253',
-        parchment: '#F9F3EE',
-        textDark: '#270A21',
-      },
-      {
-        id: 'jodhpur-indigo',
-        name: 'Jodhpur Blue & Brass',
-        primary: '#19345E',
-        accent: '#D4AF37',
-        parchment: '#F5EFE3',
-        textDark: '#0D1C36',
-      },
-    ],
-    fonts: {
-      display: "'Cinzel Decorative', serif",
-      body: "'Cormorant Garamond', serif",
-      hindi: 'var(--font-hindi), "Noto Serif Devanagari", serif',
-    },
-    motion: {
-      smoothScroll: true,
-      depthTilt: true,
-      ambientParticles: true,
-      particleTint: '#D4AF37',
-    },
-    chapters: [
-      { id: 'rajwada-hero', label: 'Palace', labelHi: 'महल' },
-      { id: 'rajwada-families', label: 'Families', labelHi: 'परिवार' },
-      { id: 'rajwada-date', label: 'Date', labelHi: 'तिथि' },
-      { id: 'rajwada-ceremonies', label: 'Ceremonies', labelHi: 'समारोह' },
-      { id: 'rajwada-rsvp', label: 'RSVP', labelHi: 'उत्तर' },
-    ],
-    assets: {
-      doorLeft: '/templates/shahi-rajwada/door-left.webp',
-      doorRight: '/templates/shahi-rajwada/door-right.webp',
-      heroMandap: '/templates/shahi-rajwada/hero-mandap.webp',
-      courtyardFountain: '/templates/shahi-rajwada/courtyard.webp',
-      rsvpBackdrop: '/templates/shahi-rajwada/rsvp-palace.webp',
-      ceremonies: {
-        haldi: '/templates/shahi-rajwada/card-haldi.webp',
-        mehendi: '/templates/shahi-rajwada/card-mehendi.webp',
-        baraat: '/templates/shahi-rajwada/card-baraat.webp',
-        vivaah: '/templates/shahi-rajwada/card-vivaah.webp',
-        sangeet: '/templates/shahi-rajwada/card-sangeet.webp',
-        reception: '/templates/shahi-rajwada/card-reception.webp',
-      },
-    },
-  },
-  gulbahaar: {
-    id: 'gulbahaar',
-    name: 'Gulbahaar',
-    badge: 'Palace Rose Garden',
-    colors: {
-      primary: '#D11A66',
-      accent: '#F3CF83',
-      parchment: '#FFF8F0',
-      textDark: '#6B0F3C',
-    },
-    colorVariants: [
-      {
-        id: 'rose-gold',
-        name: 'Rose & Sunset Gold',
-        primary: '#D11A66',
-        accent: '#F3CF83',
-        parchment: '#FFF8F0',
-        textDark: '#6B0F3C',
-      },
-    ],
-    fonts: {
-      display: "'Rozha One', serif",
-      body: "'Laila', serif",
-      hindi: "'Laila', serif",
-    },
-    // The page brings its own petals and movement, so the shared ones stay off.
-    motion: {
-      smoothScroll: false,
-      depthTilt: false,
-      ambientParticles: false,
-      particleTint: '#F3CF83',
-    },
-    assets: {
-      doorLeft: '/templates/gulbahaar/dp-l.webp',
-      doorRight: '/templates/gulbahaar/dp-r.webp',
-      heroMandap: '/templates/gulbahaar/pal-l.webp',
-      courtyardFountain: '/templates/gulbahaar/fount.webp',
-      rsvpBackdrop: '/templates/gulbahaar/ter-l.webp',
-      ceremonies: {
-        haldi: '/templates/gulbahaar/haldi.webp',
-        mehendi: '/templates/gulbahaar/mehendi.webp',
-        baraat: '/templates/gulbahaar/vivaah.webp',
-        vivaah: '/templates/gulbahaar/vivaah.webp',
-        sangeet: '/templates/gulbahaar/sangeet.webp',
-        reception: '/templates/gulbahaar/reception.webp',
-      },
-    },
-  },
-  lifafa: {
-    id: 'lifafa',
-    name: 'Lifafa',
-    badge: 'Wax-Sealed Envelope',
-    colors: {
-      primary: '#7A1024',
-      accent: '#D9B25F',
-      parchment: '#F6EAD6',
-      textDark: '#4B0B1C',
-    },
-    colorVariants: [
-      {
-        id: 'wine-gold',
-        name: 'Wine & Antique Gold',
-        primary: '#7A1024',
-        accent: '#D9B25F',
-        parchment: '#F6EAD6',
-        textDark: '#4B0B1C',
-      },
-    ],
-    fonts: {
-      display: "'Lifafa Marcellus', serif",
-      body: "'Cormorant Garamond', serif",
-      hindi: "'Lifafa Tiro', serif",
-    },
-    // The page brings its own petals and movement, so the shared ones stay off.
-    motion: {
-      smoothScroll: false,
-      depthTilt: false,
-      ambientParticles: false,
-      particleTint: '#D9B25F',
-    },
-    assets: {
-      doorLeft: '/templates/lifafa/emboss.webp',
-      doorRight: '/templates/lifafa/emboss.webp',
-      heroMandap: '/templates/lifafa/mandap.webp',
-      courtyardFountain: '/templates/lifafa/lake.webp',
-      rsvpBackdrop: '/templates/lifafa/letter.webp',
-      ceremonies: {
-        haldi: '/templates/lifafa/c-haldi.webp',
-        mehendi: '/templates/lifafa/c-mehendi.webp',
-        baraat: '/templates/lifafa/c-phere.webp',
-        vivaah: '/templates/lifafa/c-phere.webp',
-        sangeet: '/templates/lifafa/c-sangeet.webp',
-        reception: '/templates/lifafa/c-reception.webp',
       },
     },
   },

@@ -1,6 +1,5 @@
 import React from 'react';
 import MorPankhInvitation from './templates/MorPankhInvitation';
-import ShahiRajwadaTemplate from '../templates/shahi-rajwada/ShahiRajwadaTemplate';
 import GulbahaarInvitation from './templates/gulbahaar/GulbahaarInvitation';
 import LifafaInvitation from './templates/lifafa/LifafaInvitation';
 import InvitationMotionShell from './shared/InvitationMotionShell';
@@ -81,20 +80,6 @@ export default function TemplateRenderer({
     return (
       <InvitationMotionShell theme={theme} isPreview={isPreview} showLangToggle={!isPreview}>
         <LifafaInvitation content={content} guestName={guestName} isPreview={isPreview} />
-      </InvitationMotionShell>
-    );
-  }
-
-  if (normalizedSlug === 'rajwada-sandhya') {
-    return (
-      <InvitationMotionShell theme={theme} isPreview={isPreview} showLangToggle={!isPreview}>
-        <ShahiRajwadaTemplate
-          theme={theme}
-          content={content}
-          guestName={guestName}
-          rsvpComponent={rsvpComponent}
-          isPreview={isPreview}
-        />
       </InvitationMotionShell>
     );
   }

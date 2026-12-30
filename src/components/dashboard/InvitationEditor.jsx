@@ -15,7 +15,7 @@ import {
 import { launchRazorpayCheckout } from '@/lib/payments/razorpayClient';
 import { trackEvent } from '@/lib/analytics/track';
 import siteConfig, { getPlanConfig, plans as planMatrix } from '@/lib/siteConfig';
-import { resolveTemplateSlug, TEMPLATES as THEME_REGISTRY } from '@/lib/templates';
+import { resolveTemplateSlug } from '@/lib/templates';
 import { transliterateToDevanagari } from '@/lib/transliterate';
 import { EVENT_PRESETS, buildPresetEvents } from '@/lib/eventPresets';
 import MusicLibraryStep from '@/src/components/dashboard/MusicLibraryStep';
@@ -49,11 +49,6 @@ const GulbahaarInvitation = dynamic(
 
 const LifafaInvitation = dynamic(
   () => import('@/src/components/invitation/templates/lifafa/LifafaInvitation'),
-  { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-stone-400 text-sm">Loading preview…</div> }
-);
-
-const ShahiRajwadaTemplate = dynamic(
-  () => import('@/src/components/templates/shahi-rajwada/ShahiRajwadaTemplate'),
   { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-stone-400 text-sm">Loading preview…</div> }
 );
 
@@ -185,48 +180,6 @@ function StepCouple({ data, onChange }) {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <button
                 type="button"
-                onClick={() => onChange({ ...data, template_id: 'mor-pankh' })}
-                className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-all ${
-                  currentTemplate === 'mor-pankh'
-                    ? 'border-[#0E4D4F] bg-[#0E4D4F]/5 ring-1 ring-[#0E4D4F]'
-                    : 'border-stone-200 bg-white hover:border-stone-300'
-                }`}
-              >
-                <div className="relative w-12 h-12 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
-                  <NextImage src="/templates/mor-pankh/palace/cover.webp" alt="Mor Pankh" fill sizes="48px" className="object-cover" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-semibold text-[#0E4D4F]">Mor Pankh</span>
-                    {currentTemplate === 'mor-pankh' && <Check className="w-3.5 h-3.5 text-[#0E4D4F]" />}
-                  </div>
-                  <p className="text-[11px] text-stone-500">Peacock Teal & Gold</p>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onChange({ ...data, template_id: 'rajwada-sandhya' })}
-                className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-all ${
-                  currentTemplate === 'rajwada-sandhya'
-                    ? 'border-[#5A0E24] bg-[#5A0E24]/5 ring-1 ring-[#5A0E24]'
-                    : 'border-stone-200 bg-white hover:border-stone-300'
-                }`}
-              >
-                <div className="relative w-12 h-12 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
-                  <NextImage src="/templates/shahi-rajwada/hero-mandap.webp" alt="Rajwada Sandhya" fill sizes="48px" className="object-cover" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-semibold text-[#5A0E24]">Rajwada Sandhya</span>
-                    {currentTemplate === 'rajwada-sandhya' && <Check className="w-3.5 h-3.5 text-[#5A0E24]" />}
-                  </div>
-                  <p className="text-[11px] text-stone-500">Maroon & Palace Gold</p>
-                </div>
-              </button>
-
-              <button
-                type="button"
                 onClick={() => onChange({ ...data, template_id: 'gulbahaar' })}
                 className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-all ${
                   currentTemplate === 'gulbahaar'
@@ -264,6 +217,27 @@ function StepCouple({ data, onChange }) {
                     {currentTemplate === 'lifafa' && <Check className="w-3.5 h-3.5 text-[#7A1024]" />}
                   </div>
                   <p className="text-[11px] text-stone-500">Wax-Sealed Envelope</p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onChange({ ...data, template_id: 'mor-pankh' })}
+                className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-all ${
+                  currentTemplate === 'mor-pankh'
+                    ? 'border-[#0E4D4F] bg-[#0E4D4F]/5 ring-1 ring-[#0E4D4F]'
+                    : 'border-stone-200 bg-white hover:border-stone-300'
+                }`}
+              >
+                <div className="relative w-12 h-12 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
+                  <NextImage src="/templates/mor-pankh/palace/cover.webp" alt="Mor Pankh" fill sizes="48px" className="object-cover" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-semibold text-[#0E4D4F]">Mor Pankh</span>
+                    {currentTemplate === 'mor-pankh' && <Check className="w-3.5 h-3.5 text-[#0E4D4F]" />}
+                  </div>
+                  <p className="text-[11px] text-stone-500">Peacock Teal & Gold</p>
                 </div>
               </button>
             </div>
@@ -498,7 +472,7 @@ function StepCouple({ data, onChange }) {
             />
           </div>
 
-          {/* Editable Section Headings (Mor Pankh & Rajwada) */}
+          {/* Editable Section Headings (Mor Pankh) */}
           <div className="grid gap-3 sm:grid-cols-2 pt-2 border-t border-stone-200">
             <label className="flex flex-col gap-1">
               <span className="text-xs font-medium text-stone-600">Note section heading</span>
@@ -1393,12 +1367,6 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
   ) : previewContent.template_slug === 'lifafa' ? (
     <LifafaInvitation
       content={{ ...previewContent, weddingDate: data.wedding_date || undefined }}
-      isPreview
-    />
-  ) : previewContent.template_slug === 'rajwada-sandhya' ? (
-    <ShahiRajwadaTemplate
-      theme={THEME_REGISTRY['rajwada-sandhya']}
-      content={previewContent}
       isPreview
     />
   ) : (

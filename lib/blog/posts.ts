@@ -19,7 +19,7 @@ export interface BlogPost {
   heroImage: string;
   heroAlt: string;
   sections: BlogSection[];
-  relatedTemplateIds: Array<'mor-pankh' | 'rajwada-sandhya' | 'gulbahaar'>;
+  relatedTemplateIds: Array<'gulbahaar' | 'lifafa' | 'mor-pankh'>;
   relatedSlugs: string[];
 }
 
@@ -147,7 +147,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: 'Step 1: Choose a Cultural Theme That Fits Your Venue',
         paragraphs: [
-          'Start by exploring live interactive demos rather than static thumbnails so you can feel how the opening gate or diya reveal, scroll transitions, and typography read on a smartphone. Heritage palace themes like Mor Pankh and Rajwada Sandhya pair naturally with evening ceremonies and palace courtyards, while rose-garden courtyard weddings suit Gulbahaar.',
+          'Start by exploring live interactive demos rather than static thumbnails so you can feel how the opening envelope, palace doors, or diya reveal read on a smartphone. Rose-garden courtyard weddings suit Gulbahaar, wax-sealed royal stationery fits Lifafa, and heritage evening palace themes like Mor Pankh pair naturally with lotus and peacock motifs.',
         ],
       },
       {
@@ -427,9 +427,9 @@ export const BLOG_POSTS: BlogPost[] = [
           'Traditional print artistry—especially Rajasthani miniature paintings, Mughal scalloped arches, Tanjore gold borders, and lotus pond motifs—adapts richly to vertical mobile scrolling when layered thoughtfully over parchment ivory and deep jewel tones.',
         ],
         bullets: [
-          'Mor Pankh (Peacock & Lotus Heritage): Deep peacock teal (#0E4D4F) paired with antique gold filigree and moonlit water reflections.',
-          'Rajwada Sandhya (Maroon & Gold Courtyard): Carved jharokha frames, royal palace gates, and glowing brass lantern ceremony rails.',
           'Gulbahaar (Palace Rose Garden): Carved wooden doors opening onto rose and jasmine courtyard scenes, fountain coins, and terrace swings.',
+          'Lifafa (Wax-Sealed Royal Stationery): Deep wine embossed envelope with antique gold foil initials, satin save-the-date bow, and hand-drawn ceremony arches.',
+          'Mor Pankh (Peacock & Lotus Heritage): Deep peacock teal (#0E4D4F) paired with antique gold filigree and moonlit water reflections.',
         ],
       },
       {
@@ -558,15 +558,15 @@ export const BLOG_POSTS: BlogPost[] = [
           'Every Aahvaaan design shares the same reliable engine—named links, music, Google Maps, calendar downloads, EN | हिं toggle, and RSVP tracking—while offering distinct visual storytelling:',
         ],
         bullets: [
-          'Mor Pankh (Deep Peacock Teal & Antique Gold): Opens with a moonlit lake where guests light a ceremonial diya to awaken a golden palace. Suits grand traditional evenings and lotus/peacock motifs.',
-          'Rajwada Sandhya (Royal Maroon & Gold): Carved elephant palace gates open to jharokha family cards and a lantern-lit ceremony rail.',
           'Gulbahaar (Rani Pink, Sunset Gold & Rose Courtyard): Carved palace doors open onto painted rose and jasmine gardens with a coin-toss fountain wish and terrace swings—great for courtyard pheras, resorts, and floral palettes.',
+          'Lifafa (Deep Wine, Antique Gold & Ivory Paper): Guests break the wax seal on an embossed wine envelope, untie a satin bow for the save-the-date, swipe through painted ceremony cards, and seal their RSVP inside.',
+          'Mor Pankh (Deep Peacock Teal & Antique Gold): Opens with a moonlit lake where guests light a ceremonial diya to awaken a golden palace. Suits grand traditional evenings and lotus/peacock motifs.',
         ],
       },
       {
         heading: 'Test Colourways and Demo Mode First',
         paragraphs: [
-          'You do not have to guess from a thumbnail. Open each template detail page to switch between curated colourways live, or explore `/demo` for Mor Pankh, Rajwada Sandhya, and Gulbahaar on your mobile browser before creating a free draft.',
+          'You do not have to guess from a thumbnail. Open each template detail page to switch between curated colourways live, or explore `/demo` for Gulbahaar, Lifafa, and Mor Pankh on your mobile browser before creating a free draft.',
         ],
       },
     ],

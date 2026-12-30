@@ -23,10 +23,9 @@
 - Luxury (₹2,999): All designs, open link, 25 named family links, unlimited live updates, 9-month edit window, custom audio upload, 1-on-1 WhatsApp setup call, custom palette & typography guidance
 
 ## Templates
-- Mor Pankh: https://www.aahvaaan.com/templates/mor-pankh (Demo: https://www.aahvaaan.com/demo/mor-pankh)
-- Rajwada Sandhya: https://www.aahvaaan.com/templates/rajwada-sandhya (Demo: https://www.aahvaaan.com/demo/rajwada-sandhya)
-- Gulbahaar: https://www.aahvaaan.com/templates/gulbahaar (Demo: https://www.aahvaaan.com/demo/gulbahaar)
-- Lifafa: https://www.aahvaaan.com/templates/lifafa (Demo: https://www.aahvaaan.com/demo/lifafa)
+1. Gulbahaar: https://www.aahvaaan.com/templates/gulbahaar (Demo: https://www.aahvaaan.com/demo/gulbahaar)
+2. Lifafa: https://www.aahvaaan.com/templates/lifafa (Demo: https://www.aahvaaan.com/demo/lifafa)
+3. Mor Pankh: https://www.aahvaaan.com/templates/mor-pankh (Demo: https://www.aahvaaan.com/demo/mor-pankh)
 
 ## Primary Public Pages
 - Home: https://www.aahvaaan.com/

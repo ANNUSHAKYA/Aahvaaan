@@ -41,7 +41,7 @@ const DEDICATED_FAQS = [
   },
   {
     q: 'Can I choose a traditional Indian wedding design?',
-    a: 'Yes. We offer authentic Indian wedding aesthetics including Mor Pankh (deep peacock teal, antique gold, diya palace reveal, and lotus/peacock motifs), Rajwada Sandhya (maroon-gold palace courtyard, jharokha frames, and lantern ceremony rail), and Gulbahaar (carved palace doors opening onto a sunset rose garden courtyard).',
+    a: 'Yes. We offer authentic Indian wedding aesthetics including Gulbahaar (carved palace doors opening onto a sunset rose garden courtyard), Lifafa (an embossed wine envelope with a satin bow and wax seal opening onto your mandap), and Mor Pankh (deep peacock teal, antique gold, diya palace reveal, and lotus/peacock motifs).',
   },
   {
     q: 'How do I select a wedding invitation template?',

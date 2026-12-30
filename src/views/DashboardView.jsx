@@ -43,7 +43,7 @@ export default function DashboardView({ invitations, user }) {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState(
-    resolveTemplateSlug(searchParams?.get('template'))
+    searchParams?.get('template') ? resolveTemplateSlug(searchParams.get('template')) : 'gulbahaar'
   );
   const [selectedPlan, setSelectedPlan] = useState(
     plans[searchParams?.get('plan')] ? searchParams.get('plan') : 'signature'
@@ -96,10 +96,9 @@ export default function DashboardView({ invitations, user }) {
               onChange={(e) => setSelectedTemplate(e.target.value)}
               className="rounded-none border border-stone-300 bg-white px-3 py-2 text-xs text-stone-700"
             >
-              <option value="mor-pankh">Mor Pankh</option>
-              <option value="rajwada-sandhya">Rajwada Sandhya</option>
               <option value="gulbahaar">Gulbahaar</option>
               <option value="lifafa">Lifafa</option>
+              <option value="mor-pankh">Mor Pankh</option>
             </select>
             <select
               aria-label="Choose plan"

@@ -1,4 +1,4 @@
-import { redirect, notFound } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import DemoInvitationClient from '@/src/components/invitation/DemoInvitationClient';
 import { buildDemoInvitation } from '@/lib/invitations/demo';
 import { TEMPLATES, TEMPLATE_ALIASES } from '@/lib/templates';
@@ -49,9 +49,6 @@ export async function generateMetadata({ params }) {
 
 export default function DemoTemplateSlugPage({ params }) {
   const rawSlug = params?.slug || '';
-  if (rawSlug === 'shahi-rajwada') {
-    redirect('/demo/rajwada-sandhya');
-  }
   const canonical = TEMPLATE_ALIASES[rawSlug] || rawSlug;
   if (!TEMPLATES[canonical]) {
     notFound();
