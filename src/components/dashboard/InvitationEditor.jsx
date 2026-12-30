@@ -47,6 +47,11 @@ const GulbahaarInvitation = dynamic(
   { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-stone-400 text-sm">Loading preview…</div> }
 );
 
+const LifafaInvitation = dynamic(
+  () => import('@/src/components/invitation/templates/lifafa/LifafaInvitation'),
+  { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-stone-400 text-sm">Loading preview…</div> }
+);
+
 const ShahiRajwadaTemplate = dynamic(
   () => import('@/src/components/templates/shahi-rajwada/ShahiRajwadaTemplate'),
   { ssr: false, loading: () => <div className="flex h-full items-center justify-center text-stone-400 text-sm">Loading preview…</div> }
@@ -238,6 +243,27 @@ function StepCouple({ data, onChange }) {
                     {currentTemplate === 'gulbahaar' && <Check className="w-3.5 h-3.5 text-[#A90F52]" />}
                   </div>
                   <p className="text-[11px] text-stone-500">Palace Rose Garden</p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onChange({ ...data, template_id: 'lifafa' })}
+                className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-all ${
+                  currentTemplate === 'lifafa'
+                    ? 'border-[#7A1024] bg-[#7A1024]/5 ring-1 ring-[#7A1024]'
+                    : 'border-stone-200 bg-white hover:border-stone-300'
+                }`}
+              >
+                <div className="relative w-12 h-12 rounded-md overflow-hidden bg-stone-100 shrink-0 border border-stone-200">
+                  <NextImage src="/templates/lifafa/cover.webp" alt="Lifafa" fill sizes="48px" className="object-cover" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-semibold text-[#7A1024]">Lifafa</span>
+                    {currentTemplate === 'lifafa' && <Check className="w-3.5 h-3.5 text-[#7A1024]" />}
+                  </div>
+                  <p className="text-[11px] text-stone-500">Wax-Sealed Envelope</p>
                 </div>
               </button>
             </div>
@@ -1361,6 +1387,11 @@ export default function InvitationEditor({ invitation, initialDraft, initialGues
 
   const preview = previewContent.template_slug === 'gulbahaar' ? (
     <GulbahaarInvitation
+      content={{ ...previewContent, weddingDate: data.wedding_date || undefined }}
+      isPreview
+    />
+  ) : previewContent.template_slug === 'lifafa' ? (
+    <LifafaInvitation
       content={{ ...previewContent, weddingDate: data.wedding_date || undefined }}
       isPreview
     />

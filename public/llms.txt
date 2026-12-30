@@ -26,6 +26,7 @@
 - Mor Pankh: https://www.aahvaaan.com/templates/mor-pankh (Demo: https://www.aahvaaan.com/demo/mor-pankh)
 - Rajwada Sandhya: https://www.aahvaaan.com/templates/rajwada-sandhya (Demo: https://www.aahvaaan.com/demo/rajwada-sandhya)
 - Gulbahaar: https://www.aahvaaan.com/templates/gulbahaar (Demo: https://www.aahvaaan.com/demo/gulbahaar)
+- Lifafa: https://www.aahvaaan.com/templates/lifafa (Demo: https://www.aahvaaan.com/demo/lifafa)
 
 ## Primary Public Pages
 - Home: https://www.aahvaaan.com/

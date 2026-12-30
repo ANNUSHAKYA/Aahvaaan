@@ -2,6 +2,7 @@ import React from 'react';
 import MorPankhInvitation from './templates/MorPankhInvitation';
 import ShahiRajwadaTemplate from '../templates/shahi-rajwada/ShahiRajwadaTemplate';
 import GulbahaarInvitation from './templates/gulbahaar/GulbahaarInvitation';
+import LifafaInvitation from './templates/lifafa/LifafaInvitation';
 import InvitationMotionShell from './shared/InvitationMotionShell';
 import { TEMPLATES, getTemplateTheme, resolveTemplateSlug } from '@/lib/templates';
 
@@ -72,6 +73,14 @@ export default function TemplateRenderer({
     return (
       <InvitationMotionShell theme={theme} isPreview={isPreview} showLangToggle={!isPreview}>
         <GulbahaarInvitation content={content} guestName={guestName} isPreview={isPreview} />
+      </InvitationMotionShell>
+    );
+  }
+
+  if (normalizedSlug === 'lifafa') {
+    return (
+      <InvitationMotionShell theme={theme} isPreview={isPreview} showLangToggle={!isPreview}>
+        <LifafaInvitation content={content} guestName={guestName} isPreview={isPreview} />
       </InvitationMotionShell>
     );
   }

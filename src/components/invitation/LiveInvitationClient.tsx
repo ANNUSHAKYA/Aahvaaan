@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react';
 import MorPankhInvitation from '@/src/components/invitation/templates/MorPankhInvitation';
 import ShahiRajwadaTemplate from '@/src/components/templates/shahi-rajwada/ShahiRajwadaTemplate';
 import GulbahaarInvitation from '@/src/components/invitation/templates/gulbahaar/GulbahaarInvitation';
+import LifafaInvitation from '@/src/components/invitation/templates/lifafa/LifafaInvitation';
 import InvitationMotionShell from '@/src/components/invitation/shared/InvitationMotionShell';
 import GuestRsvpForm from '@/src/components/invitation/GuestRsvpForm';
 import supabase, { isSupabaseConfigured } from '@/src/lib/supabase';
@@ -85,8 +86,8 @@ export default function LiveInvitationClient({
     };
   }, [invitation]);
 
-  // Gulbahaar hides the date when the host has not set one, so it gets no stand-in.
-  const gulbahaarContent = useMemo(
+  // Gulbahaar and Lifafa hide the date when the host has not set one, so they get no stand-in.
+  const contentAsGiven = useMemo(
     () => ({ ...content, weddingDate: invitation.wedding_date }),
     [content, invitation.wedding_date]
   );
@@ -104,7 +105,15 @@ export default function LiveInvitationClient({
   if (canonicalSlug === 'gulbahaar') {
     return (
       <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={true} summary={summary}>
-        <GulbahaarInvitation content={gulbahaarContent} invitation={invitation} />
+        <GulbahaarInvitation content={contentAsGiven} invitation={invitation} />
+      </InvitationMotionShell>
+    );
+  }
+
+  if (canonicalSlug === 'lifafa') {
+    return (
+      <InvitationMotionShell theme={theme} isPreview={false} showLangToggle={true} summary={summary}>
+        <LifafaInvitation content={contentAsGiven} invitation={invitation} />
       </InvitationMotionShell>
     );
   }

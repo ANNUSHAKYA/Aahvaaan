@@ -1,0 +1,1825 @@
+@font-face {
+  font-family: 'Lifafa Marcellus';
+  src: url(/templates/lifafa/fonts/marcellus-latin.woff2) format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Lifafa Marcellus';
+  src: url(/templates/lifafa/fonts/marcellus-latin-ext.woff2) format('woff2');
+  font-display: swap;
+  unicode-range: U+100-130, U+132-151, U+154-2BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20C0;
+}
+@font-face {
+  font-family: 'Lifafa Tiro';
+  src: url(/templates/lifafa/fonts/tiro-devanagari.woff2) format('woff2');
+  font-display: swap;
+  unicode-range: U+900-97F, U+200C-200D, U+25CC;
+}
+.lf-root {
+  --page: #f6ead6;
+  --wine: #4b0b1c;
+  --wine2: #5e0f25;
+  --ink: #4a2a26;
+  --soft: #6e5248;
+  --gold: #8a6420;
+  --gilt: #d9b25f;
+  --cream: #f8ebd8;
+  color-scheme: light;
+  /* One step of text size. Follows the A- and A+ buttons. */
+  --u: calc(16px * var(--invite-font-scale, 1));
+}
+.lf-root * {
+  box-sizing: border-box;
+  margin: 0;
+}
+.lf-root {
+  font:
+    400 calc(1.25 * var(--u))/1.5 'Cormorant Garamond',
+    'Lifafa Tiro',
+    serif;
+  color: var(--ink);
+  background: var(--page);
+  overflow-x: clip;
+  text-align: center;
+}
+.lf-root.lf-shut {
+  height: 100svh;
+  overflow: hidden;
+}
+.lf-root[lang='hi'] {
+  font-size: calc(1.125 * var(--u));
+  line-height: 1.65;
+}
+.lf-root [hidden] {
+  display: none !important;
+}
+.lf-root button,
+.lf-root input,
+.lf-root textarea {
+  font: inherit;
+  color: inherit;
+}
+.lf-root button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.lf-root :focus-visible {
+  outline: 2px solid var(--gilt);
+  outline-offset: 3px;
+}
+.lf-root h1,
+.lf-root h2,
+.lf-root h3 {
+  font-family: 'Lifafa Marcellus', 'Lifafa Tiro', serif;
+  font-weight: 400;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.lf-root h2 {
+  font-size: clamp(calc(1.3 * var(--u)), 6.7vw, calc(2.7 * var(--u)));
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.lf-root h2.lf-ser {
+  font-family: 'Cormorant Garamond', 'Lifafa Tiro', serif;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: clamp(calc(2.3 * var(--u)), 10vw, calc(3.6 * var(--u)));
+  color: var(--cream);
+}
+.lf-root h3 {
+  font-size: calc(2 * var(--u));
+  color: #5b1424;
+}
+.lf-root[lang='hi'] :is(h2, .lf-caps) {
+  letter-spacing: 0;
+}
+.lf-root .lf-caps {
+  font-family: 'Lifafa Marcellus', 'Lifafa Tiro', serif;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: calc(0.86 * var(--u));
+  color: var(--gold);
+  line-height: 1.6;
+}
+.lf-root .lf-caps.lf-sm {
+  font-size: calc(0.76 * var(--u));
+}
+.lf-root .lf-it {
+  font-style: italic;
+  font-size: calc(1.32 * var(--u));
+  color: var(--soft);
+  line-height: 1.4;
+}
+.lf-root[lang='hi'] :is(.lf-it, i) {
+  font-style: normal;
+}
+.lf-root .lf-who {
+  font-weight: 600;
+  font-size: calc(1.22 * var(--u));
+  line-height: 1.4;
+}
+.lf-root section {
+  position: relative;
+  padding: 76px 24px;
+}
+.lf-root .lf-dark {
+  background: linear-gradient(var(--wine), var(--wine2) 45%, #43091a);
+  color: var(--cream);
+  z-index: 1;
+}
+.lf-root .lf-dark .lf-caps {
+  color: #f0ddbf;
+}
+.lf-root .lf-dark .lf-it {
+  color: #efcdb6;
+}
+.lf-root .lf-dark .lf-dim {
+  opacity: 0.72;
+}
+.lf-root .lf-dark h3 {
+  color: var(--cream);
+}
+.lf-root .lf-torn {
+  position: absolute;
+  left: 50%;
+  width: max(100%, 900px);
+  height: 46px;
+  transform: translateX(-50%);
+  display: block;
+  pointer-events: none;
+}
+.lf-root .lf-torn.lf-t {
+  bottom: calc(100% - 2px);
+}
+.lf-root .lf-torn.lf-b {
+  top: calc(100% - 2px);
+}
+.lf-root .lf-rule {
+  width: 170px;
+  height: 9px;
+  margin: 16px auto;
+  position: relative;
+  background: linear-gradient(90deg, transparent, var(--gilt) 18%, var(--gilt) 82%, transparent) center/100% 1px
+    no-repeat;
+}
+.lf-root .lf-rule::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 1px;
+  width: 7px;
+  height: 7px;
+  background: var(--gilt);
+  transform: translateX(-50%) rotate(45deg);
+  box-shadow: 0 0 0 4px var(--rb, var(--page));
+}
+.lf-root .lf-dark .lf-rule {
+  --rb: #560e22;
+}
+.lf-root #lf-dress .lf-rule,
+.lf-root #lf-fams .lf-rule {
+  --rb: #500c1f;
+}
+.lf-root .lf-mono {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+.lf-root .lf-mono s {
+  text-decoration: none;
+  display: inline-block;
+}
+.lf-root .lf-mono s + s {
+  margin-left: -0.2em;
+}
+.lf-root .lf-mono.lf-big {
+  font-size: calc(8.6 * var(--u));
+  height: calc(8.4 * var(--u));
+}
+.lf-root .lf-foil {
+  background: linear-gradient(
+    105deg,
+    #8f6322 5%,
+    #e9c877 24%,
+    #b58433 40%,
+    #fbebb4 50%,
+    #b07e2e 60%,
+    #e3be6a 78%,
+    #8f6322 96%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: lf-foil 7s ease-in-out infinite alternate;
+}
+.lf-root .lf-foil s {
+  background: inherit;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-size: 260% 100%;
+  animation: lf-foil 7s ease-in-out infinite alternate;
+}
+@keyframes lf-foil {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+.lf-root .lf-pill {
+  display: inline-block;
+  font-family: 'Lifafa Marcellus', 'Lifafa Tiro', serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: calc(0.82 * var(--u));
+  color: var(--gold);
+  border: 1px solid #c29a4e;
+  border-radius: 99px;
+  padding: 14px 26px;
+  margin-top: 22px;
+  text-decoration: none;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.lf-root .lf-pill.lf-sm {
+  font-size: calc(0.74 * var(--u));
+  padding: 11px 20px;
+  margin-top: 14px;
+}
+.lf-root .lf-gold {
+  background: linear-gradient(#ddb968, #c49a45);
+  color: #3e1016;
+  border-radius: 99px;
+  padding: 13px 26px;
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .lf-root .lf-pill:hover {
+    background: #8a6420;
+    color: #fff6e4;
+  }
+  .lf-root .lf-gold:hover {
+    filter: brightness(1.07);
+  }
+}
+.lf-root [data-r] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 1s,
+    transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.lf-root [data-r].lf-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* envelope */
+.lf-root #lf-env {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #2e040d;
+  overflow: hidden;
+  perspective: 1500px;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.lf-root #lf-body,
+.lf-root #lf-flap {
+  position: absolute;
+  inset: 0;
+}
+.lf-root #lf-env > div > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+}
+.lf-root #lf-flap {
+  transform-origin: 50% 0;
+  transition:
+    transform 1.25s cubic-bezier(0.55, 0.02, 0.5, 1),
+    filter 1.1s;
+}
+.lf-root #lf-seal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(31vw, 19vh + 40px, 190px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: url(/templates/lifafa/seal.webp) center/100% no-repeat;
+  border-radius: 50%;
+  filter: drop-shadow(0 9px 9px #1b0006b0);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition:
+    transform 1s cubic-bezier(0.5, 0, 0.4, 1),
+    opacity 0.6s;
+  container-type: size;
+}
+.lf-root #lf-seal .lf-mono {
+  font-size: 45cqw;
+  color: #b89564;
+  text-shadow:
+    -1px -1px 1px #7d5c33,
+    1.4px 1.6px 0.5px #fff6e2;
+  padding-top: 0.02em;
+}
+.lf-root #lf-seal::after {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: linear-gradient(115deg, transparent 38%, #fff9 48%, transparent 58%) 0 0/300% 100%;
+  animation: lf-gl 5s ease-in-out infinite;
+  mix-blend-mode: soft-light;
+}
+@keyframes lf-gl {
+  0%,
+  55% {
+    background-position: 130% 0;
+  }
+  100% {
+    background-position: -40% 0;
+  }
+}
+.lf-root #lf-tap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  top: calc(50% + min(22vw, 19vh, 136px));
+  color: #f2cfc4;
+  pointer-events: none;
+  animation: lf-bob 1.8s ease-in-out infinite;
+  transition: opacity 0.4s;
+}
+.lf-root #lf-tap svg {
+  display: block;
+  margin: 0 auto 8px;
+}
+.lf-root #lf-tap span {
+  font:
+    600 calc(1.18 * var(--u))/1 'Cormorant Garamond',
+    'Lifafa Tiro',
+    serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+@keyframes lf-bob {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+.lf-root .lf-band {
+  position: absolute;
+  top: 50%;
+  width: calc(50% + 2px);
+  height: min(15.5vw, 11vh, 88px);
+  transform: translateY(-50%);
+  background: url(/templates/lifafa/band.webp) 0 0 / auto 100%;
+  filter: drop-shadow(0 6px 6px #14000499);
+  transition: transform 1s cubic-bezier(0.6, 0.02, 0.7, 0.6);
+}
+.lf-root .lf-band.lf-l {
+  right: calc(50% - 1px);
+  background-position: 100% 0;
+}
+.lf-root .lf-band.lf-r {
+  left: calc(50% - 1px);
+}
+.lf-root #lf-env.lf-go .lf-band.lf-l {
+  transform: translate(-106%, -50%);
+}
+.lf-root #lf-env.lf-go .lf-band.lf-r {
+  transform: translate(106%, -50%);
+}
+.lf-root #lf-env.lf-go #lf-tap {
+  opacity: 0;
+}
+.lf-root #lf-env.lf-go #lf-seal {
+  animation: lf-press 0.5s;
+}
+@keyframes lf-press {
+  35% {
+    transform: translate(-50%, -50%) scale(0.93);
+  }
+}
+.lf-root #lf-env.lf-lift #lf-flap {
+  transform: rotateX(118deg);
+  filter: brightness(1.9) saturate(0.85);
+}
+.lf-root #lf-env.lf-lift #lf-seal {
+  transform: translate(-50%, -175%) scale(0.72, 0.4);
+  opacity: 0;
+  transition-delay: 0s, 0.45s;
+}
+.lf-root #lf-env.lf-away {
+  opacity: 0;
+  transform: scale(1.12);
+  transition:
+    opacity 0.9s,
+    transform 1s;
+  pointer-events: none;
+}
+.lf-root #lf-main {
+  overflow-x: clip;
+  transition:
+    filter 1.2s,
+    transform 1.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform-origin: 50% 50svh;
+}
+.lf-root.lf-shut #lf-main {
+  filter: blur(16px);
+  transform: scale(1.14);
+}
+.lf-root #lf-main.lf-free {
+  filter: none;
+  transform: none;
+  transition: none;
+}
+.lf-root #lf-snd {
+  position: fixed;
+  z-index: 9;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transition: opacity 0.5s;
+}
+.lf-root.lf-shut :is(#lf-snd, #lf-petals) {
+  opacity: 0;
+  pointer-events: none;
+}
+.lf-root #lf-snd {
+  left: 12px;
+  background: #2b211de6;
+  color: #fff3e2;
+  border-radius: 99px;
+  padding: 0 18px 0 15px;
+  height: 46px;
+  font-size: calc(1 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lf-root #lf-snd i {
+  width: 10px;
+  height: 12px;
+  border: solid #fff3e2;
+  border-width: 0 3px;
+}
+.lf-root #lf-snd .lf-play {
+  border-width: 6px 0 6px 10px;
+  border-color: transparent transparent transparent #fff3e2;
+  width: 0;
+  height: 0;
+}
+.lf-root #lf-petals {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 7;
+  pointer-events: none;
+  transition: opacity 1.5s;
+}
+.lf-root #lf-hero {
+  padding: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+.lf-root .lf-head {
+  padding: max(66px, 5svh) 16px 0;
+  position: relative;
+  z-index: 2;
+}
+.lf-root .lf-shri {
+  font-family: 'Lifafa Tiro', serif;
+  color: #a67420;
+  font-size: calc(1.08 * var(--u));
+}
+.lf-root #lf-hero .lf-caps {
+  margin-top: 12px;
+  font-size: calc(1.02 * var(--u));
+}
+.lf-root #lf-hero .lf-caps.lf-sm {
+  font-size: calc(0.82 * var(--u));
+  opacity: 0.9;
+  margin-top: 14px;
+  animation: lf-bob 2.6s infinite;
+}
+.lf-root h1 {
+  font-family: 'Cormorant Garamond', 'Lifafa Tiro', serif;
+  font-size: min(calc(3.7 * var(--u)), 16vw, 9svh);
+  line-height: 1;
+  color: #594539;
+  margin-top: 12px;
+}
+.lf-root h1 span {
+  display: block;
+}
+.lf-root h1 i {
+  display: block;
+  font:
+    400 0.5em/1.35 'Lifafa Marcellus',
+    'Lifafa Tiro',
+    serif;
+  letter-spacing: 0.06em;
+}
+.lf-root h1 span b {
+  display: inline-block;
+  font-weight: 400;
+}
+.lf-root #lf-scene {
+  position: relative;
+  height: calc(var(--k) * 895px);
+  margin-top: 14px;
+  flex: none;
+}
+.lf-root #lf-stage {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: calc(var(--k) * 1552px);
+  height: calc(var(--k) * 895px);
+  margin-left: calc(var(--k) * -776px);
+}
+.lf-root #lf-stage > img:first-child {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.lf-root .lf-part {
+  position: absolute;
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+.lf-root #lf-fire {
+  position: absolute;
+  left: 46.33%;
+  top: 66.48%;
+  width: 7.73%;
+  height: 15.08%;
+  pointer-events: none;
+}
+.lf-root #lf-welcome {
+  padding-top: 56px;
+}
+.lf-root #lf-welcome .lf-caps {
+  margin-top: 22px;
+}
+.lf-root .lf-lead {
+  font-size: calc(1.85 * var(--u));
+  line-height: 1.35;
+  margin: 12px 0 22px;
+  color: #fbebd3;
+}
+.lf-root #lf-card {
+  position: relative;
+  width: min(80vw, 330px);
+  height: min(112vw, 462px);
+  margin: 38px auto 22px;
+  perspective: 1300px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.lf-root #lf-card .lf-inside {
+  position: absolute;
+  inset: 0;
+  background: url(/templates/lifafa/letter.webp) center/420px;
+  box-shadow:
+    0 0 0 1px #d9bd86,
+    0 18px 36px #7a4a2045;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 26px;
+}
+.lf-root #lf-card .lf-inside::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid #cba65e;
+  pointer-events: none;
+}
+.lf-root #lf-card .lf-inside img {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: min(100vw, 412px);
+  margin-left: max(-50vw, -206px);
+}
+.lf-root .lf-two {
+  display: flex;
+  font-family: 'Lifafa Marcellus', 'Lifafa Tiro', serif;
+  color: var(--soft);
+}
+.lf-root .lf-two p {
+  padding: 0 20px;
+  font-size: calc(1.02 * var(--u));
+  line-height: 1.2;
+}
+.lf-root .lf-two p + p {
+  border-left: 1px solid #cba65e;
+}
+.lf-root .lf-two b {
+  display: block;
+  font-size: calc(5.3 * var(--u));
+  font-weight: 400;
+  line-height: 1.02;
+}
+.lf-root .lf-mo {
+  font:
+    400 calc(1.7 * var(--u))/1.2 'Lifafa Marcellus',
+    'Lifafa Tiro',
+    serif;
+  color: #5b1424;
+  margin-top: 16px;
+}
+.lf-root #lf-card .lf-rule {
+  margin: 12px auto 8px;
+  width: 130px;
+  --rb: #eee5d8;
+}
+.lf-root #lf-card .lf-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.2%;
+  transform-style: preserve-3d;
+  transition:
+    transform 1.9s cubic-bezier(0.45, 0.05, 0.25, 1) 0.35s,
+    opacity 0.7s 1.75s;
+}
+.lf-root #lf-card .lf-door::before,
+.lf-root #lf-card .lf-door::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.lf-root #lf-card .lf-door::before {
+  background: url(/templates/lifafa/emboss.webp) 0 0/200% auto;
+  box-shadow:
+    inset 0 0 0 1px #8f2a40,
+    0 14px 28px #3a000e55;
+}
+.lf-root #lf-card .lf-door.lf-r::before {
+  background-position: 100% 0;
+}
+.lf-root #lf-card .lf-door::after {
+  background: #eadbc2 url(/templates/lifafa/letter.webp) center/420px;
+  transform: rotateY(180deg);
+}
+.lf-root #lf-card .lf-door.lf-l {
+  left: 0;
+  transform-origin: 0 50%;
+}
+.lf-root #lf-card .lf-door.lf-r {
+  right: 0;
+  transform-origin: 100% 50%;
+}
+.lf-root #lf-card .lf-door.lf-l::before {
+  border-right: 1.5px solid #c9993f;
+}
+.lf-root #lf-card .lf-door.lf-r::before {
+  border-left: 1.5px solid #c9993f;
+}
+.lf-root #lf-card.lf-done .lf-door {
+  opacity: 0;
+}
+.lf-root #lf-card.lf-done .lf-door.lf-l {
+  transform: rotateY(-128deg);
+}
+.lf-root #lf-card.lf-done .lf-door.lf-r {
+  transform: rotateY(128deg);
+}
+.lf-root #lf-bow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  padding: 0;
+  transform: translateY(-34%);
+  filter: drop-shadow(0 7px 6px #14000488);
+  transition:
+    transform 0.95s cubic-bezier(0.5, 0, 0.8, 0.5),
+    opacity 0.5s 0.45s;
+}
+.lf-root #lf-bow img {
+  display: block;
+  width: 100%;
+  animation: lf-tug 3.2s ease-in-out infinite;
+}
+@keyframes lf-tug {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: translateY(5px) scaleY(1.02);
+  }
+  88% {
+    transform: translateY(-1px);
+  }
+}
+.lf-root #lf-card.lf-done #lf-bow {
+  transform: translateY(60%) rotate(9deg) scale(0.96);
+  opacity: 0;
+  pointer-events: none;
+}
+.lf-root #lf-hint {
+  transition: opacity 0.5s;
+}
+.lf-root #lf-card.lf-done + #lf-hint {
+  opacity: 0;
+}
+.lf-root #lf-cal {
+  padding-bottom: 34px;
+}
+.lf-root #lf-count {
+  padding-top: 34px;
+}
+.lf-root #lf-cd {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+  max-width: 420px;
+  margin: 24px auto;
+}
+.lf-root #lf-cd div {
+  background: url(/templates/lifafa/letter.webp) center/420px;
+  filter: drop-shadow(0 5px 7px #8a5a2c33);
+  padding: 20px 2px 15px;
+  clip-path: var(--jag);
+}
+.lf-root #lf-cd b {
+  display: block;
+  font:
+    400 calc(1.95 * var(--u))/1 'Cormorant Garamond',
+    serif;
+  color: #8a6420;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.lf-root #lf-cd span {
+  display: block;
+  font:
+    400 calc(0.66 * var(--u))/1 'Lifafa Marcellus',
+    'Lifafa Tiro',
+    serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 11px;
+  padding-top: 10px;
+  position: relative;
+  color: var(--soft);
+}
+.lf-root #lf-cd span::before {
+  content: '';
+  position: absolute;
+  left: 35%;
+  right: 35%;
+  top: 0;
+  height: 1px;
+  background: #cba65e;
+}
+.lf-root[lang='hi'] .lf-caps {
+  font-size: calc(1.05 * var(--u));
+}
+.lf-root[lang='hi'] .lf-caps.lf-sm {
+  font-size: calc(0.95 * var(--u));
+}
+.lf-root[lang='hi'] .lf-pill,
+.lf-root[lang='hi'] .lf-ev .lf-links .lf-pill {
+  font-size: calc(0.95 * var(--u));
+  letter-spacing: 0;
+}
+.lf-root[lang='hi'] #lf-cd span {
+  font-size: calc(0.85 * var(--u));
+}
+.lf-root .lf-arches {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin: 26px auto;
+}
+.lf-root .lf-arch {
+  position: relative;
+  width: 270px;
+  min-height: 340px;
+  padding: 44px 20px 34px;
+  overflow-wrap: anywhere;
+}
+.lf-root .lf-arch svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #ffffff08;
+  stroke: #a9607a;
+  stroke-width: 1.2;
+}
+.lf-root .lf-arch path + path {
+  fill: none;
+  stroke-opacity: 0.45;
+}
+.lf-root .lf-arch path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.lf-root .lf-arch.lf-in path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 2.4s ease-in-out 0.2s;
+}
+.lf-root .lf-arch u {
+  text-decoration: none;
+  font:
+    400 calc(3.5 * var(--u))/1 'Cormorant Garamond',
+    serif;
+  color: #a9607a;
+  display: block;
+}
+.lf-root .lf-arch h3 {
+  font-size: calc(2 * var(--u));
+  margin-top: 4px;
+}
+.lf-root .lf-arch .lf-it {
+  font-size: calc(1.2 * var(--u));
+}
+.lf-root .lf-amp {
+  font:
+    italic 400 calc(2.6 * var(--u))/1 'Cormorant Garamond',
+    serif;
+  color: var(--gilt);
+}
+.lf-root #lf-meet .lf-amp {
+  color: var(--gold);
+}
+.lf-root .lf-pair {
+  display: grid;
+  gap: 26px;
+  margin-top: 30px;
+  justify-items: center;
+}
+.lf-root .lf-who2 {
+  max-width: 320px;
+}
+.lf-root .lf-pic {
+  position: relative;
+  width: 230px;
+  height: 306px;
+  margin: 0 auto;
+  z-index: 1;
+  border-radius: 115px 115px 0 0;
+  box-shadow:
+    0 0 0 9px var(--page),
+    0 0 0 10px #d8b981;
+}
+.lf-root .lf-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+}
+.lf-root .lf-box {
+  border: 1px solid #d8b981;
+  margin-top: -26px;
+  padding: 60px 24px 26px;
+}
+.lf-root .lf-box p:last-child {
+  margin-top: 8px;
+  color: var(--soft);
+}
+.lf-root #section-events {
+  padding-top: 266px;
+}
+.lf-root #lf-toran {
+  position: absolute;
+  left: 0;
+  top: -14px;
+  width: 100%;
+  height: 272px;
+}
+.lf-root #lf-days {
+  position: relative;
+  display: grid;
+  max-width: 560px;
+  margin: 22px auto 0;
+}
+.lf-root #lf-days::before,
+.lf-root #lf-days::after {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 13px;
+  height: 1px;
+  background: #cdb285;
+}
+.lf-root #lf-days::after {
+  background: var(--gold);
+  height: 2px;
+  top: 12.5px;
+  transform: scaleX(var(--f, 0));
+  transform-origin: 0 0;
+}
+.lf-root #lf-days button {
+  position: relative;
+  z-index: 1;
+  padding: 30px 0 10px;
+  font:
+    400 clamp(calc(0.62 * var(--u)), 3.05vw, calc(0.86 * var(--u)))/1.25 'Lifafa Marcellus',
+    'Lifafa Tiro',
+    serif;
+  letter-spacing: 0.02em;
+  color: var(--soft);
+  min-height: 48px;
+  align-self: start;
+}
+.lf-root #lf-days button::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  transform: rotate(45deg);
+  background: var(--page);
+  border: 1px solid #b08b4c;
+  transition:
+    background 0.3s,
+    scale 0.3s;
+}
+.lf-root #lf-days .lf-on {
+  color: #5b1424;
+}
+.lf-root #lf-days .lf-on::before {
+  background: #7a1230;
+  border-color: #7a1230;
+  scale: 1.25;
+}
+.lf-root #lf-list {
+  position: relative;
+  width: min(318px, calc(100vw - 56px));
+  height: 474px;
+  margin: 22px auto 0;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.lf-root #lf-list.lf-grab {
+  cursor: grabbing;
+}
+.lf-root .lf-ev {
+  position: absolute;
+  inset: 0;
+  padding: 22px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #fff9ec;
+  border-radius: 6px;
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 14px 30px #7a4a2038,
+    0 2px 5px #7a4a2030;
+  will-change: transform;
+  transform-origin: 50% 90%;
+}
+.lf-root .lf-ev::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid #d2ae6b;
+  outline: 1px solid #d2ae6b66;
+  outline-offset: -5px;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.lf-root .lf-ev::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: #6b3a1c;
+  opacity: var(--sh, 0);
+  pointer-events: none;
+}
+.lf-root .lf-ev .lf-im {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
+.lf-root .lf-ev img {
+  width: 236px;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+.lf-root .lf-ev h3 {
+  font-size: calc(1.6 * var(--u));
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.lf-root .lf-ev h3::after {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 1px;
+  background: var(--gilt);
+  margin: 8px auto;
+}
+.lf-root .lf-ev .lf-when {
+  font:
+    400 calc(1.02 * var(--u))/1.4 'Lifafa Marcellus',
+    'Lifafa Tiro',
+    serif;
+}
+.lf-root .lf-ev .lf-v {
+  font-weight: 600;
+  font-size: calc(1.12 * var(--u));
+  margin-top: 4px;
+}
+.lf-root .lf-ev .lf-pill {
+  margin-top: 10px;
+}
+.lf-root #lf-turn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 46px;
+}
+.lf-root #lf-turn button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid #c29a4e;
+  display: grid;
+  place-items: center;
+  transition: opacity 0.3s;
+}
+.lf-root #lf-turn button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.lf-root #lf-turn svg {
+  width: 20px;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lf-root #lf-lake {
+  position: relative;
+  width: min(84vw, 430px);
+  margin: 30px auto 30px;
+  border-radius: 999px 999px 6px 6px;
+  background: var(--page);
+  box-shadow:
+    0 0 0 7px var(--page),
+    0 0 0 8px #cba65e,
+    0 0 0 12px var(--page),
+    0 0 0 13px #e0c691,
+    0 24px 44px 6px #7a4a2038;
+}
+.lf-root #lf-lake > * {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+.lf-root #lf-lake canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.lf-root #lf-dress {
+  padding-inline: 0;
+  overflow: clip;
+  overflow-clip-margin: 60px;
+}
+.lf-root #lf-dress > .lf-torn {
+  z-index: 2;
+}
+.lf-root #lf-dn {
+  min-height: 1.6em;
+  margin-top: 18px;
+  color: #fff;
+}
+.lf-root #lf-deck {
+  position: relative;
+  height: 370px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  margin: 14px 0 18px;
+  cursor: grab;
+}
+.lf-root #lf-deck::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: 8px;
+  height: 5px;
+  background: repeating-linear-gradient(115deg, #e9be5c 0 5px, #8a5a16 5px 6.5px);
+  box-shadow: 0 4px 6px #1b000680;
+  z-index: 3;
+}
+.lf-root #lf-deck figure {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 246px;
+  height: 350px;
+  margin-left: -123px;
+  will-change: transform;
+  transform-origin: 50% 0;
+  border-radius: 3px;
+  border: 7px solid #fff6e6;
+  background: #fff6e6;
+  box-shadow: 0 18px 40px #1b000690;
+}
+.lf-root #lf-deck figure::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  background: #2b0410;
+  opacity: var(--dim, 0);
+  border-radius: 3px;
+}
+.lf-root #lf-deck u {
+  position: absolute;
+  left: 50%;
+  top: -17px;
+  width: 13px;
+  height: 32px;
+  margin-left: -6.5px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #8a5a16, #f3d589 45%, #a9751f);
+  box-shadow: 0 3px 4px #1b000680;
+  z-index: 4;
+}
+.lf-root #lf-deck img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.lf-root .lf-big2 {
+  font-size: calc(1.6 * var(--u));
+}
+.lf-root #lf-sw {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin: 12px 0 16px;
+  min-height: 30px;
+}
+.lf-root #lf-sw i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px #ffffff50;
+}
+.lf-root #lf-dress p.lf-big2 {
+  min-height: 2.8em;
+  display: grid;
+  place-items: center;
+  padding: 0 24px;
+  color: #f7dfc8;
+}
+.lf-root #lf-dots {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.lf-root #lf-dots button {
+  padding: 9px;
+}
+.lf-root #lf-dots button::after {
+  content: '';
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.35;
+}
+.lf-root #lf-dots .lf-now::after {
+  opacity: 1;
+}
+.lf-root #section-rsvp {
+  padding-top: 104px;
+}
+.lf-root #lf-post {
+  position: relative;
+  max-width: 420px;
+  margin: 0 auto 40px;
+}
+.lf-root #lf-letter {
+  position: relative;
+  margin: 0 30px;
+  padding: 50px 20px 190px;
+  background: url(/templates/lifafa/letter.webp) center/420px;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 0 34px #8a5a2c38;
+  text-align: left;
+  transition:
+    transform 1.3s cubic-bezier(0.5, 0, 0.3, 1),
+    clip-path 1.3s cubic-bezier(0.5, 0, 0.3, 1);
+}
+.lf-root #lf-letter :is(p.lf-caps:not(.lf-lab), h2, .lf-it) {
+  text-align: center;
+}
+.lf-root #lf-letter .lf-it {
+  font-size: calc(1.16 * var(--u));
+  margin: 4px 0 22px;
+}
+.lf-root .lf-stamp,
+.lf-root .lf-stamp2 {
+  position: absolute;
+  width: 74px;
+  height: 74px;
+  background: url(/templates/lifafa/seal-red.webp) center/100%;
+  display: grid;
+  grid-auto-flow: column;
+  place-content: center;
+  color: #f0c98a;
+  font-size: calc(1.9 * var(--u));
+  filter: drop-shadow(0 4px 4px #3a000e60);
+  text-shadow: 0 -1px 1px #50000f;
+}
+.lf-root .lf-stamp {
+  left: 50%;
+  top: -38px;
+  margin-left: -37px;
+}
+.lf-root .lf-stamp2 {
+  left: 50%;
+  bottom: 78px;
+  margin-left: -37px;
+  z-index: 4;
+  opacity: 0;
+  transform: scale(2);
+}
+.lf-root #lf-post > svg {
+  position: absolute;
+  left: -2%;
+  bottom: 0;
+  width: 104%;
+  height: auto;
+  pointer-events: none;
+  overflow: visible;
+}
+.lf-root #lf-post .lf-front {
+  z-index: 2;
+  filter: drop-shadow(0 12px 16px #5a1a1a50);
+}
+.lf-root #lf-post .lf-lid {
+  z-index: 3;
+  transform-origin: 50% 11%;
+  transform: scaleY(0);
+}
+.lf-root #lf-letter :is(label, legend, .lf-lab) {
+  display: block;
+  color: #6b5030;
+  padding: 0;
+  margin-top: 20px;
+}
+.lf-root fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 26px 0 0;
+}
+.lf-root #lf-letter legend {
+  margin: 0;
+}
+.lf-root #lf-letter input {
+  width: 100%;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #c3a164;
+  padding: 8px 0;
+  font-size: calc(1.3 * var(--u));
+  border-radius: 0;
+  outline-offset: 2px;
+}
+.lf-root ::placeholder {
+  color: #8d7a69;
+  opacity: 1;
+}
+.lf-root .lf-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+}
+.lf-root .lf-opts {
+  gap: 8px;
+}
+.lf-root #lf-letter .lf-opts label {
+  all: unset;
+  cursor: pointer;
+  font:
+    400 calc(0.92 * var(--u))/1.2 'Lifafa Marcellus',
+    'Lifafa Tiro',
+    serif;
+  border: 1px solid #a8843f;
+  border-radius: 99px;
+  padding: 12px 15px;
+  transition: 0.25s;
+}
+.lf-root #lf-letter .lf-opts input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.lf-root #lf-letter .lf-opts label:has(:checked) {
+  background: #8a6420;
+  color: #fff7e8;
+}
+.lf-root #lf-letter .lf-opts label:has(:focus-visible) {
+  outline: 2px solid #5b1424;
+  outline-offset: 2px;
+}
+.lf-root .lf-qty {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 8px;
+}
+.lf-root .lf-qty button {
+  width: 46px;
+  height: 46px;
+  border: 1px solid #a8843f;
+  border-radius: 50%;
+  font-size: calc(1.3 * var(--u));
+  color: #8a6420;
+  padding: 0;
+}
+.lf-root .lf-qty output {
+  font-size: calc(1.9 * var(--u));
+  min-width: 1ch;
+  text-align: center;
+  font-variant-numeric: lining-nums;
+}
+.lf-root #lf-letter .lf-pill {
+  display: block;
+  margin: 10px auto 0;
+  background: #f6ecdd;
+}
+.lf-root #lf-err {
+  min-height: 1.6em;
+  color: #9a1530;
+  margin-top: 14px;
+  font-size: calc(1.08 * var(--u));
+}
+@media (hover: hover) {
+  .lf-root #lf-letter .lf-pill:hover {
+    background: #8a6420;
+  }
+}
+.lf-root #lf-post.lf-sent #lf-letter {
+  pointer-events: none;
+  transform: translateY(calc(100% - 20px));
+  clip-path: inset(-60px -40px calc(100% - 20px) -40px);
+}
+.lf-root #lf-post.lf-sent .lf-stamp {
+  opacity: 0;
+  transition: 0.3s;
+}
+.lf-root #lf-post.lf-sent .lf-lid {
+  transform: none;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.3, 1) 1.25s;
+}
+.lf-root #lf-post.lf-sent .lf-stamp2 {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.35s cubic-bezier(0.5, 0, 0.8, 0.4) 2s,
+    opacity 0.15s 2s;
+}
+.lf-root #lf-post {
+  transition:
+    margin-top 1.3s cubic-bezier(0.5, 0, 0.3, 1),
+    opacity 1s,
+    transform 1s;
+}
+.lf-root #lf-thanks {
+  margin: 0 auto 46px;
+  max-width: 420px;
+}
+.lf-root #lf-thanks p {
+  margin-top: 8px;
+}
+.lf-root #lf-bless {
+  padding-bottom: 110px;
+  padding-top: 96px;
+}
+.lf-root #lf-bless > :not(#lf-bless-bg, .lf-torn) {
+  position: relative;
+}
+.lf-root #lf-bless-bg {
+  position: absolute;
+  inset: 0;
+  background: url(/templates/lifafa/marigold.webp) 51% 50% / cover;
+  opacity: 0.5;
+  mix-blend-mode: screen;
+  -webkit-mask: linear-gradient(transparent, #000 40%, #000 70%, transparent);
+  mask: linear-gradient(transparent, #000 40%, #000 70%, transparent);
+}
+.lf-root .lf-cols {
+  max-width: 960px;
+  margin: 40px auto 0;
+  display: grid;
+  gap: 36px;
+}
+.lf-root #lf-bf label {
+  display: block;
+  color: #f1d9a8;
+  margin-top: 20px;
+  font-size: calc(1.05 * var(--u));
+}
+.lf-root #lf-bf :is(input, textarea) {
+  width: 100%;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #ffffff60;
+  font-size: calc(1.6 * var(--u));
+  font-style: italic;
+  padding: 8px 0;
+  color: #fff;
+  border-radius: 0;
+  resize: none;
+  line-height: 1.35;
+}
+.lf-root #lf-bf ::placeholder {
+  color: #f3d6cbb0;
+}
+.lf-root #lf-bf {
+  text-align: left;
+}
+.lf-root #lf-left {
+  text-align: right;
+  font-size: calc(1 * var(--u));
+  margin: 6px 0;
+}
+.lf-root #lf-wall {
+  display: grid;
+  gap: 14px;
+}
+.lf-root #lf-wall figure {
+  border: 1px solid #d9b25f70;
+  outline: 1px solid #d9b25f30;
+  outline-offset: -9px;
+  background: #5a0d2480;
+  padding: 28px 26px;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.lf-root #lf-wall b {
+  font:
+    400 calc(3 * var(--u))/0.6 'Cormorant Garamond',
+    serif;
+  color: var(--gilt);
+}
+.lf-root #lf-wall blockquote {
+  font-size: calc(1.7 * var(--u));
+  font-style: italic;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.lf-root #lf-wall figcaption {
+  letter-spacing: 0.14em;
+  color: #f1d9a8;
+  margin-top: 12px;
+  font-size: calc(1 * var(--u));
+}
+.lf-root #lf-end {
+  padding-bottom: 140px;
+}
+.lf-root .lf-fin {
+  font-size: min(calc(1.9 * var(--u)), 7.2vw);
+  overflow-wrap: anywhere;
+  letter-spacing: 0.03em;
+  margin: 6px 0 16px;
+}
+.lf-root .lf-fin i {
+  font-family: 'Cormorant Garamond';
+  color: var(--gilt);
+}
+.lf-root #lf-end .lf-dim {
+  margin-top: 20px;
+}
+
+/* what a real invitation adds to the design: long words, more photographs, more places */
+.lf-root img {
+  max-width: none;
+}
+.lf-root .lf-burst {
+  position: fixed;
+  inset: 0;
+  z-index: 21;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lf-root .lf-dark + .lf-dark {
+  margin-top: 90px;
+}
+.lf-root .lf-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+.lf-root .lf-links .lf-pill {
+  margin: 0;
+}
+.lf-root .lf-ev .lf-links {
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+}
+.lf-root .lf-ev .lf-links .lf-pill {
+  padding: 12px 17px;
+  font-size: calc(0.76 * var(--u));
+  letter-spacing: 0.1em;
+}
+.lf-root .lf-ev .lf-note {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 4px;
+  font-size: calc(1.05 * var(--u));
+  line-height: 1.3;
+  color: var(--soft);
+}
+.lf-root .lf-ev :is(h3, .lf-v) {
+  overflow-wrap: anywhere;
+}
+.lf-root #lf-list:not(.lf-stack) {
+  cursor: auto;
+  user-select: auto;
+}
+.lf-root #lf-days.lf-many {
+  max-width: 420px;
+}
+.lf-root #lf-days.lf-many button {
+  min-height: 30px;
+  padding: 26px 0 4px;
+}
+.lf-root #lf-days.lf-many span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.lf-root .lf-dear {
+  margin-top: 18px;
+  font-size: calc(1.6 * var(--u));
+}
+.lf-root .lf-lead {
+  max-width: 30em;
+  margin-inline: auto;
+}
+.lf-root .lf-lead.lf-long {
+  max-width: 34em;
+  font-size: calc(1.4 * var(--u));
+  line-height: 1.45;
+  white-space: pre-line;
+}
+.lf-root .lf-letter-note {
+  max-width: 32em;
+  margin: 0 auto 22px;
+  white-space: pre-line;
+}
+.lf-root #lf-card .lf-it {
+  padding: 0 22px;
+}
+.lf-root #lf-card .lf-it.lf-long {
+  font-size: calc(1 * var(--u));
+  line-height: 1.25;
+}
+.lf-root .lf-photos {
+  display: flex;
+  gap: 26px;
+  max-width: 1100px;
+  margin: 44px auto 0;
+  padding: 14px 24px 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: #c29a4e transparent;
+}
+.lf-root #lf-meet .lf-photos {
+  margin-inline: -24px;
+}
+.lf-root .lf-photos img {
+  flex: none;
+  width: min(64vw, 260px);
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  scroll-snap-align: center;
+  border-radius: 130px 130px 0 0;
+  box-shadow:
+    0 0 0 7px var(--page),
+    0 0 0 8px #d8b981;
+}
+.lf-root .lf-photos.lf-few {
+  justify-content: safe center;
+}
+.lf-root #lf-place {
+  width: min(84vw, 430px);
+  margin: 30px auto;
+  border-radius: 999px 999px 6px 6px;
+  box-shadow:
+    0 0 0 7px var(--page),
+    0 0 0 8px #cba65e;
+}
+.lf-root #lf-place img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.lf-root .lf-trip {
+  max-width: 460px;
+  margin: 34px auto 0;
+}
+.lf-root .lf-trip dd {
+  margin-bottom: 16px;
+}
+.lf-root .lf-one {
+  display: block;
+}
+.lf-root .lf-status {
+  margin-top: 8px;
+  font-size: calc(1 * var(--u));
+  color: #efcdb6;
+}
+.lf-root .lf-berr {
+  min-height: 1.5em;
+  margin-bottom: 6px;
+  color: #ffc9b8;
+}
+.lf-root #lf-letter .lf-lab {
+  text-align: left;
+}
+.lf-root #lf-letter .lf-small {
+  margin-top: 10px;
+  text-align: center;
+  font-size: calc(0.95 * var(--u));
+  line-height: 1.3;
+  color: #6b5030;
+}
+.lf-root .lf-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.lf-root a.lf-who {
+  display: inline-block;
+  padding: 8px;
+  color: var(--ink);
+}
+.lf-root #lf-thanks {
+  outline: none;
+}
+.lf-root #lf-lake,
+.lf-root #lf-bow {
+  cursor: pointer;
+}
+/* the site keeps its own buttons in three corners */
+.lf-root.lf-demo #lf-end {
+  padding-bottom: 180px;
+}
+@media (max-width: 759px) {
+  .lf-root #lf-snd {
+    width: 46px;
+    padding: 0;
+    justify-content: center;
+  }
+  .lf-root #lf-snd span {
+    display: none;
+  }
+  .lf-root.lf-demo .lf-head {
+    padding-top: 104px;
+  }
+}
+@media (min-width: 760px) {
+  .lf-root section {
+    padding-block: 100px;
+  }
+  .lf-root .lf-lead {
+    font-size: calc(2.1 * var(--u));
+  }
+  .lf-root .lf-arches {
+    grid-template-columns: auto auto auto;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+  }
+  .lf-root .lf-pair {
+    grid-template-columns: 1fr auto 1fr;
+    max-width: 860px;
+    margin-inline: auto;
+    align-items: center;
+  }
+  .lf-root #section-events {
+    padding-top: 388px;
+  }
+  .lf-root #lf-toran {
+    height: 396px;
+  }
+  .lf-root #lf-list {
+    width: 660px;
+    height: 344px;
+    margin-top: 30px;
+  }
+  .lf-root .lf-ev {
+    flex-direction: row;
+    gap: 14px;
+    padding: 26px 34px;
+  }
+  .lf-root .lf-ev .lf-im {
+    flex: 0 0 300px;
+  }
+  .lf-root .lf-ev img {
+    width: 300px;
+  }
+  .lf-root .lf-ev .lf-tx {
+    flex: 1;
+  }
+  .lf-root .lf-ev h3 {
+    font-size: calc(2 * var(--u));
+  }
+  .lf-root .lf-cols {
+    grid-template-columns: 1fr 1fr;
+    gap: 70px;
+    align-items: start;
+  }
+  .lf-root #lf-deck {
+    height: 450px;
+  }
+  .lf-root #lf-deck figure {
+    width: 300px;
+    height: 426px;
+    margin-left: -150px;
+  }
+  .lf-root h1 span,
+  .lf-root h1 i {
+    display: inline-block;
+  }
+  .lf-root h1 i {
+    margin: 0 0.5em;
+  }
+  .lf-root h1 {
+    font-size: min(calc(5 * var(--u)), 11svh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf-root *,
+  .lf-root *::before,
+  .lf-root *::after {
+    animation: none !important;
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
+}

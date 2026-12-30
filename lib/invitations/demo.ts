@@ -1,4 +1,5 @@
 import { buildGulbahaarDemo } from '@/src/components/invitation/templates/gulbahaar/demo';
+import { buildLifafaDemo } from '@/src/components/invitation/templates/lifafa/demo';
 import type { PublicInvitation } from './public';
 import { resolveTemplateSlug } from '@/lib/templates';
 import { formatCeremonyDate } from '@/lib/dates';
@@ -18,8 +19,8 @@ export function buildDemoInvitation(
   options?: { openLink?: boolean; slug?: string; guestName?: string }
 ): PublicInvitation & { is_demo: true } {
   const canonicalSlug = resolveTemplateSlug(templateSlug);
-  if (canonicalSlug === 'gulbahaar') {
-    const base = buildGulbahaarDemo();
+  if (canonicalSlug === 'gulbahaar' || canonicalSlug === 'lifafa') {
+    const base = canonicalSlug === 'lifafa' ? buildLifafaDemo() : buildGulbahaarDemo();
     return options?.openLink
       ? { ...base, slug: options.slug || base.slug, guest: null }
       : options?.slug

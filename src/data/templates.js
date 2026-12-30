@@ -306,6 +306,64 @@ const templates = [
       gallery: [],
     },
   },
+  {
+    id: 'lifafa',
+    alias: 'lifafa',
+    aliases: ['lifafa'],
+    name: 'Lifafa',
+    subtitle: 'A wax-sealed envelope invitation',
+    collection: 'The Royal Collection',
+    number: '№ 04',
+    category: 'Royal Stationery',
+    styleTags: ['Royal'],
+    badge: 'New',
+    startingPrice,
+    priceDisplay: startingPriceLabel,
+    shortDescription: 'A wine envelope with a gold ribbon and a wax seal opens onto your mandap.',
+    description:
+      'Your guest breaks the wax seal on an embossed wine envelope and finds your mandap inside. They untie a satin bow to see the date, swipe through a stack of painted cards for each celebration, watch evening fall on a lakeside palace, and seal their reply in an envelope of its own.',
+    designDirection:
+      'Deep wine (#4B0B1C), antique gold (#D9B25F) and warm ivory paper (#F6EAD6), with torn paper edges, gold foil initials, a swaying marigold toran and Hindi blessings.',
+    image: '/templates/lifafa/cover-landscape.webp',
+    portraitCover: '/templates/lifafa/cover.webp',
+    featured: true,
+    colorVariants: TEMPLATES.lifafa.colorVariants,
+    colors: [
+      { name: 'Deep Wine', hex: '#4B0B1C' },
+      { name: 'Seal Red', hex: '#7A1024' },
+      { name: 'Antique Gold', hex: '#D9B25F' },
+      { name: 'Ivory Paper', hex: '#F6EAD6' },
+    ],
+    themeColors: TEMPLATES.lifafa.colors,
+    fonts: TEMPLATES.lifafa.fonts,
+    assets: TEMPLATES.lifafa.assets,
+    palette: {
+      deepWine: '#4B0B1C',
+      sealRed: '#7A1024',
+      antiqueGold: '#D9B25F',
+      ivoryPaper: '#F6EAD6',
+    },
+    features: [
+      'Embossed Envelope with Your Initials on the Wax Seal',
+      'Bilingual English & Hindi Switch',
+      'Save-the-Date Card Tied with a Satin Bow & Live Countdown',
+      'Both Families in Hand-Drawn Arches',
+      'Swipeable Painted Card for Every Celebration',
+      'Dress Code with the Colours for Each Day',
+      'Lakeside Palace Where the Lamps Come on at Dusk',
+      'Per-Event RSVP Sealed in an Envelope, with a Blessing for the Couple',
+    ],
+    get sampleData() {
+      return this.defaultData;
+    },
+    // The template brings its own sample events, photos, venue and music.
+    defaultData: {
+      bride: 'Naina',
+      groom: 'Veer',
+      weddingDate: '2028-01-22',
+      gallery: [],
+    },
+  },
 ];
 
 export { TEMPLATES, TEMPLATE_ALIASES, resolveTemplateSlug } from '@/lib/templates';
